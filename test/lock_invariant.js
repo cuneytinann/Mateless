@@ -85,7 +85,9 @@ function violation1(pos, S, root, atRoot) {
   return null;
 }
 
-const MOVES = new Int32Array(1 << 24);
+/* The depth-first search's move lists, one frame after another; it grows (doubles) as the search
+   goes deeper, so a root of several million positions does not run out of room. */
+let MOVES = new Int32Array(1 << 20);
 function explore(rootPos, S, flagged) {
   const pos = rootPos.clone();
   const root = { lo: Int32Array.from(pos.lo), hi: Int32Array.from(pos.hi), counts: counts(pos) };
@@ -94,7 +96,7 @@ function explore(rootPos, S, flagged) {
   const fb = [], fc = [], fi = [], fp = [];
   const push = () => {
     const base = fb.length ? fb[fb.length - 1] + fc[fc.length - 1] : 0;
-    if (base + 256 > MOVES.length) throw new Error('move stack overflow');
+    if (base + 256 > MOVES.length) { const more = new Int32Array(2 * MOVES.length); more.set(MOVES); MOVES = more; }
     const n = I.generateLegalMoves(pos, MOVES, base);
     if (n === 0 && pos.side === flagged && E.inCheck(pos)) return 'I7 the flagged king is checkmated';
     fb.push(base); fc.push(n); fi.push(0); fp.push(0);

@@ -476,7 +476,7 @@ en: {
  lblRule: "move rule",
  rule75: "75 moves (recommended, closer to FIDE)",
  rule50: "50 moves (the upper limit preferred online)",
- ruleNote: "full version only: the game ends by itself, drawn, at these rules, so a mate that could come only later never comes. When the move rule is at most 20 moves of each side away (or within the ply limit, if that is more), a search bounded by the clock itself decides whether a mate can still come in time; the repetition rule counts where the game has a history: in the games (PGN) below, not in a single position.",
+ ruleNote: "full version only: the game ends by itself, drawn, at these rules, so a mate that could come only later never comes. When the move rule is at most 20 moves of each side away (or within the ply limit, if that is more), a search bounded by the clock itself decides whether a mate can still come in time; the repetition rule counts where the game has a history: in the games (PGN) under the board, not in a single position.",
  lblRep: "repetition",
  rep5: "fivefold (recommended, FIDE)",
  rep3: "threefold (preferred online)",
@@ -614,7 +614,25 @@ en: {
  res5: "fivefold repetition",
  res6: "a dead position",
  secPgn: "Games",
- pgnSub: "A test of its own, separate from the positions above. Every game is replayed move by move with Mateless. After each move it checks the endings that need no claim, in this order: checkmate, stalemate, the 75-move rule, fivefold repetition and a dead position. The first one met is where the rules end the game, and any moves played after it are reported. If none comes first, the final position is judged as a flag fall: the side whose flag fell is the loser named in the Result tag, or the side to move when the result is a draw or <code>*</code>. After every move Mateless also keeps a flag per side: once a side is proven unable to mate, it stays so for the rest of the game, and the other side’s flag fall is a draw at once.",
+ pgnSub: "Every game is replayed move by move with the engine set beside the board: its version, in the full one its move and repetition rules (the fast one ends a game at FIDE’s 75 moves and fivefold repetition), and Chess960 when its box is ticked or the <code>Variant</code> tag says so. After each move the endings that need no claim are checked, in this order: checkmate, stalemate, the move rule, the repetition rule and a dead position. The first one met is where the arbiter ends the game; the moves played after it are crossed out. If none comes, the final position is judged as a flag fall: the side whose flag fell is the loser named in the Result tag (a resignation is judged the same way), or the side to move when the result is a draw or <code>*</code>. After every move Mateless also keeps a flag per side: once a side is proven unable to mate, it stays so for the rest of the game. Pasted games are replayed as they are typed, and again when a setting changes (up to 20 games; a file’s games wait for the button).",
+ pgnH: "Replay a game (PGN)",
+ pgnHow: "How a game is replayed",
+ pcol_g: "correct",
+ pcol_y: "late",
+ pcol_r: "wrong",
+ pcol_n: "faulty or not judged",
+ ph_g: "Correct result",
+ ph_y: "Ended late: the result is right, but the arbiter ends the game earlier",
+ ph_r: "Wrong result",
+ ph_nErr: "Faulty PGN",
+ ph_nOpen: "Unfinished: nothing to judge",
+ pgnRes: "PGN result: {0}{1} · correct: {2}",
+ pd_open: "The game was left unfinished (<code>*</code>) and no rule ends it: there is nothing to judge.",
+ pd_drawn: "Drawn by agreement or claim, before any rule ended the game: the arbiter has nothing to correct.",
+ navAt: "after {0} · ply {1} of {2}",
+ navStart: "start · {0} plies",
+ navEnd: "where the rules end it",
+ navJudged: "the position judged",
  pgnHPaste: "PGN",
  pgnDropBig: "Drop PGN files here, or click to choose",
  pgnDropSmall: "Any number of games per file. Comments, variations and NAGs are skipped; the <code>FEN</code> and <code>Variant</code> tags are read. Chess960 works too: castling is <code>O-O</code> / <code>O-O-O</code>, and the FEN tag may give the rights as KQkq or as Shredder file letters.",
@@ -624,6 +642,7 @@ en: {
  pgnN: "{0} games",
  pgnProg: "{0} of {1} games · {2} per second",
  pgnDone: "{0} games replayed in {1}.",
+ pgnDone1: "{0} game replayed in {1}.",
  pgnStopped: "Stopped after {0} of {1} games.",
  pgnFilt: "show",
  pgnFiltAll: "all games",
@@ -897,7 +916,7 @@ tr: {
  lblRule: "hamle sınırı",
  rule75: "75 hamle (önerilen, FIDE’ye daha uygun)",
  rule50: "50 hamle (dijitalde tercih edilen üst sınır)",
- ruleNote: "yalnız tam sürüm: oyun bu kurallarda kendiliğinden berabere biter, yani ancak sonra gelebilecek bir mat hiç gelmez. Hamle sınırına her iki taraf için 20 hamle (ya da daha fazlaysa ply sınırı) kalınca, matın zamanında gelip gelemeyeceğine saatin kendisiyle sınırlı bir arama karar verir; tekrar kuralı oyunun geçmişi varsa sayılır: aşağıdaki oyunlarda (PGN) evet, tek bir pozisyonda hayır.",
+ ruleNote: "yalnız tam sürüm: oyun bu kurallarda kendiliğinden berabere biter, yani ancak sonra gelebilecek bir mat hiç gelmez. Hamle sınırına her iki taraf için 20 hamle (ya da daha fazlaysa ply sınırı) kalınca, matın zamanında gelip gelemeyeceğine saatin kendisiyle sınırlı bir arama karar verir; tekrar kuralı oyunun geçmişi varsa sayılır: tahtanın altındaki oyunlarda (PGN) evet, tek bir pozisyonda hayır.",
  lblRep: "tekrar",
  rep5: "beşli tekrar (önerilen, FIDE)",
  rep3: "üçlü tekrar (dijitalde tercih edilen)",
@@ -1035,7 +1054,25 @@ tr: {
  res5: "beşli tekrar",
  res6: "ölü pozisyon",
  secPgn: "Oyunlar",
- pgnSub: "Yukarıdaki pozisyonlardan ayrı, kendi başına bir test. Her oyun Mateless ile hamle hamle yeniden oynanır. Her hamleden sonra talep gerektirmeyen bitişlere bu sırayla bakılır: mat, pat, 75 hamle kuralı, beşli tekrar ve ölü pozisyon. İlk karşılaşılan, kuralların oyunu bitirdiği yerdir; ondan sonra oynanan hamleler raporlanır. Hiçbiri önce gelmezse son pozisyon bayrak düşüşü olarak değerlendirilir: bayrağı düşen, Result etiketindeki kaybedendir; sonuç berabere ya da <code>*</code> ise sırası gelen taraftır. Mateless her hamleden sonra taraf başına bir bayrak da tutar: bir tarafın mat edemeyeceği ispatlanınca oyunun geri kalanında da öyle kalır ve öbür tarafın bayrak düşüşü o an beraberliktir.",
+ pgnSub: "Her oyun tahtanın yanındaki motor ayarlarıyla hamle hamle yeniden oynanır: sürümü, tam sürümde hamle ve tekrar kuralları (hızlı sürüm oyunu FIDE’nin 75 hamlesinde ve beşli tekrarda bitirir) ve kutusu işaretliyse ya da <code>Variant</code> etiketi öyle diyorsa Chess960. Her hamleden sonra talep gerektirmeyen bitişlere bu sırayla bakılır: mat, pat, hamle kuralı, tekrar kuralı ve ölü pozisyon. İlk karşılaşılan, hakemin oyunu bitirdiği yerdir; ondan sonra oynanan hamlelerin üstü çizilir. Hiçbiri gelmezse son pozisyon bayrak düşüşü olarak değerlendirilir: bayrağı düşen, Result etiketindeki kaybedendir (terk de aynı biçimde değerlendirilir); sonuç berabere ya da <code>*</code> ise sırası gelen taraftır. Mateless her hamleden sonra taraf başına bir bayrak da tutar: bir tarafın mat edemeyeceği ispatlanınca oyunun geri kalanında da öyle kalır. Yapıştırılan oyunlar yazıldıkça, bir ayar değişince de yeniden oynanır (20 oyuna kadar; bir dosyanın oyunları düğmeyi bekler).",
+ pgnH: "Bir oyunu oynat (PGN)",
+ pgnHow: "Bir oyun nasıl oynatılır",
+ pcol_g: "doğru",
+ pcol_y: "geç",
+ pcol_r: "yanlış",
+ pcol_n: "hatalı ya da değerlendirilemez",
+ ph_g: "Doğru sonuç",
+ ph_y: "Geç bitmiş: sonuç doğru, ama hakem oyunu daha önce bitiriyor",
+ ph_r: "Yanlış sonuç",
+ ph_nErr: "Hatalı PGN",
+ ph_nOpen: "Yarım kalmış: değerlendirilecek bir şey yok",
+ pgnRes: "PGN sonucu: {0}{1} · doğrusu: {2}",
+ pd_open: "Oyun yarım bırakılmış (<code>*</code>) ve hiçbir kural onu bitirmiyor: değerlendirilecek bir şey yok.",
+ pd_drawn: "Herhangi bir kural oyunu bitirmeden önce anlaşma ya da taleple berabere bitmiş: hakemin düzelteceği bir şey yok.",
+ navAt: "{0} sonrası · {1}/{2}. yarım hamle",
+ navStart: "başlangıç · {0} yarım hamle",
+ navEnd: "kuralların bitirdiği yer",
+ navJudged: "yargılanan pozisyon",
  pgnHPaste: "PGN",
  pgnDropBig: "PGN dosyalarını buraya bırak ya da seçmek için tıkla",
  pgnDropSmall: "Bir dosyada istediğin kadar oyun olabilir. Yorumlar, varyantlar ve NAG’ler atlanır; <code>FEN</code> ve <code>Variant</code> etiketleri okunur. Chess960 da olur: rok <code>O-O</code> / <code>O-O-O</code> diye yazılır, FEN etiketi de hakları KQkq ya da Shredder sütun harfleriyle verebilir.",
@@ -1045,6 +1082,7 @@ tr: {
  pgnN: "{0} oyun",
  pgnProg: "{0} / {1} oyun · saniyede {2}",
  pgnDone: "{0} oyun {1} içinde yeniden oynandı.",
+ pgnDone1: "{0} oyun {1} içinde yeniden oynandı.",
  pgnStopped: "{1} oyunun {0} tanesinden sonra durduruldu.",
  pgnFilt: "göster",
  pgnFiltAll: "bütün oyunlar",
@@ -1680,7 +1718,7 @@ $('expInv').onclick = function () { if (!results) return;
    the side whose flag fell (on a draw or *, the side to move). Time-outs and resignations are not
    told apart; both ask whether the opponent can still mate. Nothing here reads or writes the
    positions above. */
-var PGN = { files: [], seq: 0, res: null, busy: false, cancel: false, page: 0, filt: '', sel: -1, P: 0, B: 0, secs: 0, stopped: false };
+var PGN = { files: [], seq: 0, res: null, busy: false, auto: false, cancel: false, page: 0, filt: '', sel: -1, ply: 0, P: 0, B: 0, secs: 0, stopped: false, lang: 'js' };
 var PGN_START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 var PGN_CATS = ['ok', 'lateDP', 'lateRule', 'wrongtm', 'wrongres', 'drawn', 'open', 'illegal', 'unread'];
 var RES = E.Result;
@@ -1760,7 +1798,9 @@ function pgnGame(G, P, B, W) {
     var g = o.res == '1-0' ? 0 : o.res == '0-1' ? 1 : game.position.side === E.WHITE ? 1 : 0;
     /* a side proven unable to mate earlier in the game stays unable: the draw needs no new search */
     if (game.neverMates(g ? E.BLACK : E.WHITE)) o.fin = { draw: true, dead: false, side: g, known: true };
-    else { var r = judgeIn(W, o.fen, P, B, g, VER === 2 ? game.repetitionHistory() : null); o.fin = r ? { draw: r.draw, dead: r.dead, reason: r.reason, side: g } : { side: g, bad: badReason } } }
+    else { var lk = LOCKONLY; LOCKONLY = false;      /* the games keep the whole ladder (lockOnlyNote) */
+      try { var r = judgeIn(W, o.fen, P, B, g, VER === 2 ? game.repetitionHistory() : null) } finally { LOCKONLY = lk }
+      o.fin = r ? { draw: r.draw, dead: r.dead, reason: r.reason, side: g } : { side: g, bad: badReason } } }
   return pgnClass(o) }
 function pgnRight(o) {
   if (o.end) return o.end.code == RES.WHITE_MATES ? '1-0' : o.end.code == RES.BLACK_MATES ? '0-1' : '1/2-1/2';
@@ -1783,7 +1823,7 @@ function pgnClass(o) {
 function finWords(f) {
   if (!f || f.bad) return '';
   var r = { draw: f.draw, dead: f.dead, side: f.side };
-  return verdictWords(r) + (f.reason ? ' (' + T('rs_' + f.reason).toLowerCase() + ')' : '') }
+  return verdictWords(r) + (f.reason ? ' (' + T('rs_' + f.reason).toLocaleLowerCase(lang == 'tr' ? 'tr-TR' : 'en-US') + ')' : '') }
 
 /* ---- input ---- */
 function pgnPasted() { var s = $('pgntext').value; return s.trim() ? pgnSplit(s, 'pasted') : [] }
@@ -1803,12 +1843,15 @@ function pgnFileList() {
       '<button class="x" data-prm="' + f.key + '" aria-label="' + esc(F('fRemove', f.name)) + '">×</button></li>' }).join('') }
 
 /* ---- run ---- */
-function pgnRun() {
-  if (PGN.busy) { PGN.cancel = true; return }
+function pgnRun(auto) {
+  if (PGN.busy) { if (!auto && !PGN.auto) PGN.cancel = true; return }   /* Stop stops a run the button started */
   if (busy) return;
   var games = pgnAll(); if (!games.length) return;
   var P = ply(), B = bud(); readDeep();
-  PGN.busy = true; PGN.cancel = false; PGN.res = null; pgnLock(true); pgnRender();
+  var keep = auto && PGN.res ? PGN.sel : -1;
+  PGN.busy = true; PGN.auto = !!auto; PGN.cancel = false;
+  if (!auto) { PGN.res = null; pgnRender() }       /* an automatic replay keeps the last answer up until the new one */
+  pgnLock(true);
   var res = [], i = 0, T0, W;
   $('pbar').classList.toggle('hide', games.length < 2);
   /* the moves are mateless.js's; each game's final position is judged in the run's language */
@@ -1821,10 +1864,23 @@ function pgnRun() {
     $('pstat').textContent = F('pgnProg', num(i), num(games.length), num(Math.round(i / Math.max(secs, .001))));
     if (i < games.length && !PGN.cancel) setTimeout(chunk, 0);
     else { $('pbar').classList.add('hide');
-      PGN.res = res; PGN.P = P; PGN.B = B; PGN.secs = secs; PGN.stopped = i < games.length; PGN.ver = VER;
-      PGN.busy = false; PGN.page = 0; PGN.filt = ''; PGN.sel = -1; pgnLock(false); pgnRender() } } }
+      PGN.res = res; PGN.P = P; PGN.B = B; PGN.secs = secs; PGN.stopped = i < games.length; PGN.ver = VER; PGN.lang = W ? 'wasm' : 'js';
+      PGN.busy = false; PGN.auto = false; PGN.page = 0; PGN.filt = ''; pgnLock(false);
+      pgnSelect(keep >= 0 && keep < res.length ? keep : 0) } } }
+/* Pasted games are replayed as they are typed, and the games again when the engine's settings change,
+   up to PGN_AUTO games; more wait for the button (a file's games always do). */
+var PGN_AUTO = 20;
+function pgnAuto() {
+  var n = pgnAll().length;
+  if (!n) { if (!PGN.busy) { PGN.res = null; pgnRender() } return }
+  if (busy || n > PGN_AUTO) { PGN.res = null; pgnRender(); return }
+  if (PGN.busy) { clearTimeout(pgnAuto.t); pgnAuto.t = setTimeout(pgnAuto, 150); return }
+  pgnRun(true) }
+/* the engine's settings changed: the games replayed again under them, or cleared */
+function pgnSettings() { if (PGN.res || PGN.busy) pgnAuto() }
 function pgnLock(on) {
-  ['pgntext', 'go', 'ver', 'eng', 'lockonly'].forEach(function (id) { $(id).disabled = on });
+  /* an automatic replay leaves the box alone: it runs while the reader types */
+  (PGN.auto && on ? ['go', 'ver', 'eng', 'lockonly'] : ['pgntext', 'go', 'ver', 'eng', 'lockonly']).forEach(function (id) { $(id).disabled = on });
   Array.prototype.forEach.call(ROOT.querySelectorAll('#pgnflist button'), function (x) { x.disabled = on });
   $('pdrop').classList.toggle('off', on); $('pgngo').classList.toggle('stop', on);
   if (!on) refreshCount(); pgnRefresh() }
@@ -1834,65 +1890,126 @@ function pgnMoveNo(o, p) { var h = p - 1 + (o.s0 ? 0 : 1); return (o.full0 + (h 
 /* a ply as the scoresheet writes it: 41.Bxe5 or 41…Kf6; ply 0 is the starting position */
 function pgnRef(o, p) { return p ? pgnMoveNo(o, p) + o.moves[p - 1] : T('pd_startShort') }
 function pgnEndText(o) { return o.end ? pgnRef(o, o.end.ply) + ': ' + T('res' + o.end.code) : finWords(o.fin) }
-function pgnRender() {
-  var R0 = PGN.res, box = $('pgnout');
-  if (!R0) { box.classList.add('hide'); if (!PGN.busy) $('pstat').textContent = ''; return }
-  box.classList.remove('hide');
-  $('pstat').textContent = (PGN.stopped ? F('pgnStopped', num(R0.length), num(pgnAll().length)) : F('pgnDone', num(R0.length), dur(PGN.secs))) + (PGN.ver === 2 ? T('verTag') : '');
-  var cnt = {}; PGN_CATS.forEach(function (k) { cnt[k] = 0 }); R0.forEach(function (o) { cnt[o.cat]++ });
-  $('pgnsum').innerHTML = '<table><tr><th>' + T('pgnThCat') + '</th><th>' + T('pgnThN') + '</th></tr>' +
-    PGN_CATS.filter(function (k) { return cnt[k] }).map(function (k) {
-      return '<tr class="pc-' + k + '"><td>' + T('pc_' + k) + '</td><td>' + num(cnt[k]) + '</td></tr>' }).join('') + '</table>';
-  $('pgnfilt').innerHTML = '<option value="">' + T('pgnFiltAll') + ' (' + num(R0.length) + ')</option>' +
-    PGN_CATS.filter(function (k) { return cnt[k] }).map(function (k) {
-      return '<option value="' + k + '"' + (PGN.filt == k ? ' selected' : '') + '>' + T('pc_' + k) + ' (' + num(cnt[k]) + ')</option>' }).join('');
-  var list = [], k; for (k = 0; k < R0.length; k++) if (!PGN.filt || R0[k].cat == PGN.filt) list.push(k);
-  var per = 50, pages = Math.max(1, Math.ceil(list.length / per)); if (PGN.page >= pages) PGN.page = pages - 1;
-  var h = '<tr><th>#</th><th>' + T('pgnThGame') + '</th><th>' + T('pgnThPlayers') + '</th><th>' + T('pgnThRes') + '</th><th>' + T('pgnThTerm') +
-        '</th><th>' + T('pgnThPlies') + '</th><th>' + T('pgnThEnd') + '</th><th>' + T('pgnThExtra') + '</th><th>' + T('pgnThRight') + '</th><th>' + T('pgnThCat') + '</th></tr>';
-  list.slice(PGN.page * per, (PGN.page + 1) * per).forEach(function (k) { var o = R0[k], g = o.tags;
-    h += '<tr class="pc-' + o.cat + (k == PGN.sel ? ' act' : '') + '" data-pk="' + k + '" tabindex="0"><td>' + (k + 1) + '</td><td>' + esc(o.set) + ', ' + esc(o.id) + '</td><td>' +
-       esc((g.White || '?') + ' – ' + (g.Black || '?')) + '</td><td>' + esc(o.res) + '</td><td>' + esc(g.Termination || '') + '</td><td>' + num(o.plies) +
-       '</td><td>' + esc(pgnEndText(o)) + '</td><td>' + (o.end && o.end.ply < o.plies ? num(o.plies - o.end.ply) : '') + '</td><td>' + esc(o.right) +
-       '</td><td>' + T('pc_' + o.cat) + '</td></tr>' });
-  $('pgntab').innerHTML = h;
-  $('pgnpg').innerHTML = pages > 1 ? '<button data-ppg="-1"' + (PGN.page ? '' : ' disabled') + '>' + T('prev') + '</button><span>' +
-    F('pgOf', PGN.page + 1, pages, num(list.length)) + '</span><button data-ppg="1"' + (PGN.page < pages - 1 ? '' : ' disabled') + '>' + T('next') + '</button>' : '';
-  pgnDetail() }
 function pgnErrText(err) {
   if (err.k == 'badstart') return F('perr_badstart', badText(err.p));
   if (err.k == 'variant') return F('perr_variant', esc(err.a[0]));
   if (err.k == 'parse') return T('perr_parse');
   return F('perr_' + err.k, num(err.a[0]), esc(err.a[1])) }
-function pgnDetail() {
-  var box = $('pgndet'), o = PGN.res && PGN.res[PGN.sel];
-  if (!o) { box.innerHTML = ''; return }
-  var g = o.tags, fen = o.end ? o.end.fen : o.fen, flag = o.fin ? o.fin.side : -1, h = '<h3>' + esc(o.set) + ', ' + esc(o.id) + '</h3><p class="note">';
-  if (o.err) h += pgnErrText(o.err) + (o.end ? ' ' + F('pd_endFirst', pgnRef(o, o.end.ply), T('res' + o.end.code)) : '');
-  else if (o.end && o.end.ply < o.plies) h += o.end.ply ? F('pd_late', pgnRef(o, o.end.ply), T('res' + o.end.code), num(o.plies - o.end.ply))
-                                              : F('pd_lateStart', T('res' + o.end.code), num(o.plies));
-  else if (o.end) h += o.end.ply ? F('pd_here', pgnRef(o, o.end.ply), T('res' + o.end.code)) : F('pd_hereStart', T('res' + o.end.code));
-  else if (o.fin) h += F('pd_final', sideName(o.fin.side), o.fin.bad ? badText(o.fin.bad) : finWords(o.fin)) + (o.fin.known ? ' ' + F('pd_known', sideName(1 - o.fin.side)) : '');
-  h += '</p><div class="pdet">' + (fen ? drawBoard(fen, flag, true) : '') + '<div><dl class="kv">' +
-    '<dt>' + T('pk_players') + '</dt><dd>' + esc((g.White || '?') + ' – ' + (g.Black || '?')) + '</dd>' +
-    '<dt>' + T('pk_res') + '</dt><dd>' + esc(o.res) + (g.Termination ? ' (' + esc(g.Termination) + ')' : '') + '</dd>' +
-    '<dt>' + T('pk_right') + '</dt><dd>' + esc(o.right || '—') + '</dd></dl>';
-  if (fen) { var lid = o.lid ? 'https://lichess.org/' + o.lid : '';
-    h += '<p class="fenbox">' + esc(fen) + '</p><div class="acts"><button class="cp" data-fen="' + esc(fen) + '">' + T('lbCopy') + '</button>' +
-       '<a class="btn" target="_blank" rel="noopener" href="' + esc(editor(fen)) + '">' + T('openEditor') + '</a>' +
-       (lid ? '<a class="btn" target="_blank" rel="noopener" href="' + lid + (o.end ? '#' + o.end.ply : '') + '">' + T('openGame') + '</a>' : '') + '</div>' }
-  h += '</div></div><h4>' + T('pk_moves') + '</h4><p class="mvs">';
-  o.moves.forEach(function (m, k) { var p = k + 1, cls = o.end && p == o.end.ply ? 'e' : o.end && p > o.end.ply ? 'a' : o.err && o.err.a && p == o.err.a[0] ? 'x' : '';
-    var h2 = p - 1 + (o.s0 ? 0 : 1); if (h2 % 2 == 0 || k == 0) h += '<span class="n">' + pgnMoveNo(o, p) + '</span>';
-    h += '<span' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(m) + '</span> ' });
-  box.innerHTML = h + '</p>' }
-$('pgntab').addEventListener('click', function (ev) { var r = ev.target.closest('tr[data-pk]'); if (!r) return;
-  PGN.sel = +r.getAttribute('data-pk'); pgnRender(); $('pgndet').scrollIntoView({ behavior: 'smooth', block: 'nearest' }) });
+/* The four colours of a replayed game, for the reader: g the result is right and the game ended where
+   the rules end it (or by agreement or claim before they do); y the rules end it earlier, and the
+   result is still right (or the game was left unfinished after they ended it); r the result is wrong
+   (a win on time or by resignation that is a draw, a result the final position contradicts, or a game
+   played on after the rules ended it to another result); n a PGN that cannot be replayed, or an
+   unfinished game no rule ends. The finer categories (PGN_CATS) stay beside it. */
+var PGN_COLORS = ['g', 'y', 'r', 'n'];
+function pgnColor(o) {
+  if (o.cat === 'illegal' || o.cat === 'unread') return 'n';
+  var late = !!(o.end && o.end.ply < o.plies);
+  if (o.res === '*') return o.end ? (late ? 'y' : 'g') : 'n';
+  if (o.cat === 'wrongtm' || o.cat === 'wrongres') return 'r';
+  if (late) return o.right && o.res !== o.right ? 'r' : 'y';
+  return 'g' }
+var PGN_COLOR_NAMES = { g: 'green', y: 'yellow', r: 'red', n: 'grey' };
+/* the ply a game is shown at first: where the rules end it, the last legal position before a move that
+   is not, or the final position */
+function pgnKeyPly(o) {
+  if (o.end) return o.end.ply;
+  if (o.err && o.err.a && /illegal|ambiguous|aftermate/.test(o.err.k)) return Math.max(0, o.err.a[0] - 1);
+  return o.plies }
+/* the FEN after every ply of a replayed game (o.fens[p], p = 0 the start), replayed again with
+   mateless.js the first time the game is shown; null when its start cannot be read */
+function pgnFens(o) {
+  if (o.fens !== undefined) return o.fens;
+  var v = String(o.tags.Variant || '').toLowerCase(), start = o.tags.FEN || PGN_START, setup = readFen(start, C960 || /960|fischer/.test(v));
+  if (!setup || o.err && /badstart|variant|parse/.test(o.err.k)) return (o.fens = null);
+  var game = new E.Game(setup.position), full = +(start.split(/\s+/)[5]) || 1, out = [E.toFen(game.position, full)], k;
+  for (k = 0; k < o.plies; k++) {
+    var cand = pgnMatch(game.position, o.moves[k]); if (cand.length !== 1) break;
+    var black = game.position.side === E.BLACK;
+    game.play(cand[0].from, cand[0].to, cand[0].promo);
+    if (black) full++;
+    out.push(E.toFen(game.position, full)) }
+  return (o.fens = out) }
+function pgnRender(load) {
+  var R0 = PGN.res, box = $('pgnout');
+  if (!R0 || !R0.length) { box.classList.add('hide'); if (!PGN.busy) $('pstat').textContent = ''; return }
+  box.classList.remove('hide');
+  $('pstat').textContent = (PGN.stopped ? F('pgnStopped', num(R0.length), num(pgnAll().length)) : F(R0.length === 1 ? 'pgnDone1' : 'pgnDone', num(R0.length), dur(PGN.secs))) +
+    (PGN.ver === 2 ? T('verTag') : '') + (PGN.lang === 'wasm' ? T('wasmTag') : T('jsTag'));
+  var many = R0.length > 1;
+  $('pgnmany').classList.toggle('hide', !many);
+  if (many) {
+    var cnt = { g: 0, y: 0, r: 0, n: 0 }; R0.forEach(function (o) { cnt[pgnColor(o)]++ });
+    $('pgnsum').innerHTML = '<button data-pf=""' + (PGN.filt ? '' : ' class="on"') + '>' + T('pgnFiltAll') + ' <b>' + num(R0.length) + '</b></button>' +
+      PGN_COLORS.filter(function (c) { return cnt[c] }).map(function (c) {
+        return '<button data-pf="' + c + '" class="pf-' + c + (PGN.filt === c ? ' on' : '') + '"><i></i>' + T('pcol_' + c) + ' <b>' + num(cnt[c]) + '</b></button>' }).join('');
+    var list = [], k; for (k = 0; k < R0.length; k++) if (!PGN.filt || pgnColor(R0[k]) === PGN.filt) list.push(k);
+    var per = 25, pages = Math.max(1, Math.ceil(list.length / per)); if (PGN.page >= pages) PGN.page = pages - 1;
+    var h = '<tr><th>#</th><th>' + T('pgnThPlayers') + '</th><th>' + T('pgnThRes') + '</th><th>' + T('pgnThRight') + '</th><th>' + T('pgnThCat') + '</th></tr>';
+    list.slice(PGN.page * per, (PGN.page + 1) * per).forEach(function (k) { var o = R0[k], g = o.tags, c = pgnColor(o);
+      h += '<tr class="pc-' + c + (k === PGN.sel ? ' act' : '') + '" data-pk="' + k + '" tabindex="0"><td>' + (k + 1) + '</td><td>' +
+         esc((g.White || '?') + ' – ' + (g.Black || '?')) + '</td><td>' + esc(o.res) + '</td><td>' + esc(o.right || '—') + '</td><td><b>' + T('pcol_' + c) + '</b> · ' +
+         T('pc_' + o.cat) + (o.end && o.end.ply < o.plies ? ' (+' + num(o.plies - o.end.ply) + ')' : '') + '</td></tr>' });
+    $('pgntab').innerHTML = h;
+    $('pgnpg').innerHTML = pages > 1 ? '<button data-ppg="-1"' + (PGN.page ? '' : ' disabled') + '>' + T('prev') + '</button><span>' +
+      F('pgOf', PGN.page + 1, pages, num(list.length)) + '</span><button data-ppg="1"' + (PGN.page < pages - 1 ? '' : ' disabled') + '>' + T('next') + '</button>' : '';
+  }
+  pgnDetail(load) }
+/* the game chosen: its banner, its moves and, when load is set (a game chosen, a step taken), the
+   board at PGN.ply; a render for any other reason leaves the board as the reader left it */
+function pgnDetail(load) {
+  var o = PGN.res && PGN.res[PGN.sel];
+  if (!o) { $('pgnban').innerHTML = ''; $('pgnmvs').innerHTML = ''; $('pnav').classList.add('hide'); return }
+  var c = pgnColor(o), g = o.tags, fens = pgnFens(o), last = fens ? fens.length - 1 : 0, p = Math.max(0, Math.min(PGN.ply, last));
+  PGN.ply = p;
+  var head = c === 'n' ? (o.err ? T('ph_nErr') : T('ph_nOpen')) : T('ph_' + c), s;
+  if (o.err) s = pgnErrText(o.err) + (o.end ? ' ' + F('pd_endFirst', pgnRef(o, o.end.ply), T('res' + o.end.code)) : '');
+  else if (o.end && o.end.ply < o.plies) s = o.end.ply ? F('pd_late', pgnRef(o, o.end.ply), T('res' + o.end.code), num(o.plies - o.end.ply))
+                                                       : F('pd_lateStart', T('res' + o.end.code), num(o.plies));
+  else if (o.end) s = o.end.ply ? F('pd_here', pgnRef(o, o.end.ply), T('res' + o.end.code)) : F('pd_hereStart', T('res' + o.end.code));
+  else if (o.fin) s = F('pd_final', sideName(o.fin.side), o.fin.bad ? badText(o.fin.bad) : finWords(o.fin)) + (o.fin.known ? ' ' + F('pd_known', sideName(1 - o.fin.side)) : '');
+  else s = '';
+  if (!o.err && o.res === '*' && !o.end) s = T('pd_open');
+  if (!o.err && !o.end && o.res === '1/2-1/2') s = T('pd_drawn');
+  var lid = o.lid ? 'https://lichess.org/' + o.lid : '';
+  $('pgnban').className = 'pban c-' + c;
+  /* who played, and where the game comes from: a file's name, a Lichess id (a pasted game's place in the box says nothing) */
+  var who = [(g.White || g.Black) ? (g.White || '?') + ' – ' + (g.Black || '?') : '', o.set !== 'pasted' ? o.set : '', o.lid || ''].filter(Boolean).join(' · ');
+  $('pgnban').innerHTML = '<div class="phd"><b class="ph">' + head + '</b><span class="pcat">' + esc(who) + '</span></div>' +
+    '<p>' + s + '</p><p class="pres">' + F('pgnRes', '<b>' + esc(o.res) + '</b>', g.Termination ? ' (' + esc(g.Termination) + ')' : '', '<b>' + esc(o.right || '—') + '</b>') + '</p>' +
+    (lid ? '<p class="pres"><a target="_blank" rel="noopener" href="' + lid + (o.end ? '#' + o.end.ply : '') + '">' + T('openGame') + '</a></p>' : '');
+  $('pnav').classList.toggle('hide', !fens);
+  if (fens) {
+    $('pnavpos').textContent = p ? F('navAt', pgnRef(o, p), num(p), num(last)) : F('navStart', num(last));
+    $('pnavend').disabled = pgnKeyPly(o) === p; $('pnavend').textContent = T(o.end ? 'navEnd' : 'navJudged');
+    $('pnav').querySelector('[data-nav=first]').disabled = $('pnav').querySelector('[data-nav=prev]').disabled = p === 0;
+    $('pnav').querySelector('[data-nav=last]').disabled = $('pnav').querySelector('[data-nav=next]').disabled = p === last;
+    if (load && edLoad(fens[p])) edUpdate() }
+  var h = '';
+  o.moves.forEach(function (m, k) { var q = k + 1, cls = o.end && q == o.end.ply ? 'e' : o.end && q > o.end.ply ? 'a' : o.err && o.err.a && q == o.err.a[0] ? 'x' : '';
+    var h2 = q - 1 + (o.s0 ? 0 : 1); if (h2 % 2 == 0 || k == 0) h += '<span class="n">' + pgnMoveNo(o, q) + '</span>';
+    if (q === p) cls += (cls ? ' ' : '') + 'cur';
+    h += '<span' + (fens && q <= last ? ' data-p="' + q + '"' : '') + (cls ? ' class="' + cls + '"' : '') + '>' + esc(m) + '</span> ' });
+  $('pgnmvs').innerHTML = h }
+/* a game of the list onto the board, at the ply where the rules end it */
+function pgnSelect(k) { PGN.sel = k; var o = PGN.res[k]; PGN.ply = o ? pgnKeyPly(o) : 0; pgnRender(true) }
+function pgnStep(nav) {
+  var o = PGN.res && PGN.res[PGN.sel], fens = o && pgnFens(o); if (!fens) return;
+  var last = fens.length - 1;
+  PGN.ply = nav === 'first' ? 0 : nav === 'last' ? last : nav === 'end' ? pgnKeyPly(o) : nav === 'prev' ? Math.max(0, PGN.ply - 1) : nav === 'next' ? Math.min(last, PGN.ply + 1) : +nav;
+  pgnDetail(true) }
+$('pnav').addEventListener('click', function (ev) { var b = ev.target.closest('[data-nav]'); if (b && !b.disabled) pgnStep(b.getAttribute('data-nav')) });
+$('pgnmvs').addEventListener('click', function (ev) { var x = ev.target.closest('[data-p]'); if (x) pgnStep(x.getAttribute('data-p')) });
+$('pgnsec').addEventListener('keydown', function (ev) {
+  if (!PGN.res || ev.target.closest('textarea,input,select') || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  var nav = { ArrowLeft: 'prev', ArrowRight: 'next', Home: 'first', End: 'last' }[ev.key];
+  if (nav && (ev.target.closest('#pnav') || ev.target.closest('#pgnmvs') || ev.target.closest('#pgnban'))) { ev.preventDefault(); pgnStep(nav) } });
+$('pgnsum').addEventListener('click', function (ev) { var b = ev.target.closest('[data-pf]'); if (!b) return; PGN.filt = b.getAttribute('data-pf'); PGN.page = 0; pgnRender() });
+$('pgntab').addEventListener('click', function (ev) { var r = ev.target.closest('tr[data-pk]'); if (!r) return; pgnSelect(+r.getAttribute('data-pk')) });
 $('pgntab').addEventListener('keydown', function (ev) { if (ev.key == 'Enter' || ev.key == ' ') { var r = ev.target.closest('tr[data-pk]'); if (r) { ev.preventDefault(); r.click() } } });
 $('pgnpg').addEventListener('click', function (ev) { var x = ev.target.closest('[data-ppg]'); if (!x || x.disabled) return; PGN.page += +x.getAttribute('data-ppg'); pgnRender() });
-$('pgnfilt').onchange = function () { PGN.filt = this.value; PGN.page = 0; pgnRender() };
-$('pgngo').onclick = pgnRun;
-$('pgntext').addEventListener('input', function () { clearTimeout(this._t); this._t = setTimeout(pgnRefresh, 200) });
+$('pgngo').onclick = function () { pgnRun(false) };
+$('pgntext').addEventListener('input', function () { clearTimeout(this._t); this._t = setTimeout(function () { pgnRefresh(); if (!PGN.files.length) pgnAuto() }, 350) });
 $('pgnflist').addEventListener('click', function (ev) { var x = ev.target.closest('[data-prm]'); if (!x || PGN.busy) return;
   PGN.files = PGN.files.filter(function (f) { return f.key != x.getAttribute('data-prm') }); pgnFileList(); pgnRefresh() });
 (function () { var d = $('pdrop'), f = $('pfile');
@@ -1903,9 +2020,9 @@ $('pgnflist').addEventListener('click', function (ev) { var x = ev.target.closes
   d.ondragleave = function () { d.classList.remove('over') };
   d.ondrop = function (ev) { ev.preventDefault(); d.classList.remove('over'); if (!PGN.busy && ev.dataTransfer.files.length) pgnFiles(ev.dataTransfer.files) } })();
 $('pgnexp').onclick = function () { if (!PGN.res) return;
-  var o = ['set,gameId,white,black,result,termination,plies,finding,end_ply,end_move,ended_by,extra_plies,correct,flag_fall_verdict,flagged,error,fen_at_end'];
+  var o = ['set,gameId,white,black,result,termination,plies,colour,finding,end_ply,end_move,ended_by,extra_plies,correct,flag_fall_verdict,flagged,error,fen_at_end'];
   PGN.res.forEach(function (r) { var g = r.tags, f = r.fin;
-    o.push([r.set, r.id, g.White || '', g.Black || '', r.res, g.Termination || '', r.plies, r.cat,
+    o.push([r.set, r.id, g.White || '', g.Black || '', r.res, g.Termination || '', r.plies, PGN_COLOR_NAMES[pgnColor(r)], r.cat,
       r.end ? r.end.ply : '', r.end && r.end.ply ? pgnRef(r, r.end.ply) : '', r.end ? E.RESULT_NAMES[r.end.code] : '', r.end && r.end.ply < r.plies ? r.plies - r.end.ply : '',
       r.right, f && !f.bad ? (f.draw ? (f.dead ? 'dead position' : 'draw on time') : (f.side ? 'black' : 'white') + ' wins on time') : '', f ? (f.side ? 'white' : 'black') : '',
       r.err ? r.err.k + (r.err.a ? ':' + r.err.a.join(':') : '') : '', r.end ? r.end.fen : r.fen || ''].map(csvf).join(',')) });
@@ -1942,7 +2059,7 @@ $('ver').onchange = function () {
   useVersion(+this.value);
   if (!$('lb').classList.contains('hide')) lbClose();
   results = null; showResults(); say('');
-  PGN.res = null; pgnRender();
+  pgnSettings();
   $('srcbox').textContent = $('fold-engine').open ? $(ENGINE_IDS[VER]).textContent.trim() : '';
   applyI18n() };
 /* ═══════════════════════════════ the board editor ═══════════════════════════════
@@ -2213,6 +2330,7 @@ LIM_IDS.forEach(function (id) {
     var v = Math.floor(+el.value);
     if (el.value !== '' && (v !== v || v > L[1] || String(v) !== el.value)) el.value = v === v ? Math.min(Math.max(v, L[0]), L[1]) : '';
     edJudge() });
+  el.addEventListener('change', pgnSettings);
   el.addEventListener('change', function () { el.value = limitOf(id); edJudge() }) });
 /* Chess960 and its start position: the board's castling files follow; what was judged is cleared,
    since a line may now be read, or refused, otherwise */
@@ -2220,7 +2338,7 @@ function use960() {
   ED.files = C960 ? filesOf(C960_ID) : { k: 4, q: 0, h: 7 };
   if (!$('lb').classList.contains('hide')) lbClose();
   results = null; showResults(); say('');
-  PGN.res = null; pgnRender();
+  pgnSettings();
   applyI18n() }
 $('c960').onchange = function () {
   if (busy || PGN.busy) { this.checked = C960; return }
@@ -2242,7 +2360,7 @@ Array.prototype.forEach.call(ROOT.querySelectorAll('input[name=mrule],input[name
     if (move) RULE = +this.value; else REPN = +this.value;
     if (!$('lb').classList.contains('hide')) lbClose();
     results = null; showResults(); say('');
-    PGN.res = null; pgnRender();
+    pgnSettings();
     applyI18n() } });
 edLoad(ED_EXAMPLE);
 RULE = +(ROOT.querySelector('input[name=mrule]:checked') || { value: 150 }).value;

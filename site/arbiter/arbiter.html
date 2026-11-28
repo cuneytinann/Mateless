@@ -22,6 +22,40 @@
       <div class="vbar" id="vbarBot" aria-live="polite"></div>
       <div class="pal" id="palBot" role="toolbar"></div>
       <p class="sdsum" id="edSum"></p>
+      <div class="edpgn" id="pgnsec" aria-labelledby="pgnlab">
+        <label class="lab" id="pgnlab" for="pgntext" data-i="pgnH">Replay a game (PGN)</label>
+        <textarea id="pgntext" rows="3" spellcheck="false" autocomplete="off" placeholder='[Result "0-1"]&#10;1. f3 e5 2. g4 Qh4# 0-1'></textarea>
+        <div class="pgnrow">
+          <button id="pgngo" class="primary"></button>
+          <div class="drop slim" id="pdrop" tabindex="0" role="button"><strong data-i="pgnDropBig"></strong></div>
+          <input type="file" id="pfile" accept=".pgn,application/x-chess-pgn,text/plain" multiple class="hide">
+        </div>
+        <ul class="flist" id="pgnflist"></ul>
+        <span class="stat" id="pstat" aria-live="polite"></span>
+        <div class="prog hide" id="pbar"><i id="pbarf"></i></div>
+        <div id="pgnout" class="hide">
+          <div class="pban" id="pgnban" aria-live="polite"></div>
+          <div class="pnav" id="pnav">
+            <button data-nav="first" aria-label="start">⏮</button>
+            <button data-nav="prev" aria-label="previous">◀</button>
+            <span id="pnavpos"></span>
+            <button data-nav="next" aria-label="next">▶</button>
+            <button data-nav="last" aria-label="last">⏭</button>
+            <button data-nav="end" id="pnavend">where the rules end it</button>
+          </div>
+          <p class="mvs" id="pgnmvs"></p>
+          <div id="pgnmany" class="hide">
+            <div class="pchips" id="pgnsum"></div>
+            <div class="scroll"><table id="pgntab"></table></div>
+            <div class="pg" id="pgnpg"></div>
+          </div>
+          <div class="opts"><button id="pgnexp" data-i="pgnExp"></button></div>
+        </div>
+        <details class="fold pgnhow"><summary data-i="pgnHow">How a game is replayed</summary>
+          <p class="hint" data-ihtml data-i="pgnSub"></p>
+          <p class="hint" data-ihtml data-i="pgnDropSmall"></p>
+        </details>
+      </div>
       <div id="edInfo"></div>
     </div>
     <div class="edside">
@@ -169,41 +203,6 @@
     <button id="expInv" data-i="expInv"></button>
   </div>
   <p class="dim small" data-ihtml data-i="expNote"></p>
-</section>
-
-<section id="pgnsec">
-  <h2 data-i="secPgn"></h2>
-  <p data-ihtml data-i="pgnSub"></p>
-  <div class="panel">
-    <div class="two">
-      <div>
-        <label class="lab" for="pgntext" data-i="pgnHPaste"></label>
-        <textarea id="pgntext" rows="5" spellcheck="false" autocomplete="off" placeholder='[Result "0-1"]&#10;1. f3 e5 2. g4 Qh4# 0-1'></textarea>
-      </div>
-      <div>
-        <span class="lab" data-i="hFiles"></span>
-        <div class="drop" id="pdrop" tabindex="0" role="button">
-          <strong data-i="pgnDropBig"></strong>
-          <small data-ihtml data-i="pgnDropSmall"></small>
-        </div>
-        <input type="file" id="pfile" accept=".pgn,application/x-chess-pgn,text/plain" multiple class="hide">
-        <ul class="flist" id="pgnflist"></ul>
-      </div>
-    </div>
-    <div class="gorow">
-      <button id="pgngo" class="primary"></button>
-      <span class="stat" id="pstat" aria-live="polite"></span>
-    </div>
-    <div class="prog hide" id="pbar"><i id="pbarf"></i></div>
-  </div>
-  <div id="pgnout" class="hide">
-    <div class="scroll" id="pgnsum"></div>
-    <div class="opts"><label><span data-i="pgnFilt"></span> <select id="pgnfilt"></select></label>
-      <button id="pgnexp" data-i="pgnExp"></button></div>
-    <div class="scroll"><table id="pgntab"></table></div>
-    <div class="pg" id="pgnpg"></div>
-    <div id="pgndet"></div>
-  </div>
 </section>
 
 <details class="fold" id="fold-engine">

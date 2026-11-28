@@ -4,8 +4,10 @@
    that does not answer:
      arbiter    one position, a labelled batch, the detail dialog, a FEN the engine puts right
                 (the positions box and the board editor, when left) and one it refuses, the PGN
-                replay, the engine source; the batch and the games judged in WebAssembly (the
-                default) and again in JavaScript, with the same exports
+                replay under the board (each game's colour, the board at the ply where the rules end
+                it, the steps, and the games unchanged by "lock detector only"), the engine source;
+                the batch and the games judged in WebAssembly (the default) and again in JavaScript,
+                with the same exports
      chasolver  a position handed over by the arbiter's "Ask chasolver" link (#chasolver?fen=…)
      download   a package made and downloaded (the full version in WebAssembly)
      lock       every example, both sides, every level and pass of the explorer, in both languages;
@@ -104,6 +106,24 @@ const fail = [];
   console.log('WebAssembly = JavaScript (games):', gamesWasm === gamesJs);
   if (gamesWasm !== gamesJs) fail.push('the games judged in WebAssembly and in JavaScript differ');
   await page.selectOption('#eng', 'wasm');
+  // the player: a colour per game (fool's mate right, the dead game played on to a wrong result), the
+  // board at the ply where the rules end it, and the steps
+  const colours = await page.$$eval('#pgntab tr[data-pk]', rs => rs.map(r => r.className.split(' ')[0]).join(','));
+  await page.click('#pgntab tr[data-pk="1"]');
+  const atEnd = [await page.getAttribute('#pgnban', 'class'), await page.inputValue('#edFen'), await page.textContent('#pnavpos')];
+  await page.click('#pnav [data-nav=next]');
+  const stepped = await page.inputValue('#edFen');
+  console.log('player:', colours, '|', atEnd.join(' | '), '| next:', stepped);
+  if (colours !== 'pc-g,pc-r') fail.push('the games are not coloured green and red: ' + colours);
+  if (atEnd[0] !== 'pban c-r' || atEnd[1] !== '8/8/8/3k4/8/2K5/8/8 w - - 0 2') fail.push('the dead game is not on the board where the rules end it: ' + atEnd.join(' | '));
+  if (stepped !== '8/8/8/3k4/8/3K4/8/8 b - - 1 2') fail.push('the step forward did not move the board: ' + stepped);
+  // the games keep the whole ladder with "lock detector only" ticked
+  await page.check('#lockonly'); await page.click('#pgngo');
+  await page.waitForFunction(() => !document.getElementById('pgngo').classList.contains('stop'), null, { timeout: 60000 });
+  const gamesLock = await exported('#pgnexp');
+  await page.uncheck('#lockonly');
+  console.log('games with lock detector only ticked: the same:', gamesLock === gamesWasm);
+  if (gamesLock !== gamesWasm) fail.push('"lock detector only" changed the games');
   await page.click('#fold-engine summary');
   await page.waitForFunction(() => document.getElementById('srcbox').textContent.length > 0, null, { timeout: 10000 });
   console.log('engine source chars:', (await page.textContent('#srcbox')).length);

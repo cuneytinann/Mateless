@@ -242,7 +242,15 @@ saves the same file, which runs offline (only the fonts come from the internet).
 Turkish to choose. Six tabs:
 - **Arbiter**: a board on top, set up by hand (pieces dragged on and off, the side to move, castling,
   en passant, the halfmove clock): above and below it, at once, whether each side can still mate,
-  with the engine's settings beside it. Below, a FEN, CSV or TXT files of positions, or PGN games. Each verdict is
+  with the engine's settings beside it. Under the board, PGN games are replayed with those settings
+  (the version, the move and repetition rules, Chess960): the game comes onto the board at the ply
+  where the rules end it, to be stepped through move by move, and a colour says what the arbiter
+  makes of it: green, the result is right; yellow, the result is right but the rules end the game
+  earlier (a dead position, the move rule or a repetition, and how many plies were played after);
+  red, the result is wrong (a win on time or by resignation that is a draw, or a game played on
+  after the rules ended it to another result); grey, a PGN that cannot be replayed, or an
+  unfinished game no rule ends. Pasted games are replayed as they are typed; several games make a
+  list, one row each, to be filtered by colour. Below, a FEN, CSV or TXT files of positions. Each verdict is
   shown as a score with its reason (insufficient material, locked position, Domino effect, mate
   found, no proof) and the rungs that led to it; dead positions are marked; results download as
   CSV. chasolver's lists of the Lichess games lost on time that should have been drawn,

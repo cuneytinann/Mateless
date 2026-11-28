@@ -242,7 +242,14 @@ bağlantısı aynı dosyayı kaydeder, o da internetsiz çalışır (yalnızca y
 gelir). Varsayılan dil İngilizce; Türkçe seçilebilir. Altı sekme:
 - **Hakem**: üstte elle kurulan bir tahta (taşlar sürüklenerek konup kaldırılıyor; sıra, rok, geçerken alma,
   yarım hamle sayacı): üstünde ve altında, hemen, her tarafın hâlâ mat edip edemeyeceği; yanında motor ayarları.
-  Altında bir FEN, CSV ya da TXT pozisyon dosyaları ya da PGN oyunları. Her hüküm bir
+  Tahtanın altında PGN oyunları bu ayarlarla (sürüm, hamle ve tekrar kuralları, Chess960) yeniden
+  oynanıyor: oyun, kuralların onu bitirdiği hamlede tahtaya geliyor, hamle hamle gezilebiliyor ve bir
+  renk hakemin onu nasıl gördüğünü söylüyor: yeşil, sonuç doğru; sarı, sonuç doğru ama kurallar oyunu
+  daha önce bitiriyor (ölü pozisyon, hamle kuralı ya da tekrar; sonrasında kaç yarım hamle oynandığı
+  da); kırmızı, sonuç yanlış (berabere olması gerekirken süreden ya da terkle kazanılmış, ya da
+  kurallar bitirdikten sonra oynanıp başka bir sonuca varmış); gri, yeniden oynanamayan bir PGN ya da
+  hiçbir kuralın bitirmediği yarım bir oyun. Yapıştırılan oyunlar yazıldıkça oynanıyor; birden çok oyun
+  renge göre süzülebilen bir liste oluyor. Altında bir FEN, CSV ya da TXT pozisyon dosyaları. Her hüküm bir
   skor ve gerekçesiyle (yetersiz materyal, kilitli pozisyon, Domino etkisi, mat bulundu, ispat yok)
   ve ona götüren basamaklarla gösterilir; ölü pozisyonlar işaretlenir; sonuçlar CSV olarak
   indirilir. chasolver'ın, berabere bitmesi gerekirken süreden kaybedilmiş Lichess oyunları

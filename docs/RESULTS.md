@@ -4,6 +4,37 @@ Measured on a shared cloud machine (2 vCPU Xeon 2.8 GHz, Node 22, rustc 1.97, on
 separate runs move by ±5–10%, so ranges are given where runs differed. How the engine works is in
 [DESIGN.md](DESIGN.md).
 
+## The arbiter judges in WebAssembly (28 November 2026)
+
+The arbiter page judges its positions in WebAssembly by default: the version's `mateless.wasm`
+with its wrapper, the ones the Engine tab packs, compiled the first time a run needs them. It reads
+the FEN and climbs the ladder for both sides there; a line it refuses, or with a castling field, goes
+to `mateless.js`, which says why. The detail view, the board editor and the games' moves stay in
+JavaScript; a game's final position is judged in WebAssembly. A box switches the positions back to
+JavaScript.
+
+Headless Chrome 153 on a cloud machine (2 vCPU Xeon 2.1 GHz), in one page, JavaScript and
+WebAssembly in turn: the first two rows are the second of two runs each, the others came after them;
+time per position, the page included:
+
+| | positions | JavaScript | WebAssembly | |
+|---|---|---|---|---|
+| fast version: chasolver's list of 19 November, `lichess.txt`, `positions.txt` | 273,436 | 13 µs (3.5 s) | 4.8 µs (1.3 s) | 2.7× |
+| full version, the 75-move rule and fivefold repetition, the same | 273,436 | 16 µs (4.4 s) | 6.5 µs (1.8 s) | 2.5× |
+| fast, 6 plies and 100 nodes, both flags (`lichess.txt`, `positions.txt`) | 137,904 | 16 µs | 6.3 µs | 2.5× |
+| full, both flags, the 50-move rule and threefold repetition | 137,904 | 22 µs | 9.1 µs | 2.4× |
+| full, a third tier of 20 plies and 20,000 nodes | 68,952 | 38 µs | 16 µs | 2.4× |
+| the lock detector alone, both flags (fast; full) | 137,904 | 12; 11 µs | 4.8; 4.7 µs | 2.4× |
+| full, Chess960 | 68,952 | 22 µs | 11 µs | 2.0× |
+| 2,000 random games replayed (fast; full, 75 + fivefold; full, 50 + threefold) | 2,000 | 1.1; 1.8; 2.2 s | 1.0; 1.9; 2.0 s | — |
+
+In every run the exported `all-verdicts.csv` (or `games.csv`) is the same as JavaScript's, byte
+for byte: verdicts, dead positions, reasons, stopping reasons, clocks and nodes. The games gain
+nothing: their time is the moves, played in JavaScript. Most of a position's time in JavaScript is
+reading the FEN (in Node, 7.3 µs of the fast version's ~12: the checks that a game can reach it),
+which WebAssembly does in ~1.2 µs. `test/page_check.js` judges its batch and its games in both
+languages and compares the exports.
+
 ## A game's own rules, and the engine as a package (26 November 2026, night)
 
 A `Game` now takes a platform's own rules (DESIGN.md, section 9): where the game ends by itself

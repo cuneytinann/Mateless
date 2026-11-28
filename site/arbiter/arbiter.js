@@ -72,6 +72,50 @@ function judge(fen, ply, bud, forced, hist) {
     castle: castleText(pos),
   };
 }
+/* judge() in WebAssembly (W, the version's module): the same answer, the same reason and nodes. The
+   fields only the detail view shows (the legal moves, the castling field, the en passant square, what
+   was put right, the move number) are left out and read there by display(). A line W refuses, or with a
+   castling field, is judge()'s: it gives the same refusal, with what broke, and reads castling against
+   the board's files. */
+function judgeW(W, fen, ply, bud, forced, hist) {
+  const fields = String(fen).trim().split(/\s+/);
+  if (fields[2] && fields[2] !== '-') return judge(fen, ply, bud, forced, hist);
+  const setup = W.fromFen(fen);
+  if (setup.error) return judge(fen, ply, bud, forced, hist);
+  badReason = null;
+  const pos = setup.position;
+  try {
+    const rules = rulesOf(hist), limits = Object.assign({ maxPly: ply, budget: bud }, deepOf(), rules);
+    const side = forced === 0 || forced === 1 ? forced : (pos.side === W.WHITE ? 1 : 0);
+    const flagged = side ? W.WHITE : W.BLACK, other = side ? W.BLACK : W.WHITE;
+    if (LOCKONLY) {
+      const t1 = performance.now(), lk = W.lockCannotMate(pos, flagged), ms1 = performance.now() - t1;
+      return { side, n: pos.halfmove, draw: lk, dead: lk && W.lockCannotMate(pos, other), reason: lk ? 'lock' : 'open', used: 0, deep: 0,
+               ms: ms1, why: lk ? '' : 'nolock', lockOnly: true, wasm: true };
+    }
+    const t0 = performance.now();
+    const proof = prove(pos, flagged, limits, W);
+    const ms = performance.now() - t0;
+    let reason;
+    if (proof.proven) reason = proof.nodes > 0 ? 'domino' : W.materialCannotMate(pos, flagged) ? 'material' : proof.staticProof ? 'lock' : 'stalemate';
+    else reason = proof.failure === 'mate' ? 'mate' : 'open';
+    const dead = proof.proven && W.proveCannotBeMated(pos, other, rules).proven;
+    return { side, n: pos.halfmove, draw: proof.proven, dead, reason, used: proof.nodes, deep: proof.deep || 0, stuck: !!proof.stuck,
+             ruled: !!proof.ruled, ms, why: proof.proven ? '' : proof.failure, wasm: true };
+  } finally { pos.free() }
+}
+/* a position judged in the language of the run (W: the WebAssembly engine, or null for mateless.js) */
+function judgeIn(W, fen, ply, bud, forced, hist) { return W ? judgeW(W, fen, ply, bud, forced, hist) : judge(fen, ply, bud, forced, hist) }
+/* The fields of a verdict that only the detail view shows, read by mateless.js, for a verdict
+   judgeW() gave without them. */
+function display(r, fen) {
+  if (r.moves !== undefined) return;
+  const setup = readFen(fen);
+  if (!setup) return;
+  const pos = setup.position;
+  Object.assign(r, { nGiven: setup.halfmoveGiven, ep: pos.ep, moves: E.legalMoves(pos).length, fixed: setup.fixed, full: setup.fullmove,
+                     castle: castleText(pos) });
+}
 /* For the detail view only, never for the verdict: how the game stood before the flag (status
    without the dead-position search, which belongs to a game played move by move) and the two
    static tests against the flagged side, each on its own. */
@@ -140,6 +184,39 @@ function engineOf(v) {
   if (!ENGINES[v]) { var m = { exports: {} }; new Function('module', 'exports', $(ENGINE_IDS[v]).textContent)(m, m.exports); ENGINES[v] = m.exports }
   return ENGINES[v] }
 var ENGINE_BYTES = new Blob([$('mateless-engine').textContent]).size;
+/* The language the positions are judged in (LANG): 'wasm', the version's WebAssembly build of the Rust
+   port, by default where the browser can run it, or 'js', mateless.js. Both give the same answers, node
+   counts included (test/wasm_check.js; test/page_check.js compares the two here). The modules are the
+   Download tab's: #pkg-data holds each version's mateless.wasm and its wrapper, mateless-wasm.js, as the
+   repository has them; they are compiled the first time a run needs them, and only then. WebAssembly
+   reads the FEN and climbs the ladder for both sides; a line it refuses, or with a castling field (read
+   against the board's castling files), goes to mateless.js, which says why. The detail view, the board
+   editor and the games' moves are mateless.js's; a game's final position is judged in LANG. */
+var LANG = typeof WebAssembly === 'object' && typeof DecompressionStream === 'function' ? 'wasm' : 'js';
+var WASMS = {}, WASM_LOADING = {}, PKG = null, WASM_FAILED = false;
+function bytesOf(b64) { var t = atob(b64), out = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) out[i] = t.charCodeAt(i); return out }
+function pkgData() {
+  return PKG || (PKG = new Response(new Blob([bytesOf($('pkg-data').textContent.trim())]).stream().pipeThrough(new DecompressionStream('gzip')))
+    .text().then(JSON.parse)) }
+/* the version's WebAssembly engine (1 fast, 2 full), compiled once: a promise of its API */
+function wasmOf(v) {
+  if (WASMS[v]) return Promise.resolve(WASMS[v]);
+  return WASM_LOADING[v] || (WASM_LOADING[v] = pkgData().then(function (d) {
+    var src = d[v === 2 ? 'full' : 'fast'], m = { exports: {} };
+    new Function('module', 'exports', src.wasmJs)(m, m.exports);
+    return WebAssembly.compile(bytesOf(src.wasm)).then(function (mod) { return (WASMS[v] = m.exports.instantiate(mod)) });
+  })) }
+/* the engine a run of the positions uses now: the WebAssembly one, or null for mateless.js */
+function wasmNow() { return LANG === 'wasm' ? WASMS[VER] || null : null }
+/* Before a run: the WebAssembly engine of the version, loaded; if it cannot be, mateless.js from then on,
+   and the reader is told. */
+function ready(then) {
+  if (LANG !== 'wasm' || WASMS[VER]) return then();
+  say(T('sLoadW'));
+  wasmOf(VER).then(function () { then() }, function (e) {
+    WASM_FAILED = true; LANG = 'js'; $('eng').value = 'js'; $('eng').querySelector('option[value=wasm]').disabled = true;
+    if (window.console) console.warn('Mateless: the WebAssembly engine did not load (' + e + '); judging in JavaScript');
+    limNote(); then() }) }
 var LIMITS = [E.DOMINO_PLY, E.DOMINO_BUDGET];     /* the game's own Domino search: plies, nodes */
 var DEEP = [0, 0];                                /* the second version's second tier: plies, nodes */
 /* the full version's further tiers in the boxes, read when a run starts: the second, and the third
@@ -155,10 +232,11 @@ function deepOf() {
    under the same rules. The third tier is this page's, for analysis after the game: no engine has
    it (not mateless.js, nor its Rust port or WebAssembly build), and a game never runs it.
    deep: how many tiers after the first ran (0, 1 or 2). */
-function prove(pos, flagged, limits) {
-  const r = E.proveCannotBeMated(pos, flagged, limits), deep = r.deep ? 1 : 0;
+function prove(pos, flagged, limits, X) {
+  X = X || E;                                     /* the engine: mateless.js (E) or its WebAssembly build */
+  const r = X.proveCannotBeMated(pos, flagged, limits), deep = r.deep ? 1 : 0;
   if (VER !== 2 || !DT[1] || r.proven || r.failure === 'mate') return Object.assign(r, { deep: deep });
-  const t = E.proveCannotBeMated(pos, flagged, Object.assign({}, limits, { maxPly: DT[1][0], budget: DT[1][1], deepBudget: 0 }));
+  const t = X.proveCannotBeMated(pos, flagged, Object.assign({}, limits, { maxPly: DT[1][0], budget: DT[1][1], deepBudget: 0 }));
   return Object.assign(t, { nodes: r.nodes + t.nodes, deep: deep + 1, stuck: false, ruled: !!(r.ruled || t.ruled) });
 }
 /* "lock detector only": the positions are judged by the chosen version's lock detector alone, to see
@@ -221,6 +299,14 @@ en: {
  lblLockOnly: "lock detector only",
  lockOnlyNote: "positions are judged by the lock detector alone, no material test and no search; the games below still use the whole ladder",
  lockTag: " · lock detector only",
+ engW: "WebAssembly",
+ engJ: "JavaScript",
+ engNoteW: "the positions are judged in WebAssembly, the Rust port built for the browser: the same answers as mateless.js, node counts included, two to three times faster. The detail view, the board editor and the games’ moves stay in JavaScript",
+ engNoteJ: "the positions are judged in JavaScript, by mateless.js",
+ engFail: "this browser could not load the WebAssembly engine: the positions are judged in JavaScript, by mateless.js",
+ sLoadW: "Loading the WebAssembly engine…",
+ wasmTag: " · WebAssembly",
+ jsTag: " · JavaScript",
  rNoLock: "no lock",
  rd_openL: "the lock detector found no lock: these positions are left to the rest of the ladder",
  stNotAsked: "Not asked: lock detector only.",
@@ -301,7 +387,7 @@ en: {
  thMax: "max",
  mNodes: "nodes spent",
  mUs: "time per position (µs)",
- costNote: "Time is the proof alone, in this page’s JavaScript, averaged over the positions: a browser rounds its clock to about 0.1 ms, so a single position’s time is measured in its detail view by repeating the proof. The Rust engine is 3–5 times faster.",
+ costNote: "Time is the proof alone, in the language the positions were judged in (WebAssembly or JavaScript), averaged over the positions: a browser rounds its clock to about 0.1 ms, so a single position’s time is measured in its detail view by repeating the proof. Rust is about twice as fast as the WebAssembly and 3–5 times as fast as the JavaScript.",
  secBrowse: "The positions",
  fShow: "show",
  fSet: "set",
@@ -424,7 +510,7 @@ en: {
  sdBoth: "Both sides can mate: the game goes on, and the side whose flag falls loses.",
  infoH: "What the two answers mean",
  whyH: "Why it matters: the proposed model",
- whyBody: "<p>Two layers, one in the game and one after it.</p><p><b>In the game: the fast version</b> (or the full one with its two tiers), after every move, for both sides. It costs under a microsecond a move in Rust and one or two in JavaScript. This page, warm, judges the 270,020 positions of chasolver’s list and <code>lichess.txt</code> (204,484 timeouts and 65,536 positions of real games) in 1.8 s in a desktop browser: 6.8 µs a position, reading the FEN and the page included. The proof alone is a fraction of that, and WebAssembly and Rust are several times faster (fast version, one core of a cloud machine): 0.78 µs in JavaScript, 0.34 µs in WebAssembly, 0.16 µs in Rust; with reading the FEN, 4.4 µs and 1.0 µs.</p><p>What that buys is not only the results put right:</p><ul><li><b>Dead positions end at once</b> (FIDE 5.2.2), so no game is played on after it has died. On Lichess about 5,200–5,600 rated games a month (August–October 2026) were drawn only after their position had died, a median of 11–12 plies later, some 23–25 hours of clock time a month; 4,300–4,600 of them were locks, which the check ends the moment they lock instead of at a repetition, an agreement or a flag much later.</li><li><b>Results put right.</b> A flag that falls, or a resignation, against a side that can never mate is a draw (FIDE 6.9, 5.1.2). chasolver’s list holds 204,484 Lichess games scored as wins instead; since scalachess #821 there are still about 19 a day (1,054 from 7 September to 31 October 2026), 93% of them locks.</li></ul><p><b>After the game: the full version, without limits, month by month.</b> What the game’s check leaves unproven (on chasolver’s list 656 for the fast version, 2 for the full one) a pass over the month’s games catches: the full version with its third tier and as large a budget as needed, and chasolver, the complete solver, behind it. A game found wrongly scored gets its rating points back, as platforms already do after a cheating ban. A month of Lichess is about 90 million rated games; the full version with its third tier takes ~15 µs a position in Rust (~51 µs in JavaScript) on real game positions, so the final positions of a whole month take under half an hour of one core. With the move counters (the 75-move and fivefold rules, whose search then reaches 150 plies) ~0.95 ms a position: a few hours on a server’s cores.</p><p>So the microseconds paid on every move buy back far more: games that end when they are over, and results that are right, in play or, for the very rare position the game’s check leaves, after it.</p>",
+ whyBody: "<p>Two layers, one in the game and one after it.</p><p><b>In the game: the fast version</b> (or the full one with its two tiers), after every move, for both sides. It costs under a microsecond a move in Rust and one or two in JavaScript. This page, warm, judged the 270,020 positions of chasolver’s list and <code>lichess.txt</code> (204,484 timeouts and 65,536 positions of real games) in 1.8 s in a desktop browser in JavaScript: 6.8 µs a position, reading the FEN and the page included; it now judges them in WebAssembly by default, two to three times faster. The proof alone is a fraction of that, and WebAssembly and Rust are several times faster (fast version, one core of a cloud machine): 0.78 µs in JavaScript, 0.34 µs in WebAssembly, 0.16 µs in Rust; with reading the FEN, 4.4 µs and 1.0 µs.</p><p>What that buys is not only the results put right:</p><ul><li><b>Dead positions end at once</b> (FIDE 5.2.2), so no game is played on after it has died. On Lichess about 5,200–5,600 rated games a month (August–October 2026) were drawn only after their position had died, a median of 11–12 plies later, some 23–25 hours of clock time a month; 4,300–4,600 of them were locks, which the check ends the moment they lock instead of at a repetition, an agreement or a flag much later.</li><li><b>Results put right.</b> A flag that falls, or a resignation, against a side that can never mate is a draw (FIDE 6.9, 5.1.2). chasolver’s list holds 204,484 Lichess games scored as wins instead; since scalachess #821 there are still about 19 a day (1,054 from 7 September to 31 October 2026), 93% of them locks.</li></ul><p><b>After the game: the full version, without limits, month by month.</b> What the game’s check leaves unproven (on chasolver’s list 656 for the fast version, 2 for the full one) a pass over the month’s games catches: the full version with its third tier and as large a budget as needed, and chasolver, the complete solver, behind it. A game found wrongly scored gets its rating points back, as platforms already do after a cheating ban. A month of Lichess is about 90 million rated games; the full version with its third tier takes ~15 µs a position in Rust (~51 µs in JavaScript) on real game positions, so the final positions of a whole month take under half an hour of one core. With the move counters (the 75-move and fivefold rules, whose search then reaches 150 plies) ~0.95 ms a position: a few hours on a server’s cores.</p><p>So the microseconds paid on every move buy back far more: games that end when they are over, and results that are right, in play or, for the very rare position the game’s check leaves, after it.</p>",
  info1: "If neither side can mate, the game can end in a draw at once. Nothing is lost by ending it (FIDE 5.2.2, dead position).",
  info2: "If one side can mate and the other cannot, the game goes on. But the side that can still mate does not lose even if its time runs out: the game must end in a draw (FIDE 6.9).",
  info3: "“Cannot mate” is always a proof, so it is always right. “Can mate” means that within the limits nothing proved the opposite: mate may still be impossible, and the answer falls on the safe side. In practice it is right more than 99.6% of the time: of the {0} Lichess games lost on time that should have been drawn, the fast version proves all but {1} with its default limits (3 plies, 10 nodes), and the full version all but {2}. So in play even the full version may, very rarely, leave unproven a position that cannot be mated; the analysis after the game catches it: with the third tier ticked (and, if need be, a larger budget), under the 75-move rule, the full version proves every one of the {0}.",
@@ -634,6 +720,14 @@ tr: {
  lblLockOnly: "yalnız kilit dedektörü",
  lockOnlyNote: "pozisyonlar yalnızca kilit dedektörüyle yargılanır, materyal testi ve arama yok; aşağıdaki oyunlar yine bütün merdiveni kullanır",
  lockTag: " · yalnız kilit dedektörü",
+ engW: "WebAssembly",
+ engJ: "JavaScript",
+ engNoteW: "pozisyonlar WebAssembly’de, Rust çevirisinin tarayıcı derlemesinde yargılanıyor: mateless.js’le aynı cevaplar, düğüm sayılarına kadar, iki üç kat hızlı. Ayrıntı görünümü, tahta düzenleyici ve oyunların hamleleri JavaScript’te kalıyor",
+ engNoteJ: "pozisyonlar JavaScript’te, mateless.js’le yargılanıyor",
+ engFail: "bu tarayıcı WebAssembly motorunu yükleyemedi: pozisyonlar JavaScript’te, mateless.js’le yargılanıyor",
+ sLoadW: "WebAssembly motoru yükleniyor…",
+ wasmTag: " · WebAssembly",
+ jsTag: " · JavaScript",
  rNoLock: "kilit yok",
  rd_openL: "kilit dedektörü kilit bulmadı: bu pozisyonlar merdivenin geri kalanına kalır",
  stNotAsked: "Sorulmadı: yalnız kilit dedektörü.",
@@ -714,7 +808,7 @@ tr: {
  thMax: "en çok",
  mNodes: "harcanan düğüm",
  mUs: "pozisyon başına süre (µs)",
- costNote: "Süre yalnızca ispatın kendisi; bu sayfanın JavaScript’inde, pozisyonların ortalaması: tarayıcı saatini ~0,1 ms’ye yuvarlar, bu yüzden tek bir pozisyonun süresi ayrıntı görünümünde ispat tekrarlanarak ölçülür. Rust motoru 3–5 kat hızlı.",
+ costNote: "Süre yalnızca ispatın kendisi; pozisyonların yargılandığı dilde (WebAssembly ya da JavaScript), pozisyonların ortalaması: tarayıcı saatini ~0,1 ms’ye yuvarlar, bu yüzden tek bir pozisyonun süresi ayrıntı görünümünde ispat tekrarlanarak ölçülür. Rust, WebAssembly’den iki kat kadar, JavaScript’ten 3–5 kat hızlı.",
  secBrowse: "Pozisyonlar",
  fShow: "göster",
  fSet: "küme",
@@ -837,7 +931,7 @@ tr: {
  sdBoth: "İki taraf da mat edebiliyor: oyun sürer, bayrağı düşen kaybeder.",
  infoH: "İki cevap ne demek",
  whyH: "Neden önemli: önerilen model",
- whyBody: "<p>İki katman: biri oyunun içinde, biri oyundan sonra.</p><p><b>Oyun içinde: hızlı sürüm</b> (ya da iki kademesiyle tam sürüm), her hamleden sonra, iki taraf için. Hamle başına maliyeti Rust’ta bir mikrosaniyenin altında, JavaScript’te bir iki mikrosaniye. Bu sayfa, ısınmış haliyle, chasolver’ın listesi ve <code>lichess.txt</code>’nin 270.020 pozisyonunu (204.484 süre kaybı ve gerçek oyunlardan 65.536 pozisyon) bir masaüstü tarayıcıda 1,8 sn’de yargılıyor: FEN okuma ve sayfa dahil pozisyon başına 6,8 µs. İspatın kendisi bunun küçük bir kısmı; WebAssembly ve Rust da birkaç kat hızlı (hızlı sürüm, bir bulut makinesinin tek çekirdeği): JavaScript’te 0,78 µs, WebAssembly’de 0,34 µs, Rust’ta 0,16 µs; FEN okumayla 4,4 µs ve 1,0 µs.</p><p>Bunun kazandırdığı yalnızca düzelen sonuçlar değil:</p><ul><li><b>Ölü pozisyonlar hemen biter</b> (FIDE 5.2.2): ölmüş bir oyun oynanmaya devam etmez. Lichess’te ayda 5.200–5.600 kadar dereceli oyun (Ağustos–Ekim 2026) ancak pozisyonu öldükten sonra, ortanca 11–12 ply sonra berabere bitti; ayda 23–25 saat kadar saat süresi. Bunların 4.300–4.600’ü kilitti: kontrol onları çok sonra bir tekrarda, anlaşmada ya da bayrakta değil, kilitlendikleri anda bitirir.</li><li><b>Sonuçlar düzelir.</b> Hiç mat edemeyecek bir tarafa karşı düşen bayrak ya da terk beraberliktir (FIDE 6.9, 5.1.2). chasolver’ın listesinde bunun yerine galibiyet sayılmış 204.484 Lichess oyunu var; scalachess #821’den beri hâlâ günde 19 kadar (7 Eylül–31 Ekim 2026’da 1.054), %93’ü kilit.</li></ul><p><b>Oyundan sonra: sınırsız tam sürüm, ay ay.</b> Oyundaki kontrolün ispatsız bıraktığını (chasolver’ın listesinde hızlı sürümde 656, tamda 2) ayın oyunlarının üzerinden geçen bir analiz yakalar: üçüncü kademesi ve gerektiği kadar büyük bir bütçesiyle tam sürüm, arkasında da tam çözücü chasolver. Yanlış sonuçlandığı bulunan oyunun puanları geri verilir, platformların hile kapatmalarından sonra zaten yaptığı gibi. Lichess’te bir ay yaklaşık 90 milyon dereceli oyun; üçüncü kademesiyle tam sürüm gerçek oyun pozisyonlarında Rust’ta pozisyon başına ~15 µs (JavaScript’te ~51 µs) harcıyor, yani bütün bir ayın son pozisyonları tek çekirdekte yarım saatin altında. Hamle sayaçlarıyla (araması o zaman 150 ply’a uzanan 75 hamle ve beşli tekrar kurallarıyla) pozisyon başına ~0,95 ms: bir sunucunun çekirdeklerinde birkaç saat.</p><p>Yani her hamlede ödenen mikrosaniyeler çok daha fazlasını geri kazandırır: bittiğinde biten oyunlar ve doğru sonuçlar; oyunda, ya da oyundaki kontrolün bıraktığı çok nadir pozisyon için, ondan sonra.</p>",
+ whyBody: "<p>İki katman: biri oyunun içinde, biri oyundan sonra.</p><p><b>Oyun içinde: hızlı sürüm</b> (ya da iki kademesiyle tam sürüm), her hamleden sonra, iki taraf için. Hamle başına maliyeti Rust’ta bir mikrosaniyenin altında, JavaScript’te bir iki mikrosaniye. Bu sayfa, ısınmış haliyle, chasolver’ın listesi ve <code>lichess.txt</code>’nin 270.020 pozisyonunu (204.484 süre kaybı ve gerçek oyunlardan 65.536 pozisyon) bir masaüstü tarayıcıda JavaScript’te 1,8 sn’de yargıladı: FEN okuma ve sayfa dahil pozisyon başına 6,8 µs; artık onları varsayılan olarak WebAssembly’de, iki üç kat hızlı yargılıyor. İspatın kendisi bunun küçük bir kısmı; WebAssembly ve Rust da birkaç kat hızlı (hızlı sürüm, bir bulut makinesinin tek çekirdeği): JavaScript’te 0,78 µs, WebAssembly’de 0,34 µs, Rust’ta 0,16 µs; FEN okumayla 4,4 µs ve 1,0 µs.</p><p>Bunun kazandırdığı yalnızca düzelen sonuçlar değil:</p><ul><li><b>Ölü pozisyonlar hemen biter</b> (FIDE 5.2.2): ölmüş bir oyun oynanmaya devam etmez. Lichess’te ayda 5.200–5.600 kadar dereceli oyun (Ağustos–Ekim 2026) ancak pozisyonu öldükten sonra, ortanca 11–12 ply sonra berabere bitti; ayda 23–25 saat kadar saat süresi. Bunların 4.300–4.600’ü kilitti: kontrol onları çok sonra bir tekrarda, anlaşmada ya da bayrakta değil, kilitlendikleri anda bitirir.</li><li><b>Sonuçlar düzelir.</b> Hiç mat edemeyecek bir tarafa karşı düşen bayrak ya da terk beraberliktir (FIDE 6.9, 5.1.2). chasolver’ın listesinde bunun yerine galibiyet sayılmış 204.484 Lichess oyunu var; scalachess #821’den beri hâlâ günde 19 kadar (7 Eylül–31 Ekim 2026’da 1.054), %93’ü kilit.</li></ul><p><b>Oyundan sonra: sınırsız tam sürüm, ay ay.</b> Oyundaki kontrolün ispatsız bıraktığını (chasolver’ın listesinde hızlı sürümde 656, tamda 2) ayın oyunlarının üzerinden geçen bir analiz yakalar: üçüncü kademesi ve gerektiği kadar büyük bir bütçesiyle tam sürüm, arkasında da tam çözücü chasolver. Yanlış sonuçlandığı bulunan oyunun puanları geri verilir, platformların hile kapatmalarından sonra zaten yaptığı gibi. Lichess’te bir ay yaklaşık 90 milyon dereceli oyun; üçüncü kademesiyle tam sürüm gerçek oyun pozisyonlarında Rust’ta pozisyon başına ~15 µs (JavaScript’te ~51 µs) harcıyor, yani bütün bir ayın son pozisyonları tek çekirdekte yarım saatin altında. Hamle sayaçlarıyla (araması o zaman 150 ply’a uzanan 75 hamle ve beşli tekrar kurallarıyla) pozisyon başına ~0,95 ms: bir sunucunun çekirdeklerinde birkaç saat.</p><p>Yani her hamlede ödenen mikrosaniyeler çok daha fazlasını geri kazandırır: bittiğinde biten oyunlar ve doğru sonuçlar; oyunda, ya da oyundaki kontrolün bıraktığı çok nadir pozisyon için, ondan sonra.</p>",
  info1: "İki taraf da mat edemiyorsa oyun hemen berabere bitebilir. Bitmesinde sakınca yok (FIDE 5.2.2, ölü pozisyon).",
  info2: "Bir taraf mat edebiliyor, öbürü edemiyorsa oyun sürer. Ama mat edebilen taraf süresi bitse de kaybetmez: oyun berabere bitmeli (FIDE 6.9).",
  info3: "“Mat edemez” her zaman bir ispattır, yani her zaman doğrudur. “Mat edebilir”, sınırlar içinde aksinin ispatlanamadığı demek: mat yine de imkânsız olabilir, cevap güvenli tarafa düşer. Pratikte %99,6’dan fazla doğrudur: süreden kaybedilmiş ama berabere bitmesi gereken {0} Lichess oyununun {1} tanesi dışında hepsini hızlı sürüm kendi varsayılan sınırlarıyla (3 ply, 10 düğüm) ispatlıyor; tam sürüm ise {2} tanesi dışında hepsini. Yani oyun içinde tam sürüm de, çok nadiren, mat edilemeyen bir pozisyonu ispatsız bırakabilir; oyun sonrası analiz onu yakalar: 3. kapı işaretliyken (gerekirse daha büyük bir bütçeyle), 75 hamle kuralı altında tam sürüm {0} oyunun hepsini ispatlıyor.",
@@ -1203,7 +1297,7 @@ dropEl.ondrop = function (ev) { ev.preventDefault(); dropEl.classList.remove('ov
 /* ═══════════════════════════════ running ═══════════════════════════════ */
 var results = null, busy = false, cancel = false, page = 0;
 function lock(on) { busy = on; cancel = false;
-  ['ver', 'lockonly', 'ply', 'bud', 'g2p', 'g2b', 'g3on', 'rowA', 'rowB', 'bothdir', 'fen', 'example', 'edGo'].forEach(function (id) { $(id).disabled = on });
+  ['ver', 'eng', 'lockonly', 'ply', 'bud', 'g2p', 'g2b', 'g3on', 'rowA', 'rowB', 'bothdir', 'fen', 'example', 'edGo'].forEach(function (id) { $(id).disabled = on });
   $('g3p').disabled = $('g3b').disabled = on || !$('g3on').checked;
   Array.prototype.forEach.call(ROOT.querySelectorAll('input[name=mrule],input[name=mrep]'), function (x) { x.disabled = on });
   Array.prototype.forEach.call(ROOT.querySelectorAll('.labf,#flist select,#flist button'), function (x) { x.disabled = on });
@@ -1212,12 +1306,12 @@ function lock(on) { busy = on; cancel = false;
   if (on) { g.textContent = T('goStop'); g.disabled = false } else refreshCount() }
 function runBatch(work, P, B, done) {
   $('bar').classList.toggle('hide', work.length < 2);
-  var res = new Array(work.length), i = 0, T0 = 0;
+  var res = new Array(work.length), i = 0, T0 = 0, W = wasmNow();
   /* time-sliced: at least one position, then yield after ~50 ms, so Stop and the progress bar stay live */
   function chunk() {
     if (!T0) T0 = performance.now();
     var until = performance.now() + 50;
-    do { res[i] = judge(work[i].fen, P, B, work[i].g); work[i].bad = res[i] ? null : badReason; i++ } while (i < work.length && !cancel && performance.now() < until);
+    do { res[i] = judgeIn(W, work[i].fen, P, B, work[i].g); work[i].bad = res[i] ? null : badReason; i++ } while (i < work.length && !cancel && performance.now() < until);
     var secs = (performance.now() - T0) / 1000, r = i / Math.max(secs, .001);
     $('barf').style.width = (100 * i / work.length) + '%';
     say(F('sProg', num(i), num(work.length), num(r < 10 ? r.toFixed(1) : Math.round(r)), num(Math.round((work.length - i) / Math.max(r, .01)))));
@@ -1232,23 +1326,29 @@ function go() {
   var P = ply(), B = bud(); readDeep();
   results = null; showResults();
   lock(true);
-  runBatch(work, P, B, function (res, secs, stopped) { finish(work, res, secs, P, B, stopped) }) }
+  ready(function () { runBatch(work, P, B, function (res, secs, stopped) { finish(work, res, secs, P, B, stopped) }) }) }
 $('go').onclick = go;
 /* One position's proof, timed: browsers round their clock to ~0.1 ms and the first call pays for the
    JIT, so the proof is repeated for ~30 ms and the time divided by the number of runs. */
-function warmTime(w, P, B) {
-  var setup = E.fromFen(w.fen); if (setup.error) return null;
-  var pos = setup.position, g = w.g === 0 || w.g === 1 ? w.g : (pos.side === E.WHITE ? 1 : 0), flagged = g ? E.WHITE : E.BLACK, lim = Object.assign({ maxPly: P, budget: B }, deepOf(), rulesOf(null));
-  var block = LOCKONLY ? function (k) { for (var i = 0; i < k; i++) E.lockCannotMate(pos, flagged) }
-                       : function (k) { for (var i = 0; i < k; i++) prove(pos, flagged, lim) };
-  /* a block of calls between two readings of the clock; the first ~15 ms only warm the JIT up */
+function warmTime(w, P, B, r) {
+  /* in the language the verdict was given in: a position mateless.js judged for WebAssembly (judgeW()'s
+     castling lines) is timed in mateless.js too */
+  var X = r && r.wasm ? WASMS[results.ver] || E : E, setup = X.fromFen(w.fen); if (setup.error) return null;
+  var pos = setup.position, g = w.g === 0 || w.g === 1 ? w.g : (pos.side === X.WHITE ? 1 : 0), flagged = g ? X.WHITE : X.BLACK, lim = Object.assign({ maxPly: P, budget: B }, deepOf(), rulesOf(null));
+  try { return timed(LOCKONLY ? function (k) { for (var i = 0; i < k; i++) X.lockCannotMate(pos, flagged) }
+                              : function (k) { for (var i = 0; i < k; i++) prove(pos, flagged, lim, X) }) }
+  finally { if (pos.free) pos.free() } }
+/* the time of one call of block(k)'s k: blocks of calls between two readings of the clock; the first
+   ~15 ms only warm the JIT up */
+function timed(block) {
   var t0 = performance.now(), k = 1, n = 0, t;
   while (performance.now() - t0 < 15 && k < 1 << 16) { block(k); k *= 2 }
   t0 = performance.now();
   do { block(k); n += k; t = performance.now() - t0 } while (t < 40);
   return t / n }
 function finish(work, res, secs, P, B, stopped) {
-  results = { rows: work.slice(0, res.length), total: work.length, res: res, secs: secs, P: P, B: B, D: DT, stopped: stopped, ver: VER, lockOnly: LOCKONLY, rule: VER === 2 ? RULE : 0, rep: VER === 2 ? REPN : 0 };
+  results = { rows: work.slice(0, res.length), total: work.length, res: res, secs: secs, P: P, B: B, D: DT, stopped: stopped, ver: VER, lockOnly: LOCKONLY, rule: VER === 2 ? RULE : 0, rep: VER === 2 ? REPN : 0,
+              lang: wasmNow() ? 'wasm' : 'js' };
   page = 0; filt = { show: '', set: '', why: '' }; renderBrowse.touched = false;
   lock(false);
   showResults() }
@@ -1259,7 +1359,7 @@ function showResults() {
   if (single) {
     $('out').classList.add('hide'); $('solo').classList.remove('hide');
     $('solo').innerHTML = detailHTML(0);
-    s = R.res[0] ? F('sDone1', us(R.res[0].warm === undefined ? (R.res[0].warm = warmTime(R.rows[0], R.P, R.B)) : R.res[0].warm)) : '';
+    s = R.res[0] ? F('sDone1', us(R.res[0].warm === undefined ? (R.res[0].warm = warmTime(R.rows[0], R.P, R.B, R.res[0])) : R.res[0].warm)) : '';
   } else {
     $('solo').classList.add('hide'); $('solo').innerHTML = '';
     $('out').classList.remove('hide');
@@ -1269,6 +1369,7 @@ function showResults() {
   }
   if (s && R.ver === 2) s += T('verTag');
   if (s && R.lockOnly) s += T('lockTag');
+  if (s) s += R.lang === 'wasm' ? T('wasmTag') : T('jsTag');
   say(s) }
 
 /* against the reference, when there is one: draw means the flagged side's opponent cannot mate */
@@ -1410,6 +1511,7 @@ function detailHTML(k) {
   var w = results.rows[k], r = results.res[k], P = results.P, B = results.B, D = results.D || [];
   DT = D;
   if (!r) return '<div class="detail"><div></div><div><p class="vword k-bad">' + T('rs_bad') + '</p><p class="note bad">' + F('badFen', badText(w.bad)) + ' ' + T('badNec') + '</p>' + srcBlock(w, null) + '</div></div>';
+  display(r, w.fen);
   var ins = inspect(w.fen, r.side) || { status: 0, material: false, lock: false };
   var A = String(w.fen).trim().split(/\s+/), tm = A[1] == 'w' ? 1 : 0, o = outcome(r), fl = sideName(r.side), op = sideName(1 - r.side), c = refCat(w, r);
   var who = r.side ? 'WHITE' : 'BLACK';
@@ -1479,7 +1581,7 @@ function detailHTML(k) {
      '<dt>' + T('kLimits') + '</dt><dd>' + (r.lockOnly ? T('lblLockOnly') : [F('limits', P, num(B))].concat(D.slice(0, k3).map(function (g) { return F('limits', g[0], num(g[1])) })).join(' → ')) + '</dd>' +
      '<dt>' + T('kRule') + '</dt><dd>' + (results.rule ? F('ruleVal', results.rule / 2, results.rule) : T('ruleNone')) + '</dd>' +
      '<dt>' + T('kUsed') + '</dt><dd>' + F('usedOf', num(r.used), num(D.slice(0, k3).reduce(function (t, g) { return t + g[1] }, B))) + '</dd>' +
-     '<dt>' + T('kTime') + '</dt><dd>' + (r.warm === undefined ? (r.warm = warmTime(w, P, B)) : r.warm, us(r.warm)) + ' µs</dd>' +
+     '<dt>' + T('kTime') + '</dt><dd>' + (r.warm === undefined ? (r.warm = warmTime(w, P, B, r)) : r.warm, us(r.warm)) + ' µs</dd>' +
      (r.why ? '<dt>' + T('kStop') + '</dt><dd>' + T({ horizon: 'rHorizon', budget: 'rBudget', mate: 'rMate', nolock: 'rNoLock' }[r.why]) + '</dd>' : '') + '</dl>';
   h += srcBlock(w, r) + '</div></div>';
   return h }
@@ -1632,7 +1734,7 @@ function pgnMatch(pos, tok) {
   return cand }
 
 /* replay one game; end.code and the flag-fall verdict fin are kept as the engine numbers them */
-function pgnGame(G, P, B) {
+function pgnGame(G, P, B, W) {
   var o = { set: G.set, id: G.id, lid: G.lid, tags: G.tags, plies: 0, moves: [], end: null, err: null, fin: null };
   var tk = pgnTokens(G.text), v = String(G.tags.Variant || '').toLowerCase(), k, code;
   o.moves = tk.moves; o.res = pgnResult(G.tags.Result || tk.res);
@@ -1658,7 +1760,7 @@ function pgnGame(G, P, B) {
     var g = o.res == '1-0' ? 0 : o.res == '0-1' ? 1 : game.position.side === E.WHITE ? 1 : 0;
     /* a side proven unable to mate earlier in the game stays unable: the draw needs no new search */
     if (game.neverMates(g ? E.BLACK : E.WHITE)) o.fin = { draw: true, dead: false, side: g, known: true };
-    else { var r = judge(o.fen, P, B, g, VER === 2 ? game.repetitionHistory() : null); o.fin = r ? { draw: r.draw, dead: r.dead, reason: r.reason, side: g } : { side: g, bad: badReason } } }
+    else { var r = judgeIn(W, o.fen, P, B, g, VER === 2 ? game.repetitionHistory() : null); o.fin = r ? { draw: r.draw, dead: r.dead, reason: r.reason, side: g } : { side: g, bad: badReason } } }
   return pgnClass(o) }
 function pgnRight(o) {
   if (o.end) return o.end.code == RES.WHITE_MATES ? '1-0' : o.end.code == RES.BLACK_MATES ? '0-1' : '1/2-1/2';
@@ -1707,20 +1809,22 @@ function pgnRun() {
   var games = pgnAll(); if (!games.length) return;
   var P = ply(), B = bud(); readDeep();
   PGN.busy = true; PGN.cancel = false; PGN.res = null; pgnLock(true); pgnRender();
-  var res = [], i = 0, T0 = performance.now();
+  var res = [], i = 0, T0, W;
   $('pbar').classList.toggle('hide', games.length < 2);
-  (function chunk() {
+  /* the moves are mateless.js's; each game's final position is judged in the run's language */
+  ready(function () { W = wasmNow(); T0 = performance.now(); chunk() });
+  function chunk() {
     var until = performance.now() + 50;
-    do { res.push(pgnGame(games[i], P, B)); i++ } while (i < games.length && !PGN.cancel && performance.now() < until);
+    do { res.push(pgnGame(games[i], P, B, W)); i++ } while (i < games.length && !PGN.cancel && performance.now() < until);
     var secs = (performance.now() - T0) / 1000;
     $('pbarf').style.width = (100 * i / games.length) + '%';
     $('pstat').textContent = F('pgnProg', num(i), num(games.length), num(Math.round(i / Math.max(secs, .001))));
     if (i < games.length && !PGN.cancel) setTimeout(chunk, 0);
     else { $('pbar').classList.add('hide');
       PGN.res = res; PGN.P = P; PGN.B = B; PGN.secs = secs; PGN.stopped = i < games.length; PGN.ver = VER;
-      PGN.busy = false; PGN.page = 0; PGN.filt = ''; PGN.sel = -1; pgnLock(false); pgnRender() } })() }
+      PGN.busy = false; PGN.page = 0; PGN.filt = ''; PGN.sel = -1; pgnLock(false); pgnRender() } } }
 function pgnLock(on) {
-  ['pgntext', 'go', 'ver', 'lockonly'].forEach(function (id) { $(id).disabled = on });
+  ['pgntext', 'go', 'ver', 'eng', 'lockonly'].forEach(function (id) { $(id).disabled = on });
   Array.prototype.forEach.call(ROOT.querySelectorAll('#pgnflist button'), function (x) { x.disabled = on });
   $('pdrop').classList.toggle('off', on); $('pgngo').classList.toggle('stop', on);
   if (!on) refreshCount(); pgnRefresh() }
@@ -1810,7 +1914,8 @@ $('pgnexp').onclick = function () { if (!PGN.res) return;
 /* ═══════════════════════════════ wiring ═══════════════════════════════ */
 function limNote() {
   $('limnote').textContent = VER === 2 ? F('limNote2', LIMITS[0], num(LIMITS[1]), DEEP[0], num(DEEP[1])) : F('limNote', LIMITS[0], num(LIMITS[1]));
-  $('vernote').textContent = T('verNote' + VER) + (LOCKONLY ? '; ' + T('lockOnlyNote') : '') }
+  $('vernote').textContent = T('verNote' + VER) + (LOCKONLY ? '; ' + T('lockOnlyNote') : '');
+  $('engnote').textContent = WASM_FAILED ? T('engFail') : T(LANG === 'wasm' ? 'engNoteW' : 'engNoteJ') }
 $('fold-engine').addEventListener('toggle', function () {
   if (this.open && !$('srcbox').textContent) $('srcbox').textContent = $(ENGINE_IDS[VER]).textContent.trim() });
 /* Another version: its engine from now on, for the positions and the games alike. What the other one
@@ -1821,6 +1926,13 @@ $('lockonly').onchange = function () {
   if (!$('lb').classList.contains('hide')) lbClose();
   results = null; showResults(); say('');
   applyI18n() };
+/* The language: the positions judged from now on are judged in it. What was judged stays, with the
+   language it was judged in (the answers are the same; the status line and the detail view's time say
+   which). */
+$('eng').onchange = function () {
+  if (busy || PGN.busy) { this.value = LANG; return }
+  LANG = this.value === 'wasm' && !WASM_FAILED ? 'wasm' : 'js';
+  limNote() };
 function useVersion(v) {
   VER = v; E = engineOf(VER);
   DEEP = VER === 2 ? [E.DOMINO_DEEP_PLY, E.DOMINO_DEEP_BUDGET] : [0, 0];
@@ -2139,6 +2251,8 @@ LIM_IDS.forEach(function (id) { $(id).value = limitOf(id) });
 /* the third tier: off unless its box is ticked */
 $('g3on').onchange = function () { $('g3p').disabled = $('g3b').disabled = !this.checked; edUpdate() };
 if (+$('ver').value !== VER) useVersion(+$('ver').value);
+if (LANG !== 'wasm') { $('eng').value = 'js'; $('eng').querySelector('option[value=wasm]').disabled = true }
+else if ($('eng').value === 'js') LANG = 'js';     /* a choice the browser kept from before */
 
 function applyI18n() {
   var els = ROOT.querySelectorAll('[data-i]'), i, el, k;

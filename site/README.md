@@ -38,8 +38,14 @@ How the page is put together:
   declarations, WebAssembly module and wrapper, Rust sources and the licence
   (`tools/package-sources.js`: this repository's for the fast version, `second/` for the full one).
   They are embedded once, as one gzip of JSON in base64, `<script id="pkg-data" type="text/plain">`,
-  read only when a package is made (the browser's `DecompressionStream`). The engines come from
-  `#mateless-engine` and `#mateless-engine-2`, as they are.
+  read only when a package is made or the arbiter first judges in WebAssembly (the browser's
+  `DecompressionStream`). The engines come from `#mateless-engine` and `#mateless-engine-2`, as they are.
+- **The arbiter's language.** The arbiter judges its positions in WebAssembly by default: the
+  chosen version's `mateless.wasm` and `mateless-wasm.js` from `#pkg-data`, compiled the first time
+  a run needs them. A line the module refuses, or with a castling field, goes to the JavaScript
+  engine, which says why; the detail view, the board editor and the games' moves are JavaScript's.
+  Where the browser has no WebAssembly or `DecompressionStream`, or the module does not load, the
+  page judges in JavaScript and says so.
 - **Tabs do not touch each other.** Each tab's style sheet is scoped to its container
   (`#tab-arbiter`, `#tab-lock`, `#tab-rules`, `#tab-scan`, `#tab-chasolver`, `#tab-download`) when the page is
   built; ids are unique across tabs (chasolver's start with `cha-`, the scan's with `scan-`, the

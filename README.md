@@ -23,9 +23,10 @@ Two layers, one in the game and one after it.
 
 **In the game: the fast version** (or the full one with its two tiers), after every move, for both
 sides. It costs under a microsecond a move in Rust and one or two in JavaScript (~0.35 and ~1.6 µs
-for a game's two flags, below). The arbiter page, warm, judges the 270,020 positions of chasolver's
+for a game's two flags, below). The arbiter page, warm, judged the 270,020 positions of chasolver's
 list and `lichess.txt` (204,484 timeouts and 65,536 positions of real games) in 1.8 s on a desktop
-browser: 6.8 µs a position, reading the FEN and the page included. The proof alone is a fraction of
+browser in JavaScript: 6.8 µs a position, reading the FEN and the page included; it now judges in
+WebAssembly by default, two to three times faster ([docs/RESULTS.md](docs/RESULTS.md)). The proof alone is a fraction of
 that, and Rust and WebAssembly are several times faster than JavaScript (fast version, one core of a
 2-vCPU cloud machine, the same 270,020 positions):
 
@@ -255,7 +256,10 @@ Turkish to choose. Six tabs:
   a mate, the stuck mater move by move and a second tier of 9 plies and 5,000 nodes, both adjustable.
   A third tier, 150 plies and 5,000,000 nodes, is the page's own, for analysis after the game: off
   unless its box is ticked, it runs after a ladder that fails without a mate, and it is in no
-  engine the page downloads or the repository holds.
+  engine the page downloads or the repository holds. The positions are judged in WebAssembly by
+  default (the version's Rust port, built for the browser): the same answers, node counts
+  included, two to three times faster a position than in JavaScript, reading the FEN included; a
+  choice beside the version judges them in JavaScript (`mateless.js`).
 - **Lock detector**: rung 2 from the simplest up. What the Lichess locks hold, and why knights,
   rooks, queens and twin bishops are left out; then pawns and kings on bitboards (a capture means
   no lock; the cones; the fixed point of walls, fixed pawns, king reaches and take squares; one wall

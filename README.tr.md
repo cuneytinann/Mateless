@@ -26,8 +26,9 @@ platformun kuralına (süresi biten kaybeder) ve oyundan sonra tam bir çözüc�
 Hamle başına maliyeti Rust'ta bir mikrosaniyenin altında, JavaScript'te bir iki mikrosaniye (bir
 oyunun iki bayrağı için ~0,35 ve ~1,6 µs, aşağıda). Hakem sayfası, ısınmış haliyle, chasolver'ın
 listesi ve `lichess.txt`'nin 270.020 pozisyonunu (204.484 süre kaybı ve gerçek oyunlardan 65.536
-pozisyon) bir masaüstü tarayıcıda 1,8 sn'de yargılıyor: FEN okuma ve sayfa dahil pozisyon başına
-6,8 µs. İspatın kendisi bunun küçük bir kısmı; Rust ve WebAssembly de JavaScript'ten birkaç kat hızlı
+pozisyon) bir masaüstü tarayıcıda JavaScript'te 1,8 sn'de yargıladı: FEN okuma ve sayfa dahil pozisyon
+başına 6,8 µs. Artık varsayılan olarak WebAssembly'de yargılıyor, iki üç kat hızlı
+([docs/RESULTS.md](docs/RESULTS.md)). İspatın kendisi bunun küçük bir kısmı; Rust ve WebAssembly de JavaScript'ten birkaç kat hızlı
 (hızlı sürüm, 2 vCPU'lu bir bulut makinesinin tek çekirdeği, aynı 270.020 pozisyon):
 
 | | JavaScript | WebAssembly | Rust |
@@ -255,7 +256,10 @@ gelir). Varsayılan dil İngilizce; Türkçe seçilebilir. Altı sekme:
   başarısız olunca, hamle hamle hamlesiz rakibi ve 9 ply ve 5.000 düğümlük ikinci bir kademeyi
   ekliyor, ikisi de ayarlanabilir. 150 ply ve 5.000.000 düğümlük 3. kapı sayfanın kendisinin, oyun
   sonrası analiz için: kutusu işaretlenmedikçe kapalı, mat bulmadan başarısız olan bir merdivenden
-  sonra çalışır ve ne sayfanın indirdiği ne de repodaki hiçbir motorda var.
+  sonra çalışır ve ne sayfanın indirdiği ne de repodaki hiçbir motorda var. Pozisyonlar varsayılan
+  olarak WebAssembly'de (sürümün tarayıcı için derlenmiş Rust çevirisi) yargılanıyor: aynı cevaplar,
+  düğüm sayılarına kadar; FEN okuma dahil pozisyon başına JavaScript'ten iki üç kat hızlı. Sürümün
+  yanındaki seçim onları JavaScript'te (`mateless.js`) yargılatıyor.
 - **Kilit dedektörü**: ikinci basamak, en basitten başlayarak. Lichess kilitlerinde ne var, at,
   kale, vezir ve ikiz filler neden dışarıda; sonra bitboard'larla piyonlar ve şahlar (alış varsa
   kilit yok; koniler; duvarlar, sabit piyonlar, şah erişimleri ve alım karelerinin sabit noktası;

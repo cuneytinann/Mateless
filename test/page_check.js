@@ -4,7 +4,8 @@
    that does not answer:
      arbiter    one position, a labelled batch, the detail dialog, a FEN the engine puts right
                 (the positions box and the board editor, when left) and one it refuses, the PGN
-                replay, the engine source
+                replay, the engine source; the batch and the games judged in WebAssembly (the
+                default) and again in JavaScript, with the same exports
      chasolver  a position handed over by the arbiter's "Ask chasolver" link (#chasolver?fen=…)
      download   a package made and downloaded (the full version in WebAssembly)
      lock       every example, both sides, every level and pass of the explorer, in both languages;
@@ -56,6 +57,16 @@ const fail = [];
   console.log('dialog:', await page.textContent('#lbpos'), await page.textContent('#lbbody .vword'));
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Escape');
+  // the same batch in JavaScript: the same verdicts, reasons and nodes as in WebAssembly, the default
+  const exported = async (button) => { const [d] = await Promise.all([page.waitForEvent('download'), page.click(button)]); return fs.readFileSync(await d.path(), 'utf8'); };
+  if (await page.inputValue('#eng') !== 'wasm' || !/WebAssembly/.test(await page.textContent('#stat'))) fail.push('the positions were not judged in WebAssembly by default');
+  const inWasm = await exported('#expAll');
+  await page.selectOption('#eng', 'js'); await page.click('#go');
+  await page.waitForFunction(() => /JavaScript$/.test(document.getElementById('stat').textContent.trim()), null, { timeout: 60000 });
+  const inJs = await exported('#expAll');
+  console.log('WebAssembly = JavaScript (batch):', inWasm === inJs, '|', inWasm.trim().split('\n').length - 1, 'rows');
+  if (inWasm !== inJs) fail.push('the batch judged in WebAssembly and in JavaScript differ');
+  await page.selectOption('#eng', 'wasm');
   // the FEN layer (fromFen): a FEN the engine puts right is written as it reads it once the box is
   // left; a position no game reaches is refused in words, in the positions and on the board
   const putRight = ['k7/8/8/8/8/8/8/K7 w KQ e3 9 1', 'W- 4k3/8/8/8/8/8/8/R3K2R w KQkq - 0 1', '5R2/R4k2/8/8/8/8/PPPPPPPP/7K b - - 0 1'];
@@ -86,6 +97,13 @@ const fail = [];
   await page.click('#pgngo');
   await page.waitForSelector('#pgnout:not(.hide) #pgntab tr[data-pk]', { timeout: 60000 });
   console.log('games:', await page.textContent('#pstat'));
+  const gamesWasm = await exported('#pgnexp');
+  await page.selectOption('#eng', 'js'); await page.click('#pgngo');
+  await page.waitForFunction(() => !document.getElementById('pgngo').classList.contains('stop') && !document.getElementById('pgnout').classList.contains('hide'), null, { timeout: 60000 });
+  const gamesJs = await exported('#pgnexp');
+  console.log('WebAssembly = JavaScript (games):', gamesWasm === gamesJs);
+  if (gamesWasm !== gamesJs) fail.push('the games judged in WebAssembly and in JavaScript differ');
+  await page.selectOption('#eng', 'wasm');
   await page.click('#fold-engine summary');
   await page.waitForFunction(() => document.getElementById('srcbox').textContent.length > 0, null, { timeout: 10000 });
   console.log('engine source chars:', (await page.textContent('#srcbox')).length);

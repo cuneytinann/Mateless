@@ -9,7 +9,8 @@
                              by the Lichess scan's workers
      the Download tab's files (tools/package-sources.js): each version's type declarations,
                              WebAssembly module and wrapper and Rust sources, and the licence, as one
-                             gzip of JSON in base64, <script id="pkg-data" type="text/plain">
+                             gzip of JSON in base64, <script id="pkg-data" type="text/plain">; the
+                             arbiter judges its positions with the WebAssembly modules and wrappers
    Each tab's style sheet is scoped to its tab (#tab-arbiter, #tab-lock, …), so the tabs cannot restyle
    one another; site/site.css and site/shell.css are the look they share.
    Usage: node tools/build-site.js [--check]    (--check: fail if index.html is not what it builds) */

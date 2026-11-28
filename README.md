@@ -23,7 +23,7 @@ other position goes through the fast version's code ([the second version](#the-s
 
 **[The site](https://cuneytinann.github.io/Mateless/)** · [Türkçe](README.tr.md) ·
 [Design](docs/DESIGN.md) · [Results](docs/RESULTS.md) ·
-[for Lichess: mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess)
+[for Lichess: scalachess/](https://github.com/cuneytinann/Mateless/tree/main/scalachess)
 
 ## Bit-level detection of the whole structure
 
@@ -160,7 +160,7 @@ The lock patch proposed for Lichess,
 [lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916) (it replaced
 #907), asks the lock detector alone (181 lines of Scala) in two places, in Standard, Chess960 and
 From Position games. **In the game** it is
-[mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess)'s `in-game`: a
+[`scalachess/`](https://github.com/cuneytinann/Mateless/tree/main/scalachess)'s `in-game`: a
 dead-position check (FIDE 5.2.2) in scalachess's `autoDraw`, asked for both sides when the
 halfmove clock is 0 or 1, right after a capture or a pawn move and one move later: a lock can
 appear only then. The game ends in a draw the moment it locks, so 52,593 of the rows above would
@@ -386,7 +386,7 @@ million FENs. On the page, the positions box writes a FEN as the engine put it r
 is left.
 
 **scalachess (Lichess)** has its own repository,
-[mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess), with patch sets on
+[`scalachess/`](https://github.com/cuneytinann/Mateless/tree/main/scalachess), with patch sets on
 scalachess 18.0.1: the lock detector alone as a dead-position check in `autoDraw` (`in-game`),
 the same detector when a flag falls (`a-lock`), and the whole ladder (`c-ladder`, for reference).
 The patch proposed for Lichess, #916, is `in-game` and `a-lock` together.
@@ -414,7 +414,7 @@ flagged side, looks at the moves of kings, pawns and bishops, two plies at most)
 | JS | `lockCannotMate(pos, flagged)` (`src/lock.js`) |
 | WebAssembly | `lockCannotMate(fen or Position, flagged)` (`mateless-wasm.js`) |
 | Rust | `lock_cannot_mate(&pos, flagged)` (`rust/src/lock.rs`) |
-| Scala (scalachess) | `chess.mateless.Lock.cannotBeMated(position, flagged)` (mateless-scalachess: `in-game`, `a-lock`) |
+| Scala (scalachess) | `chess.mateless.Lock.cannotBeMated(position, flagged)` (`scalachess/`: `in-game`, `a-lock`) |
 
 **Cost** per call:
 

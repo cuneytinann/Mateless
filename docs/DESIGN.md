@@ -376,7 +376,7 @@ of them with a settings file of these options: the engine itself is never cut do
 - The set of positions met needs an exact key (pieces, side, castling rights, legal en passant
   square), not a Zobrist hash: a collision could prove a false draw.
 - An en passant square counts only when a legal capture onto it exists.
-- The scalachess port ([mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess))
+- The scalachess port ([`scalachess/`](https://github.com/cuneytinann/Mateless/tree/main/scalachess))
   meets two more: scalachess gives a standard castle as two moves (to the king's square and to the
   rook's), taken once; and `Fen.read` drops the halfmove clock, `Fen.readWithMoveNumber` keeps it.
 

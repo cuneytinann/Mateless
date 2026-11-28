@@ -23,7 +23,7 @@ durumu tahtadayken çalışıyor, geri kalan her pozisyon hızlı sürümün kod
 
 **[Site](https://cuneytinann.github.io/Mateless/)** · [English](README.md) ·
 [Tasarım](docs/DESIGN.md) · [Sonuçlar](docs/RESULTS.md) ·
-[Lichess için: mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess)
+[Lichess için: scalachess/](https://github.com/cuneytinann/Mateless/tree/main/scalachess)
 (belgeler İngilizce)
 
 ## Bütün yapının bit düzeyinde tespiti
@@ -160,7 +160,7 @@ Lichess için önerilen kilit yaması
 ([lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916); #907'nin
 yerini aldı) yalnızca kilit dedektörünü (181 satır Scala) iki yerde soruyor; Standart, Chess960 ve
 From Position oyunlarında. **Oyun içinde**
-[mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess)'teki `in-game`:
+[`scalachess/`](https://github.com/cuneytinann/Mateless/tree/main/scalachess) klasöründeki `in-game`:
 scalachess'in `autoDraw`'unda bir ölü pozisyon kontrolü (FIDE 5.2.2); yarım hamle sayacı 0 ya da 1
 iken, yani bir alıştan ya da piyon hamlesinden hemen sonra ve bir hamle sonra, iki taraf için
 soruluyor: kilit ancak o anlarda oluşabilir. Oyun kilitlendiği anda berabere bitiyor; yukarıdaki
@@ -382,7 +382,7 @@ python-chess'in geçersiz bulduğu her rastgele tahta reddedilir. Rust portu (`f
 Sayfada konumlar kutusu, kutudan çıkılınca FEN'i motorun düzelttiği gibi yazar.
 
 **scalachess (Lichess)** için ayrı bir repo var:
-[mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess). scalachess 18.0.1'e yama
+[`scalachess/`](https://github.com/cuneytinann/Mateless/tree/main/scalachess). scalachess 18.0.1'e yama
 setleri: `autoDraw`'da ölü pozisyon kontrolü olarak yalnızca kilit dedektörü (`in-game`), aynı
 dedektör süre bitince (`a-lock`) ve merdivenin tamamı (`c-ladder`, başvuru için). Lichess için
 önerilen #916, `in-game` ile `a-lock`'un ikisi birden.
@@ -410,7 +410,7 @@ fillerin hamlelerine bakıyor, en fazla iki yarım hamle).
 | JS | `lockCannotMate(pos, flagged)` (`src/lock.js`) |
 | WebAssembly | `lockCannotMate(fen ya da Position, flagged)` (`mateless-wasm.js`) |
 | Rust | `lock_cannot_mate(&pos, flagged)` (`rust/src/lock.rs`) |
-| Scala (scalachess) | `chess.mateless.Lock.cannotBeMated(position, flagged)` (mateless-scalachess: `in-game`, `a-lock`) |
+| Scala (scalachess) | `chess.mateless.Lock.cannotBeMated(position, flagged)` (`scalachess/`: `in-game`, `a-lock`) |
 
 **Maliyeti** (çağrı başına):
 

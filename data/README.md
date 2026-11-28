@@ -25,9 +25,9 @@ One line per game, newest first, with a header:
 | `date` | the date the game was played |
 | `mateless` | the first rung that proves the flagged side's opponent can never mate: `material`, `lock` (a locked position), `domino` (a forced line, the Domino search at its default, 3 plies / 10 nodes; the server stalemates among them) or `unproven` |
 | `scalachess_18_0_1` | 1 if Lichess today draws it: scalachess 18.0.1's `opponentHasInsufficientMaterial` (with #821's one-move lookahead), which lila asks when a flag falls |
-| `with_lock_patch` | 1 if it is drawn with mateless-scalachess's `a-lock` patch, the alternative (the lock detector when a flag falls, at the position and in #821's lookahead) |
+| `with_lock_patch` | 1 if it is drawn with the `a-lock` patch of [`scalachess/`](https://github.com/cuneytinann/Mateless/tree/main/scalachess), the alternative (the lock detector when a flag falls, at the position and in #821's lookahead) |
 | `dead_position` | 1 if the final position is already dead: Mateless proves that neither side can mate (FIDE 5.2.2), the search at its default |
-| `in_game` | 1 if it is drawn with mateless-scalachess's `in-game` patch, the proposal (the lock detector for both sides in `autoDraw` at halfmove clock 0 or 1): Lichess draws it today, or its final position is a lock for both sides, so the game would have ended, drawn, when it locked |
+| `in_game` | 1 if it is drawn with the `in-game` patch of `scalachess/`, the proposal (the lock detector for both sides in `autoDraw` at halfmove clock 0 or 1): Lichess draws it today, or its final position is a lock for both sides, so the game would have ended, drawn, when it locked |
 
 "Newest first" is by date and chasolver's UTC time.
 
@@ -76,7 +76,7 @@ cut -f2 layers.tsv | sort | uniq -c                            # 143080 domino, 
 ```
 
 `node test/rust_compare.js layers timeouts.csv` prints the same lines from `mateless.js`. The two
-scalachess columns come from mateless-scalachess (`check/lock/LockCheck.scala`: `rows` with the `a`
+scalachess columns come from `scalachess/` (`scalachess/check/lock/LockCheck.scala`: `rows` with the `a`
 build for the patch; `check/ladder/Check.scala`: `rows` with the `ref` build, today's scalachess,
 for the other); that is how they were made for the earlier set (195,287 rows, up to September). For
 this list the same two rules were run over `mateless.js`, which gives scalachess's answer on every

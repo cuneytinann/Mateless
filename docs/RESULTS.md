@@ -123,7 +123,7 @@ on every row.
   one-move lookahead of #821 (merged in August 2026; on Lichess from 6 September, judging by the
   data). The data up to July predates #821: scalachess would have drawn ~70% of the rows of every
   month from 2017 to 2026, material aside.
-- *The lock patch*: [mateless-scalachess](https://github.com/cuneytinann/mateless-scalachess)'s
+- *The lock patch*: [`scalachess/`](../scalachess/)'s
   `in-game`, the first half of the patch proposed for Lichess
   ([#916](https://github.com/lichess-org/scalachess/pull/916)): the lock detector as a dead-position
   check (FIDE 5.2.2) in scalachess's `autoDraw`, asked for both sides when the halfmove clock is 0
@@ -146,7 +146,7 @@ on every row.
   stalemates and 224 unproven rows; with `in-game` alone also those 256 (5,321 in all), with
   `a-lock` (and #916, which does both) 5,065.
 - The Lichess today and `a-lock` columns came from scalachess itself on the earlier set (195,287
-  rows, up to September), built with and without the patch (mateless-scalachess's `check/`). Here
+  rows, up to September), built with and without the patch (`scalachess/check/`). Here
   the same two rules are written over `mateless.js`, and on every one of those 195,287 rows they
   give scalachess's answer. The `in-game` column is Lichess today plus the rows whose final
   position the lock detector proves for both sides (`mateless.js`; `Lock.scala` gives the same
@@ -351,7 +351,7 @@ then to be checked by machine.
 - Both sides in one pass = each side alone: 929,595 positions, every field (`test/twosided_check.js`,
   `rust/examples/twosided.rs`).
 - Rust's fast lock loop = the plain loop: 14.1 million side-positions (`rust/examples/lockcheck.rs`).
-- The scalachess port (mateless-scalachess): the whole ladder = Rust byte for byte; `Lock.scala`
+- The scalachess port (`scalachess/`): the whole ladder = Rust byte for byte; `Lock.scala`
   (one file, in `in-game` and in `a-lock`) = `mateless.js` on 3,643,939 positions, both sides. On
   the same positions `in-game`'s `autoDraw` is today's, or the halfmove clock at 0 or 1 and the
   lock for both sides, without exception.

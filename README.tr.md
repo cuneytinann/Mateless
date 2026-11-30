@@ -181,7 +181,7 @@ yine böyle süreden kaybedildi; 979'u (%93) kilitti.
 
 Lichess için önerilen kilit yaması
 ([lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916); #907'nin
-yerini aldı) yalnızca kilit dedektörünü (156 satır Scala) iki yerde soruyor; Standart, Chess960 ve
+yerini aldı) yalnızca kilit dedektörünü (148 satır Scala) iki yerde soruyor; Standart, Chess960 ve
 From Position oyunlarında. **Oyun içinde**
 [`scalachess/`](scalachess/) klasöründeki `in-game`:
 scalachess'in `autoDraw`'unda bir ölü pozisyon kontrolü (FIDE 5.2.2); yarım hamle sayacı 0 ya da 1

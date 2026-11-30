@@ -6,20 +6,12 @@ import scala.annotation.tailrec
 /** Mateless's lock detector: pawns, kings and bishops form a structure that no series of legal
   * moves can open, so the flagged side can never be mated (FIDE 5.2.2, 6.9).
   *
-  * It reads the bitboards only: it generates no move and searches nothing. Each king's reach (the
-  * squares it may ever stand on) is grown from its square, never onto a square that a pawn which
-  * can never move attacks; the pawns that can never move are those blocked by a wall, a pawn the
-  * other side can never take; the squares where a side may take a pawn grow from its king's reach;
-  * and so on to a fixed point. The structure leaks if a pawn can promote or capture, a bishop can
-  * reach a pawn's path, or the flagged king can reach a square the other side attacks where it has
-  * no guaranteed flight.
-  *
-  * A knight, rook or queen on the board, two bishops of one side on squares of one colour, or an
-  * en passant square fails it at once. Sound, not complete: a structure it passes can never be
-  * opened; one it fails may still be dead.
-  *
-  * Squares as in scalachess (a1 = 0, h8 = 63): the sets are the raw Longs of chess.Bitboard. Each
-  * loop is a tail-recursive function on Longs.
+  * It reads the bitboards only and searches nothing. Walls (pawns the other side can never take),
+  * the pawns they block, the kings' reaches and the squares where a side may take a pawn grow into
+  * each other up to a fixed point. The structure leaks if a pawn can promote or capture, a bishop
+  * can reach a pawn's path, or the flagged king can be caught where it has no sure flight. A knight,
+  * rook or queen, two bishops of one side on one colour or an en passant square fails it at once.
+  * Sound, not complete. Step by step: https://cuneytinann.github.io/Mateless/#lock
   */
 object Lock:
 

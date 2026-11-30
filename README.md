@@ -181,7 +181,7 @@ way; 979 of them (93%) were locks.
 
 The lock patch proposed for Lichess,
 [lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916) (it replaced
-#907), asks the lock detector alone (156 lines of Scala) in two places, in Standard, Chess960 and
+#907), asks the lock detector alone (148 lines of Scala) in two places, in Standard, Chess960 and
 From Position games. **In the game** it is
 [`scalachess/`](scalachess/)'s `in-game`: a
 dead-position check (FIDE 5.2.2) in scalachess's `autoDraw`, asked for both sides when the

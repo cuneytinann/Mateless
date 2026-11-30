@@ -272,20 +272,12 @@ import scala.annotation.tailrec
 /** Mateless's lock detector: pawns, kings and bishops form a structure that no series of legal
   * moves can open, so the flagged side can never be mated (FIDE 5.2.2, 6.9).
   *
-  * It reads the bitboards only: it generates no move and searches nothing. Each king's reach (the
-  * squares it may ever stand on) is grown from its square, never onto a square that a pawn which
-  * can never move attacks; the pawns that can never move are those blocked by a wall, a pawn the
-  * other side can never take; the squares where a side may take a pawn grow from its king's reach;
-  * and so on to a fixed point. The structure leaks if a pawn can promote or capture, a bishop can
-  * reach a pawn's path, or the flagged king can reach a square the other side attacks where it has
-  * no guaranteed flight.
-  *
-  * A knight, rook or queen on the board, two bishops of one side on squares of one colour, or an
-  * en passant square fails it at once. Sound, not complete: a structure it passes can never be
-  * opened; one it fails may still be dead.
-  *
-  * Squares as in scalachess (a1 = 0, h8 = 63): the sets are the raw Longs of chess.Bitboard. Each
-  * loop is a tail-recursive function on Longs.
+  * It reads the bitboards only and searches nothing. Walls (pawns the other side can never take),
+  * the pawns they block, the kings' reaches and the squares where a side may take a pawn grow into
+  * each other up to a fixed point. The structure leaks if a pawn can promote or capture, a bishop
+  * can reach a pawn's path, or the flagged king can be caught where it has no sure flight. A knight,
+  * rook or queen, two bishops of one side on one colour or an en passant square fails it at once.
+  * Sound, not complete. Step by step: https://cuneytinann.github.io/Mateless/#lock
   */
 object Lock:
 
@@ -924,27 +916,27 @@ const DECK = [
          '<p>chasolver’ın listesinde Ocak 2013 – Ekim 2026 arasında, kazanan asla mat edemeyecekken süreden kaybedilmiş 204.484 puanlı Lichess oyunu var. Bugünkü kurallarla (scalachess 18.1.0) bunların 146.711’i doğru sonuçlanır; #916 ile oyun içinde 199.028, bayrak denetimiyle 199.269.</p><p>Açık kilitte: bugün 52.333 oyunun hiçbiri doğru sonuçlanmıyor. Yetersiz malzeme çoktan berabere sayılıyor; zorunlu dizilerin çoğunu #821’in bir yarım hamlelik ileri bakışı kapsıyor. #821 devredeyken, 7 Eylül – 31 Ekim 2026 arasında hâlâ 1.054 oyun yanlışlıkla süreden kaybedildi; 979’u (%93) kilitte.</p>'] },
 { sec: 'prob', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 99]] }, badge: 'dead',
   title: ['How Mateless’s lock detector works', 'Mateless’in kilit dedektörü nasıl çalışır'],
-  text: ['<p>Mateless has two versions; this is the fast one: <code>Lock.scala</code>, 156 lines, as proposed in scalachess #916. It reads the pieces only: no move is generated, nothing is searched. If every question holds, one side can never be mated; if both sides are locked, the position is dead.</p><p class="hint">← → to move, C to show or hide the code. The chain above follows the code: every link must hold, and a single ✗ breaks it; the outlined link is this slide’s.</p>',
-         '<p>Mateless’in iki sürümü var; bu hızlı olanı: scalachess #916’da önerilen 156 satırlık <code>Lock.scala</code>. Yalnız taşlara bakar: hamle üretmez, arama yapmaz. Bütün sorular tutarsa bir taraf asla mat edilemez; iki taraf da kilitliyse pozisyon ölüdür.</p><p class="hint">← → ile ilerle, C ile kodu göster ya da gizle. Üstteki zincir kodu izler: her halka tutmalı, tek bir ✗ zinciri kırar; çerçeveli halka bu slaytınki.</p>'] },
+  text: ['<p>Mateless has two versions; this is the fast one: <code>Lock.scala</code>, 148 lines, as proposed in scalachess #916. It reads the pieces only: no move is generated, nothing is searched. If every question holds, one side can never be mated; if both sides are locked, the position is dead.</p><p class="hint">← → to move, C to show or hide the code. The chain above follows the code: every link must hold, and a single ✗ breaks it; the outlined link is this slide’s.</p>',
+         '<p>Mateless’in iki sürümü var; bu hızlı olanı: scalachess #916’da önerilen 148 satırlık <code>Lock.scala</code>. Yalnız taşlara bakar: hamle üretmez, arama yapmaz. Bütün sorular tutarsa bir taraf asla mat edilemez; iki taraf da kilitliyse pozisyon ölüdür.</p><p class="hint">← → ile ilerle, C ile kodu göster ya da gizle. Üstteki zincir kodu izler: her halka tutmalı, tek bir ✗ zinciri kırar; çerçeveli halka bu slaytınki.</p>'] },
 { sec: 'prob', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 92], [101, 103], [118, 119]] }, badge: 'dead',
   title: ['Two places in scalachess', 'scalachess’te iki yer'],
   text: ['<p><b>In play</b>, after every move, <code>autoDraw</code> asks <code>lockedOut</code>: a lock for both sides ends the game at once, drawn (FIDE 5.2.2): see <i>Trigger</i>.</p><p><b>At the end</b>, when a flag falls or a player resigns, <code>opponentHasInsufficientMaterial</code> and <code>playerHasInsufficientMaterial</code> ask it: a side that can never be mated cannot lose (FIDE 6.9). With #821’s look-ahead this also covers a lock that is still one half-move away: see <i>Flag · resign</i>.</p>',
          '<p><b>Oyun içinde</b>, her hamleden sonra <code>autoDraw</code>, <code>lockedOut</code>’u sorar: iki taraf için kilit oyunu o anda berabere bitirir (FIDE 5.2.2): <i>Tetik</i> bölümü.</p><p><b>Oyun biterken</b>, bayrak düştüğünde ya da bir oyuncu terk ettiğinde onu <code>opponentHasInsufficientMaterial</code> ve <code>playerHasInsufficientMaterial</code> sorar: asla mat edilemeyecek taraf kaybedemez (FIDE 6.9). #821’in ileri bakışıyla bir yarım hamle sonra kurulacak kilit de kapsanır: <i>Bayrak · terk</i> bölümü.</p>'] },
 
 /* ── the idea ── */
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[1, 24]] }, badge: 'dead',
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[1, 16]] }, badge: 'dead',
   title: ['A certificate, not a search', 'Arama değil, sertifika'],
   text: ['<p>Instead of trying moves, the detector builds sets of squares: the walls, the pawns that stay put for good (rings), where each king can ever stand (shaded), where each pawn can ever go (cones). Together they are a certificate for this position.</p>',
          '<p>Dedektör hamle denemek yerine kare kümeleri kurar: duvarlar, yerinden hiç ayrılmayacak piyonlar (halkalar), her şahın durabileceği her yer (gölgeli), her piyonun gidebileceği her yer (koniler). Bunlar birlikte bu pozisyonun sertifikasıdır.</p>'] },
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[88, 88], [100, 105]] }, badge: 'dead',
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[80, 80], [92, 97]] }, badge: 'dead',
   title: ['Induction: true now, true after every move', 'Tümevarım: şimdi doğru, her hamleden sonra doğru'],
   text: ['<p>The sets hold now. Every legal move keeps them: a pawn stays in its cone, a king in its reach, a bishop on its diagonals, and a wall stays a wall because nothing can ever reach it to take it. So they hold after any series of moves: by induction, forever.</p>',
          '<p>Kümeler şimdi tutuyor. Her yasal hamle onları korur: piyon konisinde, şah erişiminde, fil çaprazlarında kalır; duvar duvar olarak kalır, çünkü onu almak için hiçbir şey ona ulaşamaz. Demek ki her hamle dizisinden sonra da tutarlar: tümevarımla, sonsuza kadar.</p>'] },
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[137, 156]] }, badge: 'dead',
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[129, 148]] }, badge: 'dead',
   title: ['Deduction: from the rules to “no mate”', 'Tümden gelim: kurallardan “mat yok”a'],
   text: ['<p>Each set follows from the rules: pawns never go back, a king never steps onto an attacked square, a blocked pawn stays blocked while its blocker stays. From the sets follows the answer: every square where the king could be checked keeps a flight. Sound: it never calls an open position locked.</p>',
          '<p>Her küme kurallardan çıkar: piyon geri gitmez, şah saldırılan kareye basmaz, önü kapalı piyon önündeki durdukça kapalı kalır. Kümelerden de cevap çıkar: şahın şah çekilebileceği her karenin bir kaçışı var. Sağlam: açık bir pozisyona asla kilit demez.</p>'] },
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[24, 65]] },
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[16, 57]] },
   title: ['Bitboards: the building blocks', 'Bitboard’lar: yapı taşları'],
   text: ['<p>A set of squares is one 64-bit number, a1 = 0 to h8 = 63, as in scalachess. <code>north</code> and <code>south</code> shift by a rank; <code>sideways</code> by a file, masking the edges; <code>zone</code> is a square and its eight neighbours; <code>diagonal</code> its four diagonal neighbours. <code>fillNorth</code> and <code>fillSouth</code> give everything straight ahead through allowed squares: the cones on the board. <code>Dark</code> splits the colours for <code>twinBishops</code>.</p>',
          '<p>Bir kare kümesi tek bir 64 bitlik sayıdır; scalachess’teki gibi a1 = 0’dan h8 = 63’e. <code>north</code> ve <code>south</code> bir sıra kaydırır; <code>sideways</code> kenarları maskeleyerek bir dikey; <code>zone</code> bir kare ve sekiz komşusu; <code>diagonal</code> dört çapraz komşusu. <code>fillNorth</code> ve <code>fillSouth</code> izin verilen karelerden dümdüz ilerideki her şeyi verir: tahtadaki koniler. <code>Dark</code>, <code>twinBishops</code> için renkleri ayırır.</p>'] },
@@ -988,33 +980,33 @@ const DECK = [
   title: ['Other variants: not asked', 'Öbür varyantlar: sorulmaz'],
   text: ['<p>The same pawns in Crazyhouse, with a knight in White’s hand: it can be dropped on any empty square, and the structure is no lock. Other variants change the pieces, the board or the way a game is won, so the detector is not asked there at all.</p>',
          '<p>Aynı piyonlar Crazyhouse’ta, Beyazın elinde bir atla: at boş herhangi bir kareye bırakılabilir, yapı kilit değildir. Öbür varyantlar taşları, tahtayı ya da kazanma yolunu değiştirir; dedektör onlarda hiç sorulmaz.</p>'] },
-{ sec: 'scope', fen: FEN.S0, show: { k: 'gates' }, at: 'nrq', code: { hi: [[67, 71]] }, badge: 'pass',
+{ sec: 'scope', fen: FEN.S0, show: { k: 'gates' }, at: 'nrq', code: { hi: [[59, 63]] }, badge: 'pass',
   title: ['Gate 1: no knight, rook or queen', 'Kapı 1: at, kale, vezir yok'],
   text: ['<p>Line 62 is one OR of three bitboards: the cheapest test, so it comes first, and most positions of a game stop right here. This board has none of them: on to the next gate.</p>',
          '<p>62. satır üç bitboard’un tek bir VEYA’sı: en ucuz test, bu yüzden en başta; bir oyunun pozisyonlarının çoğu tam burada durur. Bu tahtada hiçbiri yok: sıradaki kapıya.</p>'] },
-{ sec: 'scope', fen: FEN.S0N, show: { k: 'gates' }, at: 'nrq', code: { hi: [[67, 70]] }, badge: 'fail', marks: [['arrow', 'f2', 'd3', 'w'], ['arrow', 'd3', 'c5', 'w']],
+{ sec: 'scope', fen: FEN.S0N, show: { k: 'gates' }, at: 'nrq', code: { hi: [[59, 62]] }, badge: 'fail', marks: [['arrow', 'f2', 'd3', 'w'], ['arrow', 'd3', 'c5', 'w']],
   title: ['A free knight, rook or queen: alive', 'Serbest at, kale ya da vezir: canlı'],
   text: ['<p>The knight jumps over the walls (f2–d3–c5…) and can reach the black pawns: the game is alive. A rook or a queen gets through the same way, along an open file or a diagonal. No step of the detector follows such a piece, so it stops at line 62 and proves nothing.</p>',
          '<p>At duvarların üstünden atlar (f2–d3–c5…) ve siyah piyonlara ulaşabilir: oyun canlı. Kale ya da vezir de açık bir dikeyden ya da çaprazdan aynı şekilde geçer. Dedektörün hiçbir adımı böyle bir taşı izlemez; 62. satırda durur ve hiçbir şey ispatlamaz.</p>'] },
-{ sec: 'scope', fen: FEN.bish2, f: 'b', show: { k: 'auto' }, at: 'twin', code: { hi: [[65, 65], [72, 74]] }, badge: 'pass',
+{ sec: 'scope', fen: FEN.bish2, f: 'b', show: { k: 'auto' }, at: 'twin', code: { hi: [[57, 57], [64, 66]] }, badge: 'pass',
   title: ['Gate 2: no twin bishops', 'Kapı 2: ikiz fil yok'],
   text: ['<p>Line 66: no side has two or more bishops on squares of one colour. Here each side has one bishop, on different colours; White’s stands across the wall, among the black pieces. On to the next gate, and in the end this position is dead.</p>',
          '<p>66. satır: hiçbir tarafın aynı renk karelerde iki ya da daha fazla fili yok. Burada her tarafın bir fili var, farklı renklerde; Beyazınki duvarın öbür yanında, siyah taşların arasında. Sıradaki kapıya; sonunda bu pozisyon ölü çıkıyor.</p>'] },
-{ sec: 'scope', fen: FEN.twin, f: 'b', show: { k: 'gates' }, at: 'twin', code: { hi: [[65, 65], [72, 74]] }, badge: 'win', marks: [['ring', 'h8', 'bad'], ['dash', 'g8', 'b'], ['dash', 'h7', 'b'], ['dash', 'f6', 'w']],
+{ sec: 'scope', fen: FEN.twin, f: 'b', show: { k: 'gates' }, at: 'twin', code: { hi: [[57, 57], [64, 66]] }, badge: 'win', marks: [['ring', 'h8', 'bad'], ['dash', 'g8', 'b'], ['dash', 'h7', 'b'], ['dash', 'f6', 'w']],
   title: ['Twin bishops: the gate is right', 'İkiz filler: kapı haklı'],
   text: ['<p>A second light bishop for Black, and mate becomes possible: Kh8, bishops on g8 and h7, and Bf6 is mate. The mating net counts on one bishop per colour, which can block only one of two flights; twins can block both. So line 66 stops here. In a game, twins come only from a promotion.</p>',
          '<p>Siyaha ikinci bir açık renkli fil, ve mat mümkün oluyor: Şh8, filler g8 ve h7’de, ve Ff6 mat. Mat ağı her renkte bir fil varsayar; o fil iki kaçıştan yalnız birini kapatabilir, ikizler ikisini birden kapatır. Bu yüzden 66. satır burada durur. Oyunda ikizler ancak terfiyle olur.</p>'] },
-{ sec: 'scope', fen: FEN.S0ep, show: { k: 'gates' }, at: 'ep', code: { hi: [[72, 74]] }, badge: 'fail', marks: [['arrow', 'f7', 'f5', 'b']],
+{ sec: 'scope', fen: FEN.S0ep, show: { k: 'gates' }, at: 'ep', code: { hi: [[64, 66]] }, badge: 'fail', marks: [['arrow', 'f7', 'f5', 'b']],
   title: ['Gate 3: en passant', 'Kapı 3: geçerken alma'],
   text: ['<p>Black has just played f7-f5: g5xf6 en passant is possible right now, and it would open the structure. The detector reads no moves, so line 66 stops it. Once the right lapses, one move later, the trigger asks again: see <i>Trigger</i>.</p>',
          '<p>Siyah az önce f7-f5 oynadı: g5xf6 geçerken alma şu an mümkün ve yapıyı açar. Dedektör hamle okumaz; 66. satır onu durdurur. Hak bir hamle sonra düşünce tetik yeniden sorar: <i>Tetik</i> bölümü.</p>'] },
 
 /* ── the structure, step by step (no quick reject yet) ── */
-{ sec: 'struct', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[75, 86]] },
+{ sec: 'struct', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[67, 78]] },
   title: ['The test: six sets and a side', 'Test: altı küme ve bir taraf'],
   text: ['<p><code>leaks</code> takes the six sets and the flagged side, and answers whether the structure leaks to that king. The steps follow, in the order of the code; each loop is a function that calls itself until nothing changes.</p>',
          '<p><code>leaks</code> altı kümeyi ve bayrağı düşen tarafı alır ve yapının o şaha sızıp sızmadığını cevaplar. Adımlar kodun sırasıyla geliyor; her döngü, hiçbir şey değişmeyene kadar kendini çağıran bir fonksiyon.</p>'] },
-{ sec: 'struct', fen: FEN.S0, show: { k: 'round', j: 1 }, at: 'cycle', code: { hi: [[88, 116], [135, 135]] },
+{ sec: 'struct', fen: FEN.S0, show: { k: 'round', j: 1 }, at: 'cycle', code: { hi: [[80, 108], [127, 127]] },
   title: ['The cycle, pass 1', 'Döngü, 1. geçiş'],
   text: ['<p>A <b>wall</b> is a pawn the other side can never take. A pawn is <b>fixed</b> when it stays on its square for good: it is a wall itself, and the square in front holds an enemy wall or one of its own fixed pawns. Each king floods out from its square, never onto one of its own fixed pawns or a square a fixed enemy pawn attacks. So every amber ring is a square the black king can never stand on, and every blue ring one the white king can never stand on.</p>',
          '<p><b>Duvar</b>, rakibin asla alamayacağı piyondur. Piyon, karesinde temelli kalıyorsa <b>hareketsiz</b>dir: kendisi bir duvardır ve önündeki karede bir rakip duvar ya da kendi hareketsiz piyonlarından biri vardır. Her şah kendi karesinden yayılır; kendi hareketsiz piyonlarına ve hareketsiz bir rakip piyonun saldırdığı karelere asla basmaz. Yani her turuncu halka siyah şahın, her mavi halka beyaz şahın asla duramayacağı bir kare.</p>'] },
@@ -1026,7 +1018,7 @@ const DECK = [
   title: ['An open fence: the kings flood', 'Açık çit: şahlar yayılıyor'],
   text: ['<p>Without the a-pawns the fence has a gap. Both kings flood round it, every pawn can be taken some day, so no pawn is a wall and none stays fixed.</p>',
          '<p>a piyonları olmayınca çitte bir boşluk açılıyor. İki şah da onun etrafından yayılıyor, her piyon bir gün alınabilir; hiçbir piyon duvar değil, hiçbiri hareketsiz kalmıyor.</p>'] },
-{ sec: 'struct', fen: FEN.S0, show: { k: 'cones' }, at: 'cones', code: { hi: [[118, 123]] }, badge: 'pass',
+{ sec: 'struct', fen: FEN.S0, show: { k: 'cones' }, at: 'cones', code: { hi: [[110, 115]] }, badge: 'pass',
   title: ['The cones', 'Koniler'],
   text: ['<p>Each pawn’s cone: every square it may still reach, up to the first wall. No cone reaches the last rank, and no two enemy cones touch on a diagonal: no promotion, no capture.</p>',
          '<p>Her piyonun konisi: ilk duvara kadar ulaşabileceği her kare. Hiçbir koni son sıraya varmıyor, hiçbir iki rakip koni çaprazda değmiyor: terfi yok, alış yok.</p>'] },
@@ -1102,9 +1094,9 @@ const DECK = [
          '<ul><li><b>Sayaç:</b> hamlelerin çoğu hiç sorulmaz; her biri tek bir karşılaştırma.</li><li><b>En ucuz kapı önce:</b> üç bitboard’un tek VEYA’sı bir oyunun pozisyonlarının çoğunu bitirir.</li><li><b><code>&amp;&amp;</code>:</b> Siyah ancak Beyaz kilitliyse sorulur.</li><li><b>Arama yok:</b> hamle üretilmez, bellek ayrılmaz; yalnız pozisyonun tembel geçerken alma karesi okunur.</li></ul>'] },
 { sec: 'speed', fen: FEN.h2, quick: true, show: { k: 'quick' }, at: 'cones', badge: 'fail',
   title: ['A shortcut: the quick reject', 'Bir kısayol: ön eleme'],
-  text: ['<p>One step of the code was left out so far: lines 93–96. Before the cycle, a quick reject draws the narrowest cones, with every enemy pawn counted as a wall. Later the walls only shrink and the cones only grow, so if even these cones promote or touch, the full answer is no as well. It never changes an answer; it only ends most open positions before the cycle starts. Here nothing stands in front of h2: even its narrowest cone reaches h8.</p>',
-         '<p>Kodun bir adımını şimdiye kadar atladık: 93–96. satırlar. Döngüden önce ön eleme en dar konileri çizer; her rakip piyon duvar sayılır. Sonradan duvarlar yalnız azalır, koniler yalnız büyür; bu koniler bile terfi ediyor ya da değiyorsa tam cevap da hayırdır. Hiçbir cevabı değiştirmez; yalnız açık pozisyonların çoğunu döngü başlamadan bitirir. Burada h2’nin önünde hiçbir şey yok: en dar konisi bile h8’e ulaşıyor.</p>'] },
-{ sec: 'speed', quick: true, fen: FEN.S0, show: { k: 'quick' }, num: false, code: { hi: [[41, 53], [131, 134]] },
+  text: ['<p>One step of the code was left out so far: lines 123–126. Before the cycle, a quick reject draws the narrowest cones, with every enemy pawn counted as a wall. Later the walls only shrink and the cones only grow, so if even these cones promote or touch, the full answer is no as well. It never changes an answer; it only ends most open positions before the cycle starts. Here nothing stands in front of h2: even its narrowest cone reaches h8.</p>',
+         '<p>Kodun bir adımını şimdiye kadar atladık: 123–126. satırlar. Döngüden önce ön eleme en dar konileri çizer; her rakip piyon duvar sayılır. Sonradan duvarlar yalnız azalır, koniler yalnız büyür; bu koniler bile terfi ediyor ya da değiyorsa tam cevap da hayırdır. Hiçbir cevabı değiştirmez; yalnız açık pozisyonların çoğunu döngü başlamadan bitirir. Burada h2’nin önünde hiçbir şey yok: en dar konisi bile h8’e ulaşıyor.</p>'] },
+{ sec: 'speed', quick: true, fen: FEN.S0, show: { k: 'quick' }, num: false, code: { hi: [[33, 45], [123, 126]] },
   title: ['Fast inside', 'İçeride hızlı'],
   text: ['<ul><li><b>Quick reject</b> before the cycle: most open positions end there.</li><li><b>Kogge–Stone fills:</b> a pawn’s whole file in three shifts instead of seven.</li><li>Each king’s reach and each side’s bishops grow in a <b>small function that calls itself</b> until nothing grows; a side with no bishop costs one comparison.</li><li>A full lock, the slowest case, takes about <b>150–190 ns on the JVM</b>. Per call of <code>autoDraw</code>, the median went from 10.1 to 16.9 ns on positions from openings and from 13.8 to 23.9 ns on endgame positions (JVM 21).</li></ul>',
          '<ul><li>Döngüden önce <b>ön eleme</b>: açık pozisyonların çoğu orada biter.</li><li><b>Kogge–Stone dolgusu:</b> bir piyonun bütün dikeyi yedi yerine üç kaydırmada.</li><li>Her şahın erişimi ve her tarafın filleri, hiçbir şey büyümeyene kadar <b>kendini çağıran küçük bir fonksiyonda</b> büyür; filsiz bir taraf tek bir karşılaştırmaya mal olur.</li><li>En yavaş durum olan tam bir kilit <b>JVM’de yaklaşık 150–190 ns</b> sürer. <code>autoDraw</code> çağrısı başına ortanca, açılış pozisyonlarında 10,1’den 16,9 ns’ye, oyun sonu pozisyonlarında 13,8’den 23,9 ns’ye çıktı (JVM 21).</li></ul>'] },
@@ -1114,7 +1106,7 @@ const DECK = [
   title: ['Right results, played on', 'Doğru sonuç, ama geç'],
   text: ['<p>Many more games end correctly, but late: with no rule for a lock, the players have to agree a draw, repeat moves or reach the 50-move rule. From August to October 2026, 13,312 rated games ended drawn after their position had locked for both sides: about 4,440 a month, eight for every game lost on time in a lock (1,634 in those months). They went on for a median of 14–15 plies; in August and September alone, about 41 hours of clock. With the trigger, each would have ended at the move that locked it.</p>',
          '<p>Çok daha fazla oyun doğru ama geç bitiyor: kilit için kural olmadığından oyuncular beraberlikte anlaşmak, hamle tekrarlamak ya da 50 hamle kuralına varmak zorunda kalıyor. Ağustos–Ekim 2026’da 13.312 puanlı oyun, pozisyonu iki taraf için kilitlendikten sonra berabere bitti: ayda yaklaşık 4.440, kilitte süreden kaybedilen her oyuna karşı sekiz (o aylarda 1.634). Ortanca 14–15 yarım hamle daha oynandı; yalnız Ağustos ve Eylül’de yaklaşık 41 saatlik saat süresi. Tetikle her biri kilidi kuran hamlede biterdi.</p>'] },
-{ sec: 'res', path: 'flag', fen: FEN.JW, f: 'b', show: { k: 'auto' }, at: 'end', code: { hi: [[4, 22]] }, badge: 'dead', cap: ['Lichess JWwQFgmD, the game we began with', 'Lichess JWwQFgmD, başladığımız oyun'],
+{ sec: 'res', path: 'flag', fen: FEN.JW, f: 'b', show: { k: 'auto' }, at: 'end', code: { hi: [[4, 14]] }, badge: 'dead', cap: ['Lichess JWwQFgmD, the game we began with', 'Lichess JWwQFgmD, başladığımız oyun'],
   title: ['Fast in play, full for analysis', 'Oyunda hızlı, analizde tam'],
   text: ['<p>With #916, the game we began with ends drawn when Black’s flag falls, if not before.</p><p>The fast version is the layer for a game server: sound, small, asked only after a capture or a pawn move, a few hundred nanoseconds at most. The full version keeps growing (a king frozen on its square, boxed pieces, twin bishops, a short search) and belongs to looking back at finished games.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Try your own position</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>',
          '<p>#916 ile başladığımız oyun, daha önce değilse Siyahın bayrağı düştüğünde berabere biter.</p><p>Hızlı sürüm bir oyun sunucusunun katmanı: sağlam, küçük, yalnız alış ya da piyon hamlesinden sonra sorulur, en çok birkaç yüz nanosaniye. Tam sürüm büyümeye devam ediyor (karesinde donmuş şah, kutulu taşlar, ikiz filler, kısa bir arama) ve bitmiş oyunlara geriye dönük bakışın aracı.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Kendi pozisyonunu dene</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>'] },
@@ -1195,9 +1187,9 @@ function fileLines(id) {
   const first = id === 'pos' ? +raw.shift() : 1, state = { doc: false };
   return (FILES[id] = raw.map((s, k) => ({ n: first + k, html: hlLine(s, state) })));
 }
-const LOCKMARK = { nrq: [70], twin: [74], ep: [74], cycle: [104, 113], cones: [122, 123], bish: [127], net: [156] };
+const LOCKMARK = { nrq: [62], twin: [66], ep: [66], cycle: [96, 105], cones: [114, 115], bish: [119], net: [148] };
 const POSMARK = { auto: [86], clock: [92], variant: [99], other: [92] };
-const STEPLINES = { gates: [[67, 74]], quick: [[131, 134]], round: [[99, 116]], cones: [[118, 123]], bishops: [[124, 127]], net: [[128, 129], [137, 156]], verdict: [[74, 83]] };
+const STEPLINES = { gates: [[59, 66]], quick: [[123, 126]], round: [[91, 108]], cones: [[110, 115]], bishops: [[116, 119]], net: [[120, 121], [129, 148]], verdict: [[66, 75]] };
 function drawCode(sl, stp, res) {
   const c = sl.code || {}, file = c.f || 'lock', lines = fileLines(file);
   const hi = c.hi || (stp ? STEPLINES[stp.k] : null) || [], marks = {};
@@ -1205,9 +1197,9 @@ function drawCode(sl, stp, res) {
   if (sl.noflow) { /* a figure: no position, so no marks */ }
   else if (file === 'lock') {
     for (const [node, ls] of Object.entries(LOCKMARK)) { const v = res[node]; if (v !== 'ok' && v !== 'bad') continue;
-      let l = ls; if (node === 'cones' && v === 'bad') l = /^quick/.test(st.t.level.leak || '') ? [134] : [st.t.level.leak === 'a pawn can promote' ? 122 : 123];
+      let l = ls; if (node === 'cones' && v === 'bad') l = /^quick/.test(st.t.level.leak || '') ? [126] : [st.t.level.leak === 'a pawn can promote' ? 114 : 115];
       l.forEach(n => put(n, v)); }
-    if (!st.t.gate) put(75, st.t.level.leak ? 'bad' : 'ok');
+    if (!st.t.gate) put(67, st.t.level.leak ? 'bad' : 'ok');
   } else if ((sl.path || 'game') === 'flag') put(103, st.t.proved ? 'ok' : 'bad');
   else for (const [node, ls] of Object.entries(POSMARK)) { const v = res[node]; if (v === 'ok' || v === 'bad') ls.forEach(n => put(n, node === 'other' && res.clock === 'bad' ? 'bad' : v)); }
   (c.marks || []).forEach(([n, v]) => { marks[n] = v; });

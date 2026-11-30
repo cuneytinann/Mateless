@@ -7,7 +7,7 @@ recognises insufficient material, but not a lock, so Lichess scores these games 
 
 This folder of [Mateless](..) is the evidence for the change proposed in
 [lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916) (until 29 November
-2026 it was its own repository, cuneytinann/mateless-scalachess): Mateless's lock detector, 156 lines of Scala, asked by
+2026 it was its own repository, cuneytinann/mateless-scalachess): Mateless's lock detector, 148 lines of Scala, asked by
 scalachess in two places.
 
 - **In play** (`Position.autoDraw`): a lock of both sides ends the game, drawn, the moment it
@@ -25,7 +25,8 @@ scalachess in two places.
 halves were first built and measured apart here, as [`in-game`](in-game) and [`a-lock`](a-lock),
 with the detector of #916's first commit (181 lines). The sixth commit (30 November 2026) rewrote
 it: each loop is a tail-recursive function, with no `var`, `while` or `return`, and the levels that
-tried each king frozen on its square are gone. They proved 150 of the 204,484 timeouts below that
+tried each king frozen on its square are gone; its header comment is shorter, with a link to
+the slides. The frozen-king levels proved 150 of the 204,484 timeouts below that
 nothing else in #916 draws, and they were the hardest part to read and to check. `in-game` and
 `a-lock` keep the first version, as they were measured.
 
@@ -67,7 +68,7 @@ in a lock.
 
 ## The change: #916
 
-1. **The detector**, `core/src/main/scala/mateless/Lock.scala` (156 lines, package
+1. **The detector**, `core/src/main/scala/mateless/Lock.scala` (148 lines, package
    `chess.mateless`): `Lock.cannotBeMated(position, flagged)`. A bitboard fixed point over the
    kings' reaches, the pawns that can never move and the squares where a pawn can be taken; it
    searches nothing and, apart from reading the position's lazy en passant square, generates no

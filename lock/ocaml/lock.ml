@@ -8,10 +8,8 @@
    square that a pawn which can never move attacks. The pawns that can never move are those
    blocked by a wall: a pawn the other side can never take. The squares where a side may take a
    pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
-   pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
-   king of the side asked about can reach a square the other side attacks where it has no sure
-   flight. It is tried with both kings free, then with each king frozen on its square (a wall for
-   both sides) when every square around that king is held or attacked by a pawn.
+   pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+   about can reach a square the other side attacks where it has no sure flight.
 
    A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
    possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -108,98 +106,82 @@ let twin_bishops b = count (b &&& dark) > 1 || count (b &&& ~~~dark) > 1
 let rec cannot_be_mated p white =
   if p.others <> 0L || p.en_passant then false
   else if twin_bishops p.white_bishops || twin_bishops p.black_bishops then false
-  else if not (leaks p white 0L) then true
-  else begin
-    (* A king may be frozen only if every square around it is held or attacked by a pawn. *)
-    let held = p.white_pawns ||| p.black_pawns ||| sideways (north p.white_pawns ||| south p.black_pawns) in
-    let kings = [ p.white_king; p.black_king ] in
-    List.exists (fun king -> (zone king &&& ~~~king &&& ~~~held) = 0L && not (leaks p white king)) kings
-  end
+  else not (leaks p white)
 
-(* Does the structure leak to the king asked about, with the king [frozen] frozen (0: none)? *)
-and leaks p white frozen =
+(* Does the structure leak to the king asked about? *)
+and leaks p white =
   let wp = p.white_pawns and bp = p.black_pawns and wk = p.white_king and bk = p.black_king in
-  let frozen_white = (frozen &&& wk) <> 0L in
-  let frozen_black = not frozen_white && frozen <> 0L in
-  let near_frozen_black = if frozen_black then zone bk else 0L in
-  let near_frozen_white = if frozen_white then zone wk else 0L in
-
   (* Quick: the pawns' paths against the first walls already show a promotion or a capture. *)
-  let w_cone = fill_north wp ~~~((bp &&& ~~~wk) ||| frozen) in
-  let b_cone = fill_south bp ~~~((wp &&& ~~~bk) ||| frozen) in
+  let w_cone = fill_north wp ~~~(bp &&& ~~~wk) in
+  let b_cone = fill_south bp ~~~(wp &&& ~~~bk) in
   if ((w_cone &&& rank_8) ||| (b_cone &&& rank_1) ||| (north (sideways w_cone) &&& b_cone)) <> 0L then true
   else
     (* The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls. *)
     let rec cycle w_fixed b_fixed w_king b_king w_take b_take last_w_wall last_b_wall =
-      let w_wall = (wp &&& ~~~b_take) ||| frozen in
-      let b_wall = (bp &&& ~~~w_take) ||| frozen in
+      let w_wall = wp &&& ~~~b_take in
+      let b_wall = bp &&& ~~~w_take in
       let new_w_fixed = w_fixed &&& w_wall &&& south (b_wall ||| w_fixed) in
       let new_b_fixed = b_fixed &&& b_wall &&& north (w_wall ||| b_fixed) in
       if w_wall = last_w_wall && b_wall = last_b_wall && new_w_fixed = w_fixed && new_b_fixed = b_fixed then
-        Some (w_fixed, b_fixed, w_king, b_king, w_wall, b_wall)
+        (w_fixed, b_fixed, w_king, b_king, w_wall, b_wall)
       else
-        (* Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-           the frozen king. *)
-        let w_mask = ~~~(new_w_fixed ||| sideways (south new_b_fixed) ||| near_frozen_black) in
-        let b_mask = ~~~(new_b_fixed ||| sideways (north new_w_fixed) ||| near_frozen_white) in
+        (* Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks. *)
+        let w_mask = ~~~(new_w_fixed ||| sideways (south new_b_fixed)) in
+        let b_mask = ~~~(new_b_fixed ||| sideways (north new_w_fixed)) in
         let rec flood new_w_king new_b_king =
           let a = new_w_king ||| (zone new_w_king &&& w_mask) in
           let d = new_b_king ||| (zone new_b_king &&& b_mask) in
           if a = new_w_king && d = new_b_king then (new_w_king, new_b_king) else flood a d
         in
         let new_w_king, new_b_king = flood w_king b_king in
-        if (frozen_white && new_w_king <> wk) || (frozen_black && new_b_king <> bk) then
-          None   (* the frozen king can move *)
-        else
-          (* A side may take a pawn where its king goes, and on any square a pawn may walk into. *)
-          let t = b_take ||| new_b_king in
-          let new_b_take = t ||| south (fill_south (t &&& ~~~b_wall) ~~~b_wall) in
-          let t = w_take ||| new_w_king in
-          let new_w_take = t ||| north (fill_north (t &&& ~~~w_wall) ~~~w_wall) in
-          let changed = new_w_fixed <> w_fixed || new_b_fixed <> b_fixed || new_w_king <> w_king ||
-                        new_b_king <> b_king || new_w_take <> w_take || new_b_take <> b_take in
-          if not changed then Some (new_w_fixed, new_b_fixed, new_w_king, new_b_king, w_wall, b_wall)
-          else cycle new_w_fixed new_b_fixed new_w_king new_b_king new_w_take new_b_take w_wall b_wall
+        (* A side may take a pawn where its king goes, and on any square a pawn may walk into. *)
+        let t = b_take ||| new_b_king in
+        let new_b_take = t ||| south (fill_south (t &&& ~~~b_wall) ~~~b_wall) in
+        let t = w_take ||| new_w_king in
+        let new_w_take = t ||| north (fill_north (t &&& ~~~w_wall) ~~~w_wall) in
+        let changed = new_w_fixed <> w_fixed || new_b_fixed <> b_fixed || new_w_king <> w_king ||
+                      new_b_king <> b_king || new_w_take <> w_take || new_b_take <> b_take in
+        if not changed then (new_w_fixed, new_b_fixed, new_w_king, new_b_king, w_wall, b_wall)
+        else cycle new_w_fixed new_b_fixed new_w_king new_b_king new_w_take new_b_take w_wall b_wall
     in
-    match cycle wp bp          (* pawns that can never move      (shrink) *)
-                wk bk          (* squares each king may reach    (grow) *)
-                wk bk          (* squares where a side may take an enemy pawn (grow) *)
-                ~~~0L ~~~0L    (* pawns the other side can never take, and the frozen king *)
-    with
-    | None -> true
-    | Some (w_fixed, b_fixed, w_king, b_king, w_wall, b_wall) ->
-      (* The pawns' cones: every square they may still reach. *)
-      let w_cone = fill_north wp ~~~b_wall in
-      let b_cone = fill_south bp ~~~w_wall in
-      if ((w_cone &&& rank_8) ||| (b_cone &&& rank_1)) <> 0L then true   (* a pawn can promote *)
-      else if (north (sideways w_cone) &&& b_cone) <> 0L then true      (* a pawn can capture *)
+    let w_fixed, b_fixed, w_king, b_king, w_wall, b_wall =
+      cycle wp bp          (* pawns that can never move      (shrink) *)
+            wk bk          (* squares each king may reach    (grow) *)
+            wk bk          (* squares where a side may take an enemy pawn (grow) *)
+            ~~~0L ~~~0L    (* pawns the other side can never take *)
+    in
+    (* The pawns' cones: every square they may still reach. *)
+    let w_cone = fill_north wp ~~~b_wall in
+    let b_cone = fill_south bp ~~~w_wall in
+    if ((w_cone &&& rank_8) ||| (b_cone &&& rank_1)) <> 0L then true   (* a pawn can promote *)
+    else if (north (sideways w_cone) &&& b_cone) <> 0L then true      (* a pawn can capture *)
+    else
+      (* The bishops' reaches: every square they may reach, around the fixed pawns. *)
+      let open_squares = ~~~(w_fixed ||| b_fixed) in
+      let rec flood w_bish b_bish =
+        let a = w_bish ||| (diagonal w_bish &&& open_squares) in
+        let d = b_bish ||| (diagonal b_bish &&& open_squares) in
+        if a = w_bish && d = b_bish then (w_bish, b_bish) else flood a d
+      in
+      let w_bish, b_bish = flood p.white_bishops p.black_bishops in
+      if ((diagonal w_bish &&& b_cone) ||| (diagonal b_bish &&& w_cone)) <> 0L then true   (* a bishop meets a pawn's path *)
       else
-        (* The bishops' reaches: every square they may reach, around the fixed pawns. *)
-        let open_squares = ~~~(w_fixed ||| b_fixed) in
-        let rec flood w_bish b_bish =
-          let a = w_bish ||| (diagonal w_bish &&& open_squares) in
-          let d = b_bish ||| (diagonal b_bish &&& open_squares) in
-          if a = w_bish && d = b_bish then (w_bish, b_bish) else flood a d
+        (* The mating net: can the other side's pawns and bishops catch the king asked about? *)
+        let attack, reach, free, spare =
+          if white then begin
+            let attack = diagonal b_bish ||| sideways (south b_cone) in
+            let reach = w_king in
+            let free = ~~~(w_cone ||| zone b_king ||| attack) in   (* never occupied, attacked or next to the mater *)
+            let spare = free &&& ~~~w_bish in                      (* ... nor reached by the king's own bishops *)
+            (attack, reach, free, spare)
+          end else begin
+            let attack = diagonal w_bish ||| sideways (north w_cone) in
+            let reach = b_king in
+            let free = ~~~(b_cone ||| zone w_king ||| attack) in
+            let spare = free &&& ~~~b_bish in
+            (attack, reach, free, spare)
+          end
         in
-        let w_bish, b_bish = flood p.white_bishops p.black_bishops in
-        if ((diagonal w_bish &&& b_cone) ||| (diagonal b_bish &&& w_cone)) <> 0L then true   (* a bishop meets a pawn's path *)
-        else
-          (* The mating net: can the other side's pawns and bishops catch the king asked about? *)
-          let attack, reach, free, spare =
-            if white then begin
-              let attack = diagonal b_bish ||| sideways (south b_cone) in
-              let reach = w_king in
-              let free = ~~~(w_cone ||| zone b_king ||| attack) in   (* never occupied, attacked or next to the mater *)
-              let spare = free &&& ~~~w_bish in                      (* ... nor reached by the king's own bishops *)
-              (attack, reach, free, spare)
-            end else begin
-              let attack = diagonal w_bish ||| sideways (north w_cone) in
-              let reach = b_king in
-              let free = ~~~(b_cone ||| zone w_king ||| attack) in
-              let spare = free &&& ~~~b_bish in
-              (attack, reach, free, spare)
-            end
-          in
-          (* A king next to a spare square, or with free squares beside it both ways, always has a flight. *)
-          let flight = sideways spare ||| north spare ||| south spare ||| ((north free ||| south free) &&& sideways free) in
-          (attack &&& reach &&& ~~~flight) <> 0L
+        (* A king next to a spare square, or with free squares beside it both ways, always has a flight. *)
+        let flight = sideways spare ||| north spare ||| south spare ||| ((north free ||| south free) &&& sideways free) in
+        (attack &&& reach &&& ~~~flight) <> 0L

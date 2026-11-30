@@ -379,8 +379,6 @@ declare namespace Mateless {
     readonly wKing: [number, number]; readonly bKing: [number, number];
     /** Every square each side's bishops may ever stand on. */
     readonly wBish: [number, number]; readonly bBish: [number, number];
-    /** The frozen king's square, [0, 0] when both kings are free. */
-    readonly frozen: [number, number];
   }
 
   const _internal: {

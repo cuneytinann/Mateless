@@ -2,7 +2,7 @@
 
 [Mateless](https://github.com/cuneytinann/Mateless)'in kilit dedektörü, en sade hâliyle, 20 dilde.
 Her sürüm iki yüz kadar satır ve yalnızca kendi dilinin standart kütüphanesini kullanıyor. Hepsi
-satır satır aynı algoritma ve hepsi `positions.tsv`'deki 36.406 pozisyonda Mateless'in cevaplarını
+satır satır aynı algoritma ve hepsi `positions.tsv`'deki 36.291 pozisyonda Mateless'in cevaplarını
 veriyor.
 
 [English](README.md) · [Nasıl çalışıyor, resimlerle](https://cuneytinann.github.io/Mateless/#how)
@@ -73,7 +73,7 @@ kendin ver.
 | Zig | [`zig/`](zig/) | `zig run -O ReleaseFast test.zig` | Zig 0.17 |
 
 `sh test-all.sh`, derleyicisi kurulu olan her testi çalıştırıyor. Her test her pozisyonda iki
-tarafı da cevaplıyor ve `<dil>: 36406 positions, 0 wrong` yazıyor.
+tarafı da cevaplıyor ve `<dil>: 36291 positions, 0 wrong` yazıyor.
 
 ## Nasıl denendi
 
@@ -86,8 +86,8 @@ tarafı da cevaplıyor ve `<dil>: 36406 positions, 0 wrong` yazıyor.
 - rastgele kurulmuş kapalı yapılar;
 - şahların, piyonların ve fillerin rastgele pozisyonları.
 
-Hepsini Mateless'in motoru, `mateless.js`, etiketliyor. Birlikte her kapıyı, her seviyeyi ve her
-sızıntıyı cevapta defalarca belirleyici kılıyorlar. Dosyayı Mateless reposundaki
+Hepsini Mateless'in motoru, `mateless.js`, etiketliyor. Birlikte her kapıyı ve her sızıntıyı
+cevapta defalarca belirleyici kılıyorlar. Dosyayı Mateless reposundaki
 `tools/lock-positions.js` yazıyor.
 
 ## Tek paragrafta algoritma
@@ -99,14 +99,12 @@ alabileceği kareler şahının erişiminden büyüyor ve hiçbir şey değişme
 ediyor. Şunlardan biri olursa yapı sızdırıyor:
 
 - bir piyon terfi edebiliyor ya da alış yapabiliyor;
-- donmuş bir şah hareket edebiliyor;
 - bir fil bir piyonun yoluna ulaşabiliyor;
 - sorulan şah, karşı tarafın saldırdığı ve kesin bir kaçış karesi olmayan bir kareye
   varabiliyor.
 
-Önce iki şah serbestken deneniyor. Sonra, bir şahın çevresindeki her kare bir piyonun elinde ya
-da saldırısı altındaysa, o şah karesinde dondurularak (iki taraf için de bir duvar) deneniyor.
-[Nasıl çalışır sekmesi](https://cuneytinann.github.io/Mateless/#how) her adımı tahtalarla
+Mateless'in tam sürümü ayrıca her şahı karesinde, iki taraf için de duvar olarak dondurup deniyor;
+bu kural burada yok. [Nasıl çalışır sekmesi](https://cuneytinann.github.io/Mateless/#how) her adımı tahtalarla
 anlatıyor; [Kilit dedektörü sekmesi](https://cuneytinann.github.io/Mateless/#explore) herhangi bir
 pozisyonda adım adım ilerlemeni sağlıyor.
 

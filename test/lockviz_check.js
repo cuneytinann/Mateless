@@ -1,10 +1,11 @@
 'use strict';
 const LOOSE = { strict: false };   // chasolver's positions include composed ones: read without the reachability checks
 /* The lock tab's display copy of the detector (site/lock/lockviz.js) against mateless.js: the
-   verdict for both flagged sides, and on a proof the sets of the proving level (cones, fixed
-   pawns, king reaches, bishop reaches, frozen king). Positions: the 52,050 Lichess locks, the
+   verdict for both flagged sides, and on a proof its sets (cones, fixed pawns, king reaches,
+   bishop reaches). Positions: the Lichess locks of data/locked_positions.tsv, the
    final positions of the August and September scan, and three random mutations of every lock.
-     node lockviz_check.js        (ENGINE: the engine, default ../mateless.js) */
+     node lockviz_check.js        (ENGINE: the engine, default ../mateless.js; FENS_OUT: a file to
+                                   write the positions to, for other implementations) */
 const fs = require('fs'), path = require('path');
 const Mt = require(path.resolve(__dirname, process.env.ENGINE || '../mateless.js'));
 const V = require('../site/lock/lockviz.js');
@@ -45,11 +46,13 @@ function mutate(fen) {
   return fenOf(b, rest);
 }
 
-const stats = { positions: 0, sides: 0, proved: 0, gated: 0, levelProofs: [0, 0, 0], leakKinds: {}, setChecks: 0 };
+const stats = { positions: 0, sides: 0, proved: 0, gated: 0, leakKinds: {}, setChecks: 0 };
 const bad = [];
+const fensOut = [];
 function check(fen) {
   const r = Mt.fromFen(fen, LOOSE);
   if (!r || r.error || !r.position) return;
+  if (process.env.FENS_OUT) fensOut.push(Mt.toFen(r.position));
   const pos = r.position;
   stats.positions++;
   const s = V.setsOfBoard(fen.split(' ')[0]);
@@ -59,17 +62,14 @@ function check(fen) {
     const want = Mt.lockCannotMate(pos, F);
     const t = V.trace(s, flag);
     if (t.gate) stats.gated++;
-    for (const lv of t.levels) if (lv.leak) stats.leakKinds[lv.leak] = (stats.leakKinds[lv.leak] || 0) + 1;
+    if (t.level && t.level.leak) stats.leakKinds[t.level.leak] = (stats.leakKinds[t.level.leak] || 0) + 1;
     if (t.proved !== want) { bad.push(['verdict', fen, flag, want, t.proved]); continue; }
     if (!want) continue;
     stats.proved++;
-    stats.levelProofs[t.levels.indexOf(t.level)]++;
     const c = Mt._internal.lockSets(pos, F), lv = t.level;
     const pairs = [['wCone', lv.cones.wCone], ['bCone', lv.cones.bCone], ['wFixed', lv.final.wFixed], ['bFixed', lv.final.bFixed],
                    ['wKing', lv.final.wKing], ['bKing', lv.final.bKing], ['wBish', lv.bishops.wBish], ['bBish', lv.bishops.bBish]];
     for (const [k, v] of pairs) { stats.setChecks++; if (big(c[k]) !== v) bad.push(['set ' + k, fen, flag, V.hex(big(c[k])), V.hex(v)]); }
-    const frozenWant = big(c.frozen), frozenGot = lv.frozen === 'none' ? 0n : lv.frozen === 'white' ? s.wk : s.bk;
-    if (frozenWant !== frozenGot) bad.push(['frozen', fen, flag]);
   }
 }
 
@@ -80,4 +80,5 @@ for (let k = 0; k < 3; k++) for (const fen of lockedRows) check(mutate(fen));
 console.log(JSON.stringify({ afterLocked: { positions: afterLocked.positions, proved: afterLocked.proved }, ...stats }, null, 1));
 console.log('mismatches:', bad.length);
 for (const b of bad.slice(0, 50)) console.log(b.join(' | '));
+if (process.env.FENS_OUT) fs.writeFileSync(process.env.FENS_OUT, fensOut.join('\n') + '\n');
 process.exit(bad.length ? 1 : 0);

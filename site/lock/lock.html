@@ -15,8 +15,8 @@
 </div>
 <div class="take">
   <a class="btn" id="lockzip" href="mateless-lock.zip" download="mateless-lock.zip"><span lang="en">Download the lock detector</span><span lang="tr">Kilit dedektörünü indir</span> <span class="dim">.zip</span></a>
-  <p class="small dim" lang="en">The detector alone, in its simplest form, in 20 languages. Every version is the same algorithm, line for line, and gives the same answers on the same 36,406 test positions. <a href="#code">In your own code</a></p>
-  <p class="small dim" lang="tr">Dedektörün kendisi, en sade hâliyle, 20 dilde. Her sürüm satır satır aynı algoritma ve aynı 36.406 test pozisyonunda aynı cevapları veriyor. <a href="#code">Kendi kodunda</a></p>
+  <p class="small dim" lang="en">The detector alone, in its simplest form, in 20 languages. Every version is the same algorithm, line for line, and gives the same answers on the same 36,291 test positions. <a href="#code">In your own code</a></p>
+  <p class="small dim" lang="tr">Dedektörün kendisi, en sade hâliyle, 20 dilde. Her sürüm satır satır aynı algoritma ve aynı 36.291 test pozisyonunda aynı cevapları veriyor. <a href="#code">Kendi kodunda</a></p>
 </div>
 
 <p class="howlink" lang="en">Every step of the algorithm, with the code: <a href="#how">How it works</a>.</p>
@@ -24,8 +24,8 @@
 
 <span class="anchor" id="try"></span>
 <h2 lang="en">Try your own position</h2><h2 lang="tr">Kendi pozisyonunu dene</h2>
-<p lang="en">Pick an example or paste a FEN, choose the side to prove, and step through the levels and the passes of the fixed point. Every board is checked against mateless.js as it is drawn.</p>
-<p lang="tr">Bir örnek seç ya da bir FEN yapıştır, ispatlanacak tarafı seç ve sabit noktanın seviyelerini ve geçişlerini adım adım izle. Her tahta çizilirken mateless.js’e karşı denetleniyor.</p>
+<p lang="en">Pick an example or paste a FEN, choose the side to prove, and step through the passes of the fixed point. Every board is checked against mateless.js as it is drawn.</p>
+<p lang="tr">Bir örnek seç ya da bir FEN yapıştır, ispatlanacak tarafı seç ve sabit noktanın geçişlerini adım adım izle. Her tahta çizilirken mateless.js’e karşı denetleniyor.</p>
 <div class="explore" id="explore">
   <div class="ctrl">
     <label for="exsel"><span lang="en">Position</span><span lang="tr">Pozisyon</span> <select id="exsel"></select></label>
@@ -36,7 +36,6 @@
     <button id="fengo" type="button"><span lang="en">Show this FEN</span><span lang="tr">Bu FEN’i göster</span></button>
   </div>
   <p class="err hide" id="fenerr"></p>
-  <div class="seg" id="lvls"></div>
   <div class="seg" id="passes"></div>
   <p class="passnote" id="passnote"></p>
   <div class="row" id="cyc"></div>

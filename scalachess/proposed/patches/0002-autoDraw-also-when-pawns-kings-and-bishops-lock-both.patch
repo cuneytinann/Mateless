@@ -1,7 +1,7 @@
 From 2a43b5a29b898f977abec3c4a28986580c359d1a Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=BCneyt=20=C4=B0nan?= <cuneytinan37@gmail.com>
 Date: Thu, 19 Nov 2026 20:04:50 +0300
-Subject: [PATCH 2/5] autoDraw: also when pawns, kings and bishops lock both
+Subject: [PATCH 2/6] autoDraw: also when pawns, kings and bishops lock both
  sides out
 
 ---

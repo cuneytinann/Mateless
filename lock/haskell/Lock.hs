@@ -9,10 +9,8 @@ Each king's reach (every square it may ever stand on) is grown from its square, 
 square that a pawn which can never move attacks. The pawns that can never move are those
 blocked by a wall: a pawn the other side can never take. The squares where a side may take a
 pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
-pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
-king of the side asked about can reach a square the other side attacks where it has no sure
-flight. It is tried with both kings free, then with each king frozen on its square (a wall for
-both sides) when every square around that king is held or attacked by a pawn.
+pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+about can reach a square the other side attacks where it has no sure flight.
 
 A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
 possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -109,17 +107,11 @@ cannotBeMated :: Pieces -> Bool -> Bool
 cannotBeMated p white
   | others p /= 0 || enPassant p = False
   | twinBishops (whiteBishops p) || twinBishops (blackBishops p) = False
-  | not (leaks p white 0) = True
-  -- A king may be frozen only if every square around it is held or attacked by a pawn.
-  | otherwise =
-      any (\king -> (zone king .&. complement king .&. complement held) == 0 && not (leaks p white king)) kings
-  where
-    held = whitePawns p .|. blackPawns p .|. sideways (north (whitePawns p) .|. south (blackPawns p))
-    kings = [whiteKing p, blackKing p]
+  | otherwise = not (leaks p white)
 
--- | Does the structure leak to the king asked about, with the king @frozen@ frozen (0: none)?
-leaks :: Pieces -> Bool -> Set -> Bool
-leaks p white frozen
+-- | Does the structure leak to the king asked about?
+leaks :: Pieces -> Bool -> Bool
+leaks p white
   -- Quick: the pawns' paths against the first walls already show a promotion or a capture.
   | ((quickWCone .&. rank8) .|. (quickBCone .&. rank1) .|. (north (sideways quickWCone) .&. quickBCone)) /= 0 = True
   -- The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
@@ -127,36 +119,28 @@ leaks p white frozen
       cycleFrom wp bp                          -- pawns that can never move      (shrink)
                 wk bk                          -- squares each king may reach    (grow)
                 wk bk                          -- squares where a side may take an enemy pawn (grow)
-                (complement 0) (complement 0)  -- pawns the other side can never take, and the frozen king
+                (complement 0) (complement 0)  -- pawns the other side can never take
   where
     wp = whitePawns p
     bp = blackPawns p
     wk = whiteKing p
     bk = blackKing p
-    frozenWhite = (frozen .&. wk) /= 0
-    frozenBlack = not frozenWhite && frozen /= 0
-    nearFrozenBlack = if frozenBlack then zone bk else 0
-    nearFrozenWhite = if frozenWhite then zone wk else 0
-
-    quickWCone = fillNorth wp (complement ((bp .&. complement wk) .|. frozen))
-    quickBCone = fillSouth bp (complement ((wp .&. complement bk) .|. frozen))
+    quickWCone = fillNorth wp (complement (bp .&. complement wk))
+    quickBCone = fillSouth bp (complement (wp .&. complement bk))
 
     cycleFrom wFixed bFixed wKing bKing wTake bTake lastWWall lastBWall
       | wWall == lastWWall && bWall == lastBWall && newWFixed == wFixed && newBFixed == bFixed =
           settled wFixed bFixed wKing bKing wWall bWall
-      | (frozenWhite && newWKing /= wk) || (frozenBlack && newBKing /= bk) =
-          True   -- the frozen king can move
       | not changed = settled newWFixed newBFixed newWKing newBKing wWall bWall
       | otherwise = cycleFrom newWFixed newBFixed newWKing newBKing newWTake newBTake wWall bWall
       where
-        wWall = (wp .&. complement bTake) .|. frozen
-        bWall = (bp .&. complement wTake) .|. frozen
+        wWall = wp .&. complement bTake
+        bWall = bp .&. complement wTake
         newWFixed = wFixed .&. wWall .&. south (bWall .|. wFixed)
         newBFixed = bFixed .&. bWall .&. north (wWall .|. bFixed)
-        -- Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-        -- the frozen king.
-        wMask = complement (newWFixed .|. sideways (south newBFixed) .|. nearFrozenBlack)
-        bMask = complement (newBFixed .|. sideways (north newWFixed) .|. nearFrozenWhite)
+        -- Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+        wMask = complement (newWFixed .|. sideways (south newBFixed))
+        bMask = complement (newBFixed .|. sideways (north newWFixed))
         (newWKing, newBKing) = flood wKing bKing
         flood w b
           | a == w && d == b = (w, b)

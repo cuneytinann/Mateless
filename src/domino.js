@@ -152,8 +152,8 @@ export class PositionSet {
    unless the caller has settled them already (rootStatic: false, see ladder.js).
 
    The ply ceiling and node budget default to 3 and 10 (DOMINO_PLY, DOMINO_BUDGET; 6 and 100
-   until 26 November 2026). With them the ladder proves 203,828 of the 204,484 wrongly decided
-   Lichess timeouts of chasolver's list of 19 November 2026 (99.68%; at 6 and 100, 204,448); a
+   until 26 November 2026). With them the ladder proves 203,681 of the 204,484 wrongly decided
+   Lichess timeouts of chasolver's list of 19 November 2026 (99.61%; at 6 and 100, 204,312); a
    proof takes 1 node at the median, at most 8 nodes in 99% of the rows. The rest is for the full
    version, whose further gates (8 plies and 500 nodes, 25 and 10,000, 150 and 5,000,000) leave 1.
    In an open position the first line runs to the ceiling and fails there, after about as many

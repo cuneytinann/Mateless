@@ -1537,13 +1537,7 @@ function twinBishops(lo, hi) {
    rows they prove no row the search does not, and in games played move by move the flags come
    down at the same plies, at the same cost per move within the noise.)
 
-   The certificate is tried up to three times: once with both kings free, then assuming the
-   white king, then the black king, frozen on its square (a frozen king is a wall for both
-   sides and must turn out not to be able to move). A level is tried only when its frozen king
-   has no neighbouring square that some pawn neither holds nor attacks: otherwise it would fail
-   its own check anyway.
-
-   Each level grows these sets to a fixed point:
+   It grows these sets to a fixed point, with both kings free:
      wCone   squares White's pawns may still reach              grows
      bCone   squares Black's pawns may still reach              grows
      wFixed  white pawns that can never move                    shrinks
@@ -1555,7 +1549,7 @@ function twinBishops(lo, hi) {
      bTake   squares where Black may capture a white pawn       grows
      wTake   squares where White may capture a black pawn       grows
    and recomputes two derived sets on every pass:
-     wWall   white men that are walls: untakeable white pawns and the frozen king
+     wWall   white pawns that are walls: those Black can never take
      bWall   the same for Black
    The plain loop updates all ten sets on every pass (the Rust engine keeps it as
    lock_leaks_reference, and rust/examples/lockcheck.rs compares the two). They do not all
@@ -1570,15 +1564,18 @@ function twinBishops(lo, hi) {
    the plain loop's fixed point, and a set flooded step by step against growing masks ends where one
    flood against the last mask ends. Two cheap leaks come first or early: the cones against the
    first (largest) walls are a lower bound of the final cones, so a promotion or a capture they
-   show is a leak at once; and a frozen king that moves leaks in whichever pass it does. The
+   show is a leak at once. The
    cones and the capture squares are occluded fills (Kogge-Stone, three shifts each). On Lichess
    locks the cycle runs one full pass and one that stops at once (growing every set by one step
    per pass takes ~11 passes). Pawn-only structures never touch the bishop code.
 
-   At the fixed point the structure leaks, and the level fails, if any of these holds:
-     a pawn can promote; a pawn can capture; the frozen king can move; a bishop can reach a
-     pawn's path; or the flagged king can reach a square the mater attacks where it has no
-     guaranteed flight. */
+   At the fixed point the structure leaks, and the detector fails, if any of these holds:
+     a pawn can promote; a pawn can capture; a bishop can reach a pawn's path; or the flagged
+     king can reach a square the mater attacks where it has no guaranteed flight.
+
+   (A third rule, a king frozen on its square as a wall for both sides, tried when every square
+   around it is held or attacked by a pawn, proves 276 more of chasolver's 204,484 rows of
+   19 November 2026, 129 of which the search proves anyway. It is left to the full version.) */
 /* Occluded fills on (lo, hi) pairs, returned through fillLo / fillHi: every square reachable from
    g by steps north (south) through squares of p, in three shifts (8, 16, 32) instead of up to six
    dependent steps. */
@@ -1607,42 +1604,36 @@ function fillSouth(gL, gH, pL, pH) {
     flags, and a dead position, need both answers. */
 const FLAGGED_WHITE = 1, FLAGGED_BLACK = 2;
 
-/* A level is computed in two parts. lockLevelLeaks runs everything that does not depend on which
-   side is flagged and reports the leaks that fail the level for either side; when there is none,
-   it leaves the sets the mating net reads in these variables (module state, like the census), and
-   netLeaks reads them for one side. Both sides at once (lockTest2) compute a level once and its
-   net twice. */
+/* The detector is computed in two parts. lockLevelLeaks runs everything that does not depend on
+   which side is flagged and reports the leaks that fail it for either side; when there is none, it
+   leaves the sets the mating net reads in these variables (module state, like the census), and
+   netLeaks reads them for one side. Both sides at once (lockTest2) compute the structure once and
+   its net twice. */
 let netWConeL = 0, netWConeH = 0, netBConeL = 0, netBConeH = 0, netWKingL = 0, netWKingH = 0,
     netBKingL = 0, netBKingH = 0, netWBishL = 0, netWBishH = 0, netBBishL = 0, netBBishH = 0;
-// The fixed pawns of the same level: the net does not read them, lockSets does.
+// The fixed pawns: the net does not read them, lockSets does.
 let netWFixedL = 0, netWFixedH = 0, netBFixedL = 0, netBFixedH = 0;
 
-/** Does the structure leak to the flagged king at this level (king frL/frH frozen; 0: none)? */
-function lockLeaks(flagged, frL, frH) { return lockLevelLeaks(frL, frH) || netLeaks(flagged); }
+/** Does the structure leak to the flagged king? */
+function lockLeaks(flagged) { return lockLevelLeaks() || netLeaks(flagged); }
 
-/** The same level for both sides: of the sides in `ask` (FLAGGED_* bits), those whose king the
+/** The same for both sides: of the sides in `ask` (FLAGGED_* bits), those whose king the
     structure leaks to. */
-function lockLeaks2(ask, frL, frH) {
-  if (lockLevelLeaks(frL, frH)) return ask;
+function lockLeaks2(ask) {
+  if (lockLevelLeaks()) return ask;
   return ((ask & FLAGGED_WHITE) && netLeaks(WHITE) ? FLAGGED_WHITE : 0) |
          ((ask & FLAGGED_BLACK) && netLeaks(BLACK) ? FLAGGED_BLACK : 0);
 }
 
-/** A level up to the mating net: true when the structure leaks whichever side is flagged. */
-function lockLevelLeaks(frL, frH) {
+/** The structure up to the mating net: true when it leaks whichever side is flagged. */
+function lockLevelLeaks() {
   const c = census;
   const wpL = c[C_WHITE_PAWNS], wpH = c[C_WHITE_PAWNS + 1], bpL = c[C_BLACK_PAWNS], bpH = c[C_BLACK_PAWNS + 1];
   const wkL = c[C_WHITE_KING], wkH = c[C_WHITE_KING + 1], bkL = c[C_BLACK_KING], bkH = c[C_BLACK_KING + 1];
 
-  // Which king, if any, is frozen at this level, and the zone the other king may never enter.
-  const frozenWhite = ((frL & wkL) | (frH & wkH)) !== 0;
-  const frozenBlack = !frozenWhite && (frL | frH) !== 0;
-  const nearFrozenBlackL = frozenBlack ? zoneLo(bkL, bkH) : 0, nearFrozenBlackH = frozenBlack ? zoneHi(bkL, bkH) : 0;
-  const nearFrozenWhiteL = frozenWhite ? zoneLo(wkL, wkH) : 0, nearFrozenWhiteH = frozenWhite ? zoneHi(wkL, wkH) : 0;
-
   // Quick leak: the cones against the first walls (the capture squares are only the kings' squares yet).
   {
-    const wwL = (wpL & ~bkL) | frL, wwH = (wpH & ~bkH) | frH, bwL = (bpL & ~wkL) | frL, bwH = (bpH & ~wkH) | frH;
+    const wwL = wpL & ~bkL, wwH = wpH & ~bkH, bwL = bpL & ~wkL, bwH = bpH & ~wkH;
     fillNorth(wpL, wpH, ~bwL, ~bwH); const wcL = fillLo, wcH = fillHi;
     fillSouth(bpL, bpH, ~wwL, ~wwH); const bcL = fillLo, bcH = fillHi;
     if ((wcH & RANK_8) | (bcL & RANK_1)) return true;
@@ -1657,9 +1648,9 @@ function lockLevelLeaks(frL, frH) {
   let wWallL = -1, wWallH = -1, bWallL = -1, bWallH = -1;
   for (;;) {
     const pwL = wWallL, pwH = wWallH, pbL = bWallL, pbH = bWallH;
-    // wWall = white pawns Black can never take | frozen king; bWall likewise
-    wWallL = (wpL & ~bTakeL) | frL; wWallH = (wpH & ~bTakeH) | frH;
-    bWallL = (bpL & ~wTakeL) | frL; bWallH = (bpH & ~wTakeH) | frH;
+    // wWall = white pawns Black can never take; bWall likewise
+    wWallL = wpL & ~bTakeL; wWallH = wpH & ~bTakeH;
+    bWallL = bpL & ~wTakeL; bWallH = bpH & ~wTakeH;
     // wFixed &= wWall & south(bWall | wFixed); bFixed &= bWall & north(wWall | bFixed)
     let tL = bWallL | wFixedL, tH = bWallH | wFixedH;
     const nwFixedL = wFixedL & wWallL & southLo(tL, tH), nwFixedH = wFixedH & wWallH & southHi(tH);
@@ -1668,11 +1659,11 @@ function lockLevelLeaks(frL, frH) {
     // The same walls and fixed pawns as the pass before: kings and capture squares are closed.
     if (wWallL === pwL && wWallH === pwH && bWallL === pbL && bWallH === pbH &&
         nwFixedL === wFixedL && nwFixedH === wFixedH && nbFixedL === bFixedL && nbFixedH === bFixedH) break;
-    // wKing |= zone(wKing) & ~(wFixed | black fixed pawns' captures | zone of a frozen black king)
+    // wKing |= zone(wKing) & ~(wFixed | black fixed pawns' captures)
     const bHitL = sideways(southLo(nbFixedL, nbFixedH)), bHitH = sideways(southHi(nbFixedH));
     const wHitL = sideways(northLo(nwFixedL)), wHitH = sideways(northHi(nwFixedL, nwFixedH));
-    const mwL = ~(nwFixedL | bHitL | nearFrozenBlackL), mwH = ~(nwFixedH | bHitH | nearFrozenBlackH);
-    const mbL = ~(nbFixedL | wHitL | nearFrozenWhiteL), mbH = ~(nbFixedH | wHitH | nearFrozenWhiteH);
+    const mwL = ~(nwFixedL | bHitL), mwH = ~(nwFixedH | bHitH);
+    const mbL = ~(nbFixedL | wHitL), mbH = ~(nbFixedH | wHitH);
     let nwKingL = wKingL, nwKingH = wKingH, nbKingL = bKingL, nbKingH = bKingH;
     for (;;) {   // both kings at once
       const aL = nwKingL | (zoneLo(nwKingL, nwKingH) & mwL), aH = nwKingH | (zoneHi(nwKingL, nwKingH) & mwH);
@@ -1680,9 +1671,6 @@ function lockLevelLeaks(frL, frH) {
       if (aL === nwKingL && aH === nwKingH && dL === nbKingL && dH === nbKingH) break;
       nwKingL = aL; nwKingH = aH; nbKingL = dL; nbKingH = dH;
     }
-    // The frozen king can move after all.
-    if (frozenWhite && ((nwKingL ^ wkL) | (nwKingH ^ wkH))) return true;
-    if (frozenBlack && ((nbKingL ^ bkL) | (nbKingH ^ bkH))) return true;
     // bTake |= bKing | south(bTake & ~bWall); wTake |= wKing | north(wTake & ~wWall)
     tL = bTakeL | nbKingL; tH = bTakeH | nbKingH;
     fillSouth(tL & ~bWallL, tH & ~bWallH, ~bWallL, ~bWallH);
@@ -1772,49 +1760,24 @@ function lockTest(pos, flagged) {
   if (pos.ep !== NO_SQUARE) return false;
   if (twinBishops(lo[WHITE | BISHOP], hi[WHITE | BISHOP]) || twinBishops(lo[BLACK | BISHOP], hi[BLACK | BISHOP])) return false;
   takeCensus(pos);
-  const c = census;
-  const wpL = c[C_WHITE_PAWNS], wpH = c[C_WHITE_PAWNS + 1], bpL = c[C_BLACK_PAWNS], bpH = c[C_BLACK_PAWNS + 1];
-  if (!lockLeaks(flagged, 0, 0)) return true;
-  // Squares held or attacked by some pawn: a frozen king needs all its neighbours among them.
-  const pawnL = northLo(wpL) | southLo(bpL, bpH), pawnH = northHi(wpL, wpH) | southHi(bpH);
-  const heldL = wpL | bpL | sideways(pawnL), heldH = wpH | bpH | sideways(pawnH);
-  for (let kingAt = C_WHITE_KING; kingAt <= C_BLACK_KING; kingAt += 2) {   // White's king frozen, then Black's
-    const kL = c[kingAt], kH = c[kingAt + 1], sq = firstSquare(kL, kH);
-    if ((KING_STEPS[2 * sq] & ~heldL) | (KING_STEPS[2 * sq + 1] & ~heldH)) continue;
-    if (!lockLeaks(flagged, kL, kH)) return true;
-  }
-  return false;
+  return !lockLeaks(flagged);
 }
 
 /** The certificate itself, for tests and for showing a lock: null when the lock detector does not
-    prove `flagged` unable to be mated, otherwise the sets of the level that proves it, each a
-    [lo, hi] pair of words: the pawns' cones (wCone, bCone: every square a pawn may still reach),
-    the pawns that can never move (wFixed, bFixed), the kings' reaches (wKing, bKing), the bishops'
-    reaches (wBish, bBish), and the frozen king's square (frozen; [0, 0] when both kings are free).
-    It computes the levels again, so it costs a few lock tests; the arbiter never calls it. */
+    prove `flagged` unable to be mated, otherwise its sets, each a [lo, hi] pair of words: the
+    pawns' cones (wCone, bCone: every square a pawn may still reach), the pawns that can never move
+    (wFixed, bFixed), the kings' reaches (wKing, bKing) and the bishops' reaches (wBish, bBish).
+    It computes the detector again; the arbiter never calls it. */
 function lockSets(pos, flagged) {
   if (!lockTest(pos, flagged)) return null;
   takeCensus(pos);
-  const c = census;
-  const wpL = c[C_WHITE_PAWNS], wpH = c[C_WHITE_PAWNS + 1], bpL = c[C_BLACK_PAWNS], bpH = c[C_BLACK_PAWNS + 1];
-  const pawnL = northLo(wpL) | southLo(bpL, bpH), pawnH = northHi(wpL, wpH) | southHi(bpH);
-  const heldL = wpL | bpL | sideways(pawnL), heldH = wpH | bpH | sideways(pawnH);
-  const levels = [[0, 0]];
-  for (let kingAt = C_WHITE_KING; kingAt <= C_BLACK_KING; kingAt += 2) {
-    const kL = c[kingAt], kH = c[kingAt + 1], sq = firstSquare(kL, kH);
-    if (!((KING_STEPS[2 * sq] & ~heldL) | (KING_STEPS[2 * sq + 1] & ~heldH))) levels.push([kL, kH]);
-  }
-  for (const [frL, frH] of levels) {
-    if (lockLeaks(flagged, frL, frH)) continue;
-    return {
-      wCone: [netWConeL, netWConeH], bCone: [netBConeL, netBConeH],
-      wFixed: [netWFixedL, netWFixedH], bFixed: [netBFixedL, netBFixedH],
-      wKing: [netWKingL, netWKingH], bKing: [netBKingL, netBKingH],
-      wBish: [netWBishL, netWBishH], bBish: [netBBishL, netBBishH],
-      frozen: [frL, frH],
-    };
-  }
-  throw new Error('lockSets: the lock test and its levels disagree');
+  if (lockLeaks(flagged)) throw new Error('lockSets: the lock test disagrees');
+  return {
+    wCone: [netWConeL, netWConeH], bCone: [netBConeL, netBConeH],
+    wFixed: [netWFixedL, netWFixedH], bFixed: [netBFixedL, netBFixedH],
+    wKing: [netWKingL, netWKingH], bKing: [netBKingL, netBKingH],
+    wBish: [netWBishL, netWBishH], bBish: [netBBishL, netBBishH],
+  };
 }
 
 /** The flagged side cannot be mated: the lock detector certifies it. */
@@ -1823,8 +1786,8 @@ function lockCannotMate(pos, flagged) { return lockTest(pos, flagged); }
 function cannotMate(pos, flagged) { return materialTest(pos, flagged) || lockTest(pos, flagged); }
 
 /** The lock detector for both sides at once: of the sides in `ask` (FLAGGED_* bits), those it
-    proves unable to be mated, the same answers as lockTest with each side flagged. A level is
-    computed once for both; a side is proven at the first level that does not leak to it. */
+    proves unable to be mated, the same answers as lockTest with each side flagged. The structure
+    is computed once for both, its mating net once for each. */
 function lockTest2(pos, ask) {
   const lo = pos.lo, hi = pos.hi;
   if (lo[WHITE | KNIGHT] | hi[WHITE | KNIGHT] | lo[BLACK | KNIGHT] | hi[BLACK | KNIGHT] |
@@ -1833,19 +1796,7 @@ function lockTest2(pos, ask) {
   if (pos.ep !== NO_SQUARE) return 0;
   if (twinBishops(lo[WHITE | BISHOP], hi[WHITE | BISHOP]) || twinBishops(lo[BLACK | BISHOP], hi[BLACK | BISHOP])) return 0;
   takeCensus(pos);
-  const c = census;
-  let open = lockLeaks2(ask, 0, 0);            // the asked sides not proven yet
-  if (!open) return ask;
-  const wpL = c[C_WHITE_PAWNS], wpH = c[C_WHITE_PAWNS + 1], bpL = c[C_BLACK_PAWNS], bpH = c[C_BLACK_PAWNS + 1];
-  const pawnL = northLo(wpL) | southLo(bpL, bpH), pawnH = northHi(wpL, wpH) | southHi(bpH);
-  const heldL = wpL | bpL | sideways(pawnL), heldH = wpH | bpH | sideways(pawnH);
-  for (let kingAt = C_WHITE_KING; kingAt <= C_BLACK_KING; kingAt += 2) {
-    const kL = c[kingAt], kH = c[kingAt + 1], sq = firstSquare(kL, kH);
-    if ((KING_STEPS[2 * sq] & ~heldL) | (KING_STEPS[2 * sq + 1] & ~heldH)) continue;
-    open = lockLeaks2(open, kL, kH);
-    if (!open) return ask;
-  }
-  return ask & ~open;
+  return ask & ~lockLeaks2(ask);
 }
 
 /** The static tests for both sides at once: of the sides in `ask` (FLAGGED_* bits), those the
@@ -2052,8 +2003,8 @@ class PositionSet {
    unless the caller has settled them already (rootStatic: false, see ladder.js).
 
    The ply ceiling and node budget default to 3 and 10 (DOMINO_PLY, DOMINO_BUDGET; 6 and 100
-   until 26 November 2026). With them the ladder proves 203,828 of the 204,484 wrongly decided
-   Lichess timeouts of chasolver's list of 19 November 2026 (99.68%; at 6 and 100, 204,448); a
+   until 26 November 2026). With them the ladder proves 203,681 of the 204,484 wrongly decided
+   Lichess timeouts of chasolver's list of 19 November 2026 (99.61%; at 6 and 100, 204,312); a
    proof takes 1 node at the median, at most 8 nodes in 99% of the rows. The rest is for the full
    version, whose further gates (8 plies and 500 nodes, 25 and 10,000, 150 and 5,000,000) leave 1.
    In an open position the first line runs to the ceiling and fails there, after about as many

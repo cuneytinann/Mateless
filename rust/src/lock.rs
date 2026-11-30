@@ -1,10 +1,10 @@
 //! Rung 2, the lock detector (`src/lock.js`), and the two static tests together: pawns, kings and
 //! bishops form a structure that no series of legal moves can open. It reads the bitboards and the
-//! en passant square only; it generates no move and searches nothing.
+//! en passant square only; it generates no move and searches nothing. (A king frozen on its square
+//! as a wall for both sides, the full version's third rule, is not tried: see `src/lock.js`.)
 
-use crate::board::{BISHOP, BLACK, DARK_SQUARES, diagonal, FILE_A, FILE_H, KING, KNIGHT, lsb,
-    NO_SQUARE, north, PAWN, Position, QUEEN, RANK_1, RANK_8, ROOK, sideways, south, tables, WHITE,
-    zone};
+use crate::board::{BISHOP, BLACK, DARK_SQUARES, diagonal, FILE_A, FILE_H, KING, KNIGHT,
+    NO_SQUARE, north, PAWN, Position, QUEEN, RANK_1, RANK_8, ROOK, sideways, south, WHITE, zone};
 use crate::material::material_test;
 
 /// Bits naming the side that is to be proven unable to be mated (the flagged side), for the
@@ -22,20 +22,16 @@ fn twin_bishops(b: u64) -> bool { (b & DARK_SQUARES).count_ones() > 1 || (b & !D
 
 struct Census { wp: u64, bp: u64, wk: u64, bk: u64, wb: u64, bb: u64 }
 
-/// One level of the lock detector by the plain loop (all ten sets updated on every pass): does the
-/// structure leak with king `fr` frozen (0: none)? Kept as the reference for `lock_leaks` below.
-fn lock_leaks_reference(c: &Census, flagged: u8, fr: u64) -> bool {
+/// The lock detector by the plain loop (all ten sets updated on every pass): does the structure
+/// leak to the flagged king? Kept as the reference for `lock_leaks` below.
+fn lock_leaks_reference(c: &Census, flagged: u8) -> bool {
     let (wp, bp, wk, bk) = (c.wp, c.bp, c.wk, c.bk);
-    let frozen_white = fr & wk != 0;
-    let frozen_black = !frozen_white && fr != 0;
-    let near_frozen_black = if frozen_black { zone(bk) } else { 0 };
-    let near_frozen_white = if frozen_white { zone(wk) } else { 0 };
     let (mut w_cone, mut b_cone, mut w_fixed, mut b_fixed) = (wp, bp, wp, bp);
     let (mut w_king, mut b_king, mut w_bish, mut b_bish) = (wk, bk, c.wb, c.bb);
     let (mut b_take, mut w_take) = (bk, wk);
     loop {
-        let w_wall = (wp & !b_take) | fr;
-        let b_wall = (bp & !w_take) | fr;
+        let w_wall = wp & !b_take;
+        let b_wall = bp & !w_take;
         let nw_fixed = w_fixed & w_wall & south(b_wall | w_fixed);
         let nb_fixed = b_fixed & b_wall & north(w_wall | b_fixed);
         let mut nw_cone = w_cone;
@@ -44,11 +40,11 @@ fn lock_leaks_reference(c: &Census, flagged: u8, fr: u64) -> bool {
         loop { let a = nb_cone | (south(nb_cone) & !w_wall); if a == nb_cone { break; } nb_cone = a; }
         let b_hit = sideways(south(nb_fixed));
         let mut nw_king = w_king;
-        { let m = !(nw_fixed | b_hit | near_frozen_black);
+        { let m = !(nw_fixed | b_hit);
           loop { let a = nw_king | (zone(nw_king) & m); if a == nw_king { break; } nw_king = a; } }
         let w_hit = sideways(north(nw_fixed));
         let mut nb_king = b_king;
-        { let m = !(nb_fixed | w_hit | near_frozen_white);
+        { let m = !(nb_fixed | w_hit);
           loop { let a = nb_king | (zone(nb_king) & m); if a == nb_king { break; } nb_king = a; } }
         let (mut nw_bish, mut nb_bish) = (w_bish, b_bish);
         if nw_bish | nb_bish != 0 {
@@ -74,8 +70,6 @@ fn lock_leaks_reference(c: &Census, flagged: u8, fr: u64) -> bool {
     }
     if (w_cone & RANK_8) | (b_cone & RANK_1) != 0 { return true; }                 // a pawn can promote
     if north(sideways(w_cone)) & b_cone != 0 { return true; }                       // a pawn can capture
-    if frozen_white && w_king != wk { return true; }                                // the frozen king can move
-    if frozen_black && b_king != bk { return true; }
     if diagonal(w_bish) & b_cone != 0 || diagonal(b_bish) & w_cone != 0 { return true; }   // a bishop meets a pawn's path
     // The mating net.
     let (attack, reach, free, spare);
@@ -117,7 +111,7 @@ fn king_fill2(mut w: u64, mw: u64, mut b: u64, mb: u64) -> (u64, u64) {
     }
 }
 
-/// One level of the lock detector: the same fixed point as `lock_leaks_reference`, by fewer steps.
+/// The lock detector: the same fixed point as `lock_leaks_reference`, by fewer steps.
 ///
 /// The ten sets do not all depend on each other. The cycle is walls → fixed pawns → king reaches →
 /// capture squares → walls; the pawn cones and the bishops' reaches are read only by the leak
@@ -127,43 +121,38 @@ fn king_fill2(mut w: u64, mw: u64, mut b: u64, mb: u64) -> (u64, u64) {
 /// bishops are flooded against only grow, and flooding step by step against growing masks ends
 /// where one flood against the last mask ends.
 /// Also: the cones against the first (largest) walls are a lower bound of the final cones, so a
-/// promotion or a capture they already show is a leak at once; and a frozen king that moves leaks
-/// in whichever pass it does. Pawn-only structures never touch the bishop code.
+/// promotion or a capture they already show is a leak at once. Pawn-only structures never touch
+/// the bishop code.
 #[inline(always)]
-fn lock_leaks(c: &Census, flagged: u8, fr: u64) -> bool {
-    match lock_level(c, fr) { None => true, Some(s) => net_leaks(&s, flagged) }
+fn lock_leaks(c: &Census, flagged: u8) -> bool {
+    match lock_level(c) { None => true, Some(s) => net_leaks(&s, flagged) }
 }
 
-/// The same level for both sides: of the sides in `ask` (FLAGGED_* bits), those whose king the
+/// The same for both sides: of the sides in `ask` (FLAGGED_* bits), those whose king the
 /// structure leaks to. Everything up to the mating net is the same whichever side is flagged, so
 /// it is computed once.
 #[inline(always)]
-fn lock_leaks2(c: &Census, fr: u64, ask: u8) -> u8 {
-    match lock_level(c, fr) {
+fn lock_leaks2(c: &Census, ask: u8) -> u8 {
+    match lock_level(c) {
         None => ask,
         Some(s) => (if ask & FLAGGED_WHITE != 0 && net_leaks(&s, WHITE) { FLAGGED_WHITE } else { 0 })
             | (if ask & FLAGGED_BLACK != 0 && net_leaks(&s, BLACK) { FLAGGED_BLACK } else { 0 }),
     }
 }
 
-/// What the mating net reads at the end of a level.
+/// What the mating net reads at the end of the fixed point.
 #[derive(Clone, Copy)]
 struct LockSets { w_cone: u64, b_cone: u64, w_king: u64, b_king: u64, w_bish: u64, b_bish: u64 }
 
-/// A level of the lock detector up to the mating net: None when the structure leaks whichever side
-/// is flagged (a pawn can promote or capture, the frozen king can move, a bishop meets a pawn's
-/// path), otherwise the sets the net reads.
+/// The lock detector up to the mating net: None when the structure leaks whichever side is flagged
+/// (a pawn can promote or capture, a bishop meets a pawn's path), otherwise the sets the net reads.
 #[inline(always)]
-fn lock_level(c: &Census, fr: u64) -> Option<LockSets> {
+fn lock_level(c: &Census) -> Option<LockSets> {
     let (wp, bp, wk, bk) = (c.wp, c.bp, c.wk, c.bk);
-    let frozen_white = fr & wk != 0;
-    let frozen_black = !frozen_white && fr != 0;
-    let near_frozen_black = if frozen_black { zone(bk) } else { 0 };
-    let near_frozen_white = if frozen_white { zone(wk) } else { 0 };
     // Quick reject with the first walls (the capture squares are only the kings' squares yet).
     {
-        let w_wall = (wp & !bk) | fr;
-        let b_wall = (bp & !wk) | fr;
+        let w_wall = wp & !bk;
+        let b_wall = bp & !wk;
         let wc = fill_north(wp, !b_wall);
         let bc = fill_south(bp, !w_wall);
         if (wc & RANK_8) | (bc & RANK_1) != 0 || north(sideways(wc)) & bc != 0 { return None; }
@@ -173,17 +162,16 @@ fn lock_level(c: &Census, fr: u64) -> Option<LockSets> {
     let (mut w_wall, mut b_wall) = (!0u64, !0u64);
     loop {
         let (pw, pb) = (w_wall, b_wall);
-        w_wall = (wp & !b_take) | fr;
-        b_wall = (bp & !w_take) | fr;
+        w_wall = wp & !b_take;
+        b_wall = bp & !w_take;
         let nw_fixed = w_fixed & w_wall & south(b_wall | w_fixed);
         let nb_fixed = b_fixed & b_wall & north(w_wall | b_fixed);
         // Same walls and same fixed pawns as the pass before: the kings and the capture squares are
         // already closed under the same masks, so nothing can change any more.
         if w_wall == pw && b_wall == pb && nw_fixed == w_fixed && nb_fixed == b_fixed { break; }
-        let mw = !(nw_fixed | sideways(south(nb_fixed)) | near_frozen_black);
-        let mb = !(nb_fixed | sideways(north(nw_fixed)) | near_frozen_white);
+        let mw = !(nw_fixed | sideways(south(nb_fixed)));
+        let mb = !(nb_fixed | sideways(north(nw_fixed)));
         let (nw_king, nb_king) = king_fill2(w_king, mw, b_king, mb);
-        if (frozen_white && nw_king != wk) || (frozen_black && nb_king != bk) { return None; }   // the frozen king can move
         let t = b_take | nb_king;
         let nb_take = t | south(fill_south(t & !b_wall, !b_wall));
         let t = w_take | nw_king;
@@ -243,7 +231,7 @@ pub fn lock_test(pos: &Position, flagged: u8) -> bool { lock_test_with(pos, flag
 pub fn lock_test_reference(pos: &Position, flagged: u8) -> bool { lock_test_with(pos, flagged, lock_leaks_reference) }
 
 #[inline(always)]
-fn lock_test_with<F: Fn(&Census, u8, u64) -> bool>(pos: &Position, flagged: u8, leaks: F) -> bool {
+fn lock_test_with<F: Fn(&Census, u8) -> bool>(pos: &Position, flagged: u8, leaks: F) -> bool {
     let b = &pos.bb;
     if b[(WHITE | KNIGHT) as usize] | b[(BLACK | KNIGHT) as usize] | b[(WHITE | ROOK) as usize] | b[(BLACK | ROOK) as usize]
         | b[(WHITE | QUEEN) as usize] | b[(BLACK | QUEEN) as usize] != 0 { return false; }
@@ -251,19 +239,12 @@ fn lock_test_with<F: Fn(&Census, u8, u64) -> bool>(pos: &Position, flagged: u8, 
     if twin_bishops(b[(WHITE | BISHOP) as usize]) || twin_bishops(b[(BLACK | BISHOP) as usize]) { return false; }
     let c = Census { wp: b[(WHITE | PAWN) as usize], bp: b[(BLACK | PAWN) as usize], wk: b[(WHITE | KING) as usize],
                      bk: b[(BLACK | KING) as usize], wb: b[(WHITE | BISHOP) as usize], bb: b[(BLACK | BISHOP) as usize] };
-    if !leaks(&c, flagged, 0) { return true; }
-    let held = c.wp | c.bp | sideways(north(c.wp) | south(c.bp));
-    let t = tables();
-    for king in [c.wk, c.bk] {
-        if t.king[lsb(king)] & !held != 0 { continue; }
-        if !leaks(&c, flagged, king) { return true; }
-    }
-    false
+    !leaks(&c, flagged)
 }
 
 /// The lock detector for both sides at once: of the sides in `ask` (FLAGGED_* bits), those it
-/// proves unable to be mated, the same answers as lock_test with each side flagged. A level is
-/// computed once for both sides; a side is proven at the first level that does not leak to it.
+/// proves unable to be mated, the same answers as lock_test with each side flagged. The structure
+/// is computed once for both sides, its mating net once for each.
 #[inline(never)]
 pub fn lock_test2(pos: &Position, ask: u8) -> u8 {
     let b = &pos.bb;
@@ -273,16 +254,7 @@ pub fn lock_test2(pos: &Position, ask: u8) -> u8 {
     if twin_bishops(b[(WHITE | BISHOP) as usize]) || twin_bishops(b[(BLACK | BISHOP) as usize]) { return 0; }
     let c = Census { wp: b[(WHITE | PAWN) as usize], bp: b[(BLACK | PAWN) as usize], wk: b[(WHITE | KING) as usize],
                      bk: b[(BLACK | KING) as usize], wb: b[(WHITE | BISHOP) as usize], bb: b[(BLACK | BISHOP) as usize] };
-    let mut open = lock_leaks2(&c, 0, ask);       // the asked sides not proven yet
-    if open == 0 { return ask; }
-    let held = c.wp | c.bp | sideways(north(c.wp) | south(c.bp));
-    let t = tables();
-    for king in [c.wk, c.bk] {
-        if t.king[lsb(king)] & !held != 0 { continue; }
-        open = lock_leaks2(&c, king, open);
-        if open == 0 { return ask; }
-    }
-    ask & !open
+    ask & !lock_leaks2(&c, ask)
 }
 
 /// The static tests for both sides at once: of the sides in `ask` (FLAGGED_* bits), those that

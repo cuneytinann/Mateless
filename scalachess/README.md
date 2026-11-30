@@ -7,7 +7,7 @@ recognises insufficient material, but not a lock, so Lichess scores these games 
 
 This folder of [Mateless](..) is the evidence for the change proposed in
 [lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916) (until 29 November
-2026 it was its own repository, cuneytinann/mateless-scalachess): Mateless's lock detector, 181 lines of Scala, asked by
+2026 it was its own repository, cuneytinann/mateless-scalachess): Mateless's lock detector, 156 lines of Scala, asked by
 scalachess in two places.
 
 - **In play** (`Position.autoDraw`): a lock of both sides ends the game, drawn, the moment it
@@ -18,14 +18,18 @@ scalachess in two places.
 - **Standard, Chess960 and From Position.** A lock has no rook, so there is no castling, and a lock
   in Chess960 is the same as in Standard.
 
-#916 is five commits on scalachess 18.1.0 (master at `176d2f7`, 17 November 2026):
+#916 is six commits on scalachess 18.1.0 (master at `176d2f7`, 17 November 2026):
 [`proposed/patches`](proposed/patches), and the same commits on the `dead-position` branch of
 [cuneytinann/scalachess](https://github.com/cuneytinann/scalachess/tree/dead-position). It replaced
 [#907](https://github.com/lichess-org/scalachess/pull/907) (on 18.0.1, in play only). The two
-halves were first built and measured apart here, as [`in-game`](in-game) and [`a-lock`](a-lock);
-the detector, `Lock.scala`, is the same file in all three, byte for byte.
+halves were first built and measured apart here, as [`in-game`](in-game) and [`a-lock`](a-lock),
+with the detector of #916's first commit (181 lines). The sixth commit (30 November 2026) rewrote
+it: each loop is a tail-recursive function, with no `var`, `while` or `return`, and the levels that
+tried each king frozen on its square are gone. They proved 150 of the 204,484 timeouts below that
+nothing else in #916 draws, and they were the hardest part to read and to check. `in-game` and
+`a-lock` keep the first version, as they were measured.
 
-| | what | timeouts drawn (of 195,287, to Sep 2026) |
+| | what | timeouts drawn (of 195,287, to Sep 2026; #916's first five commits) |
 |---|---|---|
 | scalachess today (18.1.0) | insufficient material, and #821's one-move lookahead when a flag falls | 138,572 (71.0%) |
 | [in-game](in-game) | a lock of both sides ends the game, asked at halfmove clock 0 or 1 | 190,465 (97.5%), 52,034 of them before the flag fell |
@@ -38,31 +42,36 @@ never be mated: chasolver's 192,457 up to 31 July 2026
 Lichess's own databases for August and September. Every row is classified in Mateless's
 [`data/`](https://github.com/cuneytinann/Mateless/tree/main/data).
 
-chasolver's list has grown since: on 19 November 2026 it held 204,484 rows up to 31 October 2026,
-and Mateless's lock detector proves 52,609 of them (25.7%). In October 2026, 559 of the 594 such
-games (94%) ended in a lock. The table above has not been recomputed on the new list.
+chasolver's list has grown since: on 19 November 2026 it held 204,484 rows up to 31 October 2026.
+On it scalachess today draws 146,711 (71.7%), and #916, with its sixth commit, 199,269 (97.4%),
+52,317 of them before the flag fell: those are the counts of #916's branch itself, built and run
+here (`tools/build.sh <dir> p`, `check/proposed`), and `mateless.js` gives the same. The lock
+detector proves 52,333 of the rows (25.6%). In October 2026, 557 of the 594 such games (94%) ended
+in a lock.
 
 ## The problem
 
 - **Timeouts.** Since #821 (merged in August 2026; on Lichess from 6 September, judging by the
   data) scalachess looks one move ahead when a flag falls, and the unfair timeouts fell from about
   65 a day to 19. Of the 460 still lost this way from 7 to 30 September, 422 (92%) were locks.
-- **Dead games played on.** In August and September 8,718 drawn games went on after their position
+- **Dead games played on.** In August and September 8,693 drawn games went on after their position
   had become a lock for both sides, for a median of 14 plies (about 41 hours of clock time in
-  all), until a repetition, an agreement or another rule ended them. In October: 4,634, a median
-  of 15 plies.
+  all), until a repetition, an agreement or another rule ended them. In October: 4,619, a median
+  of 15 plies. The 16,061 games of these three months drawn after their position had died are in
+  Mateless's [`data/`](https://github.com/cuneytinann/Mateless/tree/main/data)
+  (`lichess_late_ends_2026-08_10.tsv`), with the 13,312 that #916 would have ended at the lock.
 - **Resignations.** Of the 170 games resigned in August and September although the opponent could
-  never mate, 95 were locks; Lichess scores every resignation as a loss.
+  never mate, 94 were locks; Lichess scores every resignation as a loss.
 - **An example.** [lichess.org/JWwQFgmD](https://lichess.org/JWwQFgmD) (rapid 10+0, 8 September
   2026): for the last 38 moves only the kings moved, in a locked position; then Black lost on time.
 
 ## The change: #916
 
-1. **The detector**, `core/src/main/scala/mateless/Lock.scala` (181 lines, package
+1. **The detector**, `core/src/main/scala/mateless/Lock.scala` (156 lines, package
    `chess.mateless`): `Lock.cannotBeMated(position, flagged)`. A bitboard fixed point over the
    kings' reaches, the pawns that can never move and the squares where a pawn can be taken; it
    searches nothing and, apart from reading the position's lazy en passant square, generates no
-   move and allocates nothing. Before the fixed point it fails at once with a knight, rook or
+   move and allocates nothing. Each loop is a tail-recursive function on `Long`s. Before the fixed point it fails at once with a knight, rook or
    queen on the board, two bishops of one side on squares of one colour, or an en passant square.
    Nothing calls it in this commit.
 2. **The hooks**, in `Position.scala` (9 lines of code, 2 of them changed, and 5 of comment):
@@ -135,11 +144,16 @@ The detector itself, per call over 374,739 positions of real games and the 50,97
 31–35 ns with a knight, rook or queen on the board (it returns at its first test) and about 150–190
 ns on a lock. A rough loop over three positions already in the cache gives ~3.5 and ~65–72 ns; the
 difference is most likely the fetching of each position from memory. Mateless's Rust engine: ~9
-and ~105 ns.
+and ~105 ns. The sixth commit's detector costs the same within the noise: looping over the first version's
+52,050 locks, 113–138 ns a call against 119–142 ns for the first version, run after run
+(`check/proposed`, `time`).
 
 ## What it leaves
 
-Of the 195,287 timeouts, #916 leaves 4,568: 4,532 forced lines of more than one move (a short
+On the list of 19 November, #916 with its sixth commit leaves 5,215 of the 204,484 rows: 4,392
+forced lines of more than one move, the 464 server stalemates and 359 that nothing here proves.
+
+Of the 195,287 timeouts, #916's first five commits left 4,568: 4,532 forced lines of more than one move (a short
 search would be needed, Mateless's Domino) and 36 that nothing here proves. In play alone
 (`in-game`) would leave 254 more, which #916 draws when the flag falls: 237 kings that step out of
 a pawn's check only after the flag, 16 locks of one side only (not dead: the flagged side could
@@ -151,16 +165,19 @@ The detector is sound, not complete: a structure it calls locked can never be op
 not recognise every dead position. There is no written proof yet; the evidence:
 
 - `Lock.scala` is a port of the algorithm of Mateless's `src/lock.js` (the same sets and tests,
-  not a line-for-line translation). On 3,643,939 positions it gives `mateless.js`'s answer for both
-  sides on every one (`check/lock`). With `in-game`'s hook, `autoDraw` is today's, or the clock at
+  not a line-for-line translation). On 3,643,939 positions the first version gives `mateless.js`'s
+  answer for both sides on every one (`check/lock`); the sixth commit's, on 248,178 positions (the
+  timeouts, the locked positions, the lock tests of the 20 languages, the late draws), against
+  `mateless.js` without the frozen-king levels (`check/proposed`).
+  With `in-game`'s hook, `autoDraw` is today's, or the clock at
   0 or 1 and the lock for both sides, without exception (`check/ingame`); for Standard and From
   Position, #916's `autoDraw` is the same expression.
 - Mateless's own evidence ([RESULTS.md](https://github.com/cuneytinann/Mateless/blob/main/docs/RESULTS.md#4-soundness)):
-  no false draw against chasolver's labels (68,950 positions, both sides); 23,001 of 23,001 fuzzed
+  no false draw against chasolver's labels (68,950 positions, both sides); 50,000 of 50,000 fuzzed
   lock certificates unwinnable by chasolver's full search; and from every lock in the data the
   reachable positions enumerated (up to 200,000 each) with no position breaking what the
-  certificate claims: 50,970 locks up to July (271.8 million positions, 50,692 enumerated
-  completely) and 1,175 in August and September (5.8 million, 1,171 completely).
+  certificate claims: 50,699 locks up to July (267.6 million positions, 50,421 enumerated
+  completely) and 1,171 in August and September (5.7 million, 1,167 completely).
 - The August and September scan checked 24,044 "cannot mate" verdicts of Mateless's whole ladder
   (material, lock, Domino) with an independent search of the reachable positions: no mate in any;
   23,310 enumerated completely, 734 stopped at a cap of 1 million positions.
@@ -271,7 +288,8 @@ dead check, one test that stops at its first bitboard, is cheaper (17–20 ns) t
 
 | | |
 |---|---|
-| #916: `Lock.scala` | byte-identical to `in-game/Lock.scala` and `a-lock/Lock.scala`, so the rows below hold for it |
+| #916: `Lock.scala` (sixth commit) | the same answers as `mateless.js` on 248,178 positions, both sides; built with the other five commits, `LockTest`'s expectations hold (27 checks) and the 204,484 timeouts give 199,269 flag-fall draws and 52,317 locks of both sides, as `mateless.js` does (`check/proposed`) |
+| #916: `Lock.scala` (first five commits) | byte-identical to `in-game/Lock.scala` and `a-lock/Lock.scala`, so the rows below hold for it |
 | #916: the patches | `proposed/patches` applied on `176d2f7` give the `dead-position` branch's tree exactly |
 | #916: tests | the branch's CI, all green: `LockTest`'s 17 tests and the rest of scalachess's |
 | in-game, a: `Lock.scala` | the same answers as `mateless.js` on 3,643,939 positions (chasolver's two files, the timeouts, real games), both sides |
@@ -303,7 +321,7 @@ Note for tools reading FENs into scalachess: `Fen.read` drops the halfmove clock
 I used Claude (Anthropic), in the Claude app, throughout this work.
 
 - **What Claude did:** ported Mateless's lock detector to Scala (for #907); wrote #916's hooks and
-  `LockTest` and gave them to me as patches; checked the tests' expectations against Mateless and
+  `LockTest` and gave them to me as patches; rewrote the detector for the sixth commit; checked the tests' expectations against Mateless and
   the formatting with scalafmt; looked up where lila uses these functions; prepared the steps for
   the local test; drafted the first descriptions of #907 and #916, and this README.
 - **What I did:** started Mateless and decided what it covers; chose #916's scope (in play first,
@@ -315,14 +333,15 @@ I used Claude (Anthropic), in the Claude app, throughout this work.
 
 | | |
 |---|---|
-| `proposed/` | #916: `Lock.scala` and the five commits (`patches/`): the detector, the hook in `autoDraw`, the hook in `opponentHasInsufficientMaterial`, `LockTest`, the hook in `playerHasInsufficientMaterial` |
+| `proposed/` | #916: `Lock.scala` and the six commits (`patches/`): the detector, the hook in `autoDraw`, the hook in `opponentHasInsufficientMaterial`, `LockTest`, the hook in `playerHasInsufficientMaterial`, the detector without `var`, `while` or the frozen-king levels |
 | `in-game/` | #907: `Lock.scala` and the three commits (`patches/`): the detector, the hook in `autoDraw`, `LockTest` |
 | `a-lock/` | `Lock.scala` and the three commits (`patches/`): the detector, the hook at the flag, `LockTest` (the flag half, measured alone) |
 | `c-ladder/` | `Static.scala`, `Domino.scala`, `Ladder.scala` and the three commits: the ladder, the hook, `MatelessTest` |
 | `check/ingame/` | `InGame.scala` (`dead`, `time`, `cases`) and `fivefold_moves.txt` (AutodrawTest's fivefold game) |
 | `check/lock/` | `LockCheck.scala` (`locks`, `coverage`, `rows`, `time`), `LockCases.scala`, `lock_ref.js` (the same answers from `mateless.js`) |
+| `check/proposed/` | `ProposedCheck.scala` (`tests`: `LockTest`'s assertions without munit; `locks`; `flag`; `time`), for #916 as proposed |
 | `check/ladder/` | `Check.scala`: the Rust tool's `labels`, `layers`, `games` lines, timings, takebacks, and against today's scalachess `scalachess`, `bare`, `material`, `material-time`, `rows`; `TestKitCases.scala`, `MatelessTestCases.scala` |
-| `tools/build.sh` | scalachess and its dependencies from source, without sbt or Maven Central: `build.sh <dir> ingame`, `a`, `c` or `ref` |
+| `tools/build.sh` | scalachess and its dependencies from source, without sbt or Maven Central: `build.sh <dir> ingame`, `a`, `c`, `ref` or `p` |
 
 ```sh
 tools/build.sh /tmp/w ingame  # about ten minutes the first time; needs git, curl, Java 21

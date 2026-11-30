@@ -9,10 +9,8 @@
  * square that a pawn which can never move attacks. The pawns that can never move are those
  * blocked by a wall: a pawn the other side can never take. The squares where a side may take a
  * pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
- * pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
- * king of the side asked about can reach a square the other side attacks where it has no sure
- * flight. It is tried with both kings free, then with each king frozen on its square (a wall for
- * both sides) when every square around that king is held or attacked by a pawn.
+ * pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+ * about can reach a square the other side attacks where it has no sure flight.
  *
  * A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
  * possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -107,45 +105,34 @@ object Lock {
     fun cannotBeMated(p: Pieces, white: Boolean): Boolean {
         if (p.others != 0L || p.enPassant) return false
         if (twinBishops(p.whiteBishops) || twinBishops(p.blackBishops)) return false
-        if (!leaks(p, white, 0L)) return true
-        // A king may be frozen only if every square around it is held or attacked by a pawn.
-        val held = p.whitePawns or p.blackPawns or sideways(north(p.whitePawns) or south(p.blackPawns))
-        val kings = longArrayOf(p.whiteKing, p.blackKing)
-        for (king in kings)
-            if ((zone(king) and king.inv() and held.inv()) == 0L && !leaks(p, white, king)) return true
-        return false
+        return !leaks(p, white)
     }
 
-    /** Does the structure leak to the king asked about, with the king `frozen` frozen (0: none)? */
-    private fun leaks(p: Pieces, white: Boolean, frozen: Long): Boolean {
+    /** Does the structure leak to the king asked about? */
+    private fun leaks(p: Pieces, white: Boolean): Boolean {
         val wp = p.whitePawns; val bp = p.blackPawns; val wk = p.whiteKing; val bk = p.blackKing
-        val frozenWhite = (frozen and wk) != 0L
-        val frozenBlack = !frozenWhite && frozen != 0L
-        val nearFrozenBlack = if (frozenBlack) zone(bk) else 0L
-        val nearFrozenWhite = if (frozenWhite) zone(wk) else 0L
 
         // Quick: the pawns' paths against the first walls already show a promotion or a capture.
-        var wCone = fillNorth(wp, ((bp and wk.inv()) or frozen).inv())
-        var bCone = fillSouth(bp, ((wp and bk.inv()) or frozen).inv())
+        var wCone = fillNorth(wp, (bp and wk.inv()).inv())
+        var bCone = fillSouth(bp, (wp and bk.inv()).inv())
         if (((wCone and RANK_8) or (bCone and RANK_1) or (north(sideways(wCone)) and bCone)) != 0L) return true
 
         // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
         var wFixed = wp; var bFixed = bp                // pawns that can never move      (shrink)
         var wKing = wk; var bKing = bk                  // squares each king may reach    (grow)
         var wTake = wk; var bTake = bk                  // squares where a side may take an enemy pawn (grow)
-        var wWall = 0L.inv(); var bWall = 0L.inv()      // pawns the other side can never take, and the frozen king
+        var wWall = 0L.inv(); var bWall = 0L.inv()      // pawns the other side can never take
         while (true) {
             val lastWWall = wWall; val lastBWall = bWall
-            wWall = (wp and bTake.inv()) or frozen
-            bWall = (bp and wTake.inv()) or frozen
+            wWall = wp and bTake.inv()
+            bWall = bp and wTake.inv()
             val newWFixed = wFixed and wWall and south(bWall or wFixed)
             val newBFixed = bFixed and bWall and north(wWall or bFixed)
             if (wWall == lastWWall && bWall == lastBWall && newWFixed == wFixed && newBFixed == bFixed)
                 break
-            // Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-            // the frozen king.
-            val wMask = (newWFixed or sideways(south(newBFixed)) or nearFrozenBlack).inv()
-            val bMask = (newBFixed or sideways(north(newWFixed)) or nearFrozenWhite).inv()
+            // Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+            val wMask = (newWFixed or sideways(south(newBFixed))).inv()
+            val bMask = (newBFixed or sideways(north(newWFixed))).inv()
             var newWKing = wKing; var newBKing = bKing
             while (true) {
                 val a = newWKing or (zone(newWKing) and wMask)
@@ -154,8 +141,6 @@ object Lock {
                 newWKing = a
                 newBKing = d
             }
-            if ((frozenWhite && newWKing != wk) || (frozenBlack && newBKing != bk))
-                return true   // the frozen king can move
             // A side may take a pawn where its king goes, and on any square a pawn may walk into.
             var t = bTake or newBKing
             val newBTake = t or south(fillSouth(t and bWall.inv(), bWall.inv()))

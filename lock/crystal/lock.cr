@@ -8,10 +8,8 @@
 # square that a pawn which can never move attacks. The pawns that can never move are those blocked
 # by a wall: a pawn the other side can never take. The squares where a side may take a pawn grow
 # from its king's reach, and so on, until nothing changes. The structure leaks if a pawn can
-# promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the king of the
-# side asked about can reach a square the other side attacks where it has no sure flight. It is
-# tried with both kings free, then with each king frozen on its square (a wall for both sides) when
-# every square around that king is held or attacked by a pawn.
+# promote or capture, a bishop can reach a pawn's path, or the king of the side asked about can
+# reach a square the other side attacks where it has no sure flight.
 #
 # A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
 # possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -117,53 +115,39 @@ module Lock
   def cannot_be_mated(p : Pieces, white : Bool) : Bool
     return false if p.others != 0 || p.en_passant
     return false if twin_bishops(p.white_bishops) || twin_bishops(p.black_bishops)
-    return true unless leaks(p, white, 0_u64)
-    # A king may be frozen only if every square around it is held or attacked by a pawn.
-    held = p.white_pawns | p.black_pawns | sideways(north(p.white_pawns) | south(p.black_pawns))
-    {p.white_king, p.black_king}.each do |king|
-      return true if (zone(king) & ~king & ~held) == 0 && !leaks(p, white, king)
-    end
-    false
+    !leaks(p, white)
   end
 
-  # Does the structure leak to the king asked about, with the king `frozen` frozen (0: none)?
-  private def leaks(p : Pieces, white : Bool, frozen : UInt64) : Bool
+  # Does the structure leak to the king asked about?
+  private def leaks(p : Pieces, white : Bool) : Bool
     wp, bp, wk, bk = p.white_pawns, p.black_pawns, p.white_king, p.black_king
-    frozen_white = (frozen & wk) != 0
-    frozen_black = !frozen_white && frozen != 0
-    near_frozen_black = frozen_black ? zone(bk) : 0_u64
-    near_frozen_white = frozen_white ? zone(wk) : 0_u64
 
     # Quick: the pawns' paths against the first walls already show a promotion or a capture.
-    w_cone = fill_north(wp, ~((bp & ~wk) | frozen))
-    b_cone = fill_south(bp, ~((wp & ~bk) | frozen))
+    w_cone = fill_north(wp, ~(bp & ~wk))
+    b_cone = fill_south(bp, ~(wp & ~bk))
     return true if ((w_cone & RANK_8) | (b_cone & RANK_1) | (north(sideways(w_cone)) & b_cone)) != 0
 
     # The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
     w_fixed, b_fixed = wp, bp # pawns that can never move      (shrink)
     w_king, b_king = wk, bk   # squares each king may reach    (grow)
     w_take, b_take = wk, bk   # squares where a side may take an enemy pawn (grow)
-    w_wall = b_wall = ~0_u64  # pawns the other side can never take, and the frozen king
+    w_wall = b_wall = ~0_u64  # pawns the other side can never take
     loop do
       last_w_wall, last_b_wall = w_wall, b_wall
-      w_wall = (wp & ~b_take) | frozen
-      b_wall = (bp & ~w_take) | frozen
+      w_wall = wp & ~b_take
+      b_wall = bp & ~w_take
       new_w_fixed = w_fixed & w_wall & south(b_wall | w_fixed)
       new_b_fixed = b_fixed & b_wall & north(w_wall | b_fixed)
       break if w_wall == last_w_wall && b_wall == last_b_wall && new_w_fixed == w_fixed && new_b_fixed == b_fixed
-      # Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-      # the frozen king.
-      w_mask = ~(new_w_fixed | sideways(south(new_b_fixed)) | near_frozen_black)
-      b_mask = ~(new_b_fixed | sideways(north(new_w_fixed)) | near_frozen_white)
+      # Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+      w_mask = ~(new_w_fixed | sideways(south(new_b_fixed)))
+      b_mask = ~(new_b_fixed | sideways(north(new_w_fixed)))
       new_w_king, new_b_king = w_king, b_king
       loop do
         a = new_w_king | (zone(new_w_king) & w_mask)
         d = new_b_king | (zone(new_b_king) & b_mask)
         break if a == new_w_king && d == new_b_king
         new_w_king, new_b_king = a, d
-      end
-      if (frozen_white && new_w_king != wk) || (frozen_black && new_b_king != bk)
-        return true # the frozen king can move
       end
       # A side may take a pawn where its king goes, and on any square a pawn may walk into.
       t = b_take | new_b_king

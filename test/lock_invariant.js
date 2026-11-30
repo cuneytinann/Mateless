@@ -1,12 +1,12 @@
 'use strict';
 const LOOSE = { strict: false };   // chasolver's positions include composed ones: read without the reachability checks
 /* The lock detector's proof obligation, checked position by position.
-   A lock certificate is the fixed point of one level: pawn cones, fixed pawns, king and bishop
-   reaches, frozen king. The reasoning behind it is an inductive invariant: in EVERY
+   A lock certificate is a fixed point: pawn cones, fixed pawns, king and bishop reaches. The
+   reasoning behind it is an inductive invariant: in EVERY
    position reachable from the root by legal moves (both sides cooperating)
      I1  every white pawn stands in wCone, every black pawn in bCone
      I2  every pawn of wFixed / bFixed still stands on its root square
-     I3  each king stands in its reach; a frozen king on its root square
+     I3  each king stands in its reach
      I4  every bishop stands in its side's bishop reach
      I5  no knight, rook or queen appears (a certificate has none on the board)
      I6  no piece count has grown (no promotion)
@@ -47,7 +47,6 @@ function violation(pos, S, root) {
   if (!sub(S.bFixed[0], S.bFixed[1], lo[BLACK | PAWN], hi[BLACK | PAWN])) return 'I2 a fixed black pawn moved or fell';
   if (!sub(lo[WHITE | KING], hi[WHITE | KING], S.wKing[0], S.wKing[1])) return 'I3 white king outside its reach';
   if (!sub(lo[BLACK | KING], hi[BLACK | KING], S.bKing[0], S.bKing[1])) return 'I3 black king outside its reach';
-  if ((S.frozen[0] | S.frozen[1]) && !sub(S.frozen[0], S.frozen[1], lo[WHITE | KING] | lo[BLACK | KING], hi[WHITE | KING] | hi[BLACK | KING])) return 'I3 the frozen king moved';
   if (!sub(lo[WHITE | BISHOP], hi[WHITE | BISHOP], S.wBish[0], S.wBish[1])) return 'I4 white bishop outside its reach';
   if (!sub(lo[BLACK | BISHOP], hi[BLACK | BISHOP], S.bBish[0], S.bBish[1])) return 'I4 black bishop outside its reach';
   for (const t of [KNIGHT, ROOK, QUEEN]) for (const col of [WHITE, BLACK])

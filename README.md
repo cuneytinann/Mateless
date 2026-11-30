@@ -47,7 +47,7 @@ What that buys is not only the results put right:
   them locks, and 170 resignations of this kind in August and September.
 
 **After the game: the full version, without limits, month by month.** What the game's check
-leaves unproven (on chasolver's list 656 for the fast version, 2 for the full one) a pass over the
+leaves unproven (on chasolver's list 803 for the fast version, 2 for the full one) a pass over the
 month's games catches: the full version with its third tier and as large a budget as needed, and
 chasolver, the complete solver, behind it. A game found wrongly scored gets its rating points back,
 as platforms already do after a cheating ban. The cost, from the measurements here: a month of
@@ -70,11 +70,11 @@ nanoseconds.
 It looks at the whole structure at once, at the level of bits: all the pawns of a side form one
 cone, a king has one reach, and a few operations on 64-bit sets take the whole structure to a
 fixed point. As far as we know that makes it the fastest method of its kind: with the short
-search behind the detector, Mateless covers **99.98%** of the Lichess data below **~17–18×
+search behind the detector, Mateless covers **99.92%** of the Lichess data below **~17–18×
 faster** than the nearest known method (Rust against Rust), measured with the search at 6 plies and
 100 nodes. Since 26 November 2026 the search is 3 plies and 10 nodes: about twice as fast in real
-game positions, as fast on the timeouts, and it proves 99.68% of chasolver's list of 19 November
-(203,828 of 204,484 rows; at 6 and 100, 204,448); the full version, below, all but 2, and with
+game positions, as fast on the timeouts, and it proves 99.61% of chasolver's list of 19 November
+(203,681 of 204,484 rows; at 6 and 100, 204,312); the full version, below, all but 2, and with
 the arbiter page's third tier, for analysis after the game, all of them.
 
 [chasolver](https://github.com/miguel-ambrona/chasolver) (Miguel Ambrona, FUN 2022) is the
@@ -168,69 +168,73 @@ same answer on every row):
 | class | rows | share | drawn by Lichess today (scalachess 18.1.0) | lock check in the game (in-game) | lock check at the flag (a-lock) |
 |---|---|---|---|---|---|
 | material | 8,139 | 4.0% | 8,139 | 8,139 | 8,139 |
-| **locked positions** (the lock detector) | **52,609** | 25.7% | 141 | **52,593** | 52,609 |
-| forced lines (the Domino search; the server stalemates among them) | 143,080 | 70.0% | 137,999 | 137,999 | 138,239 |
-| unproven | 656 | 0.32% | 432 | 432 | 432 |
-| **all** | **204,484** | | **146,711** (71.7%) | **199,163** (97.4%) | 199,419 (97.5%) |
+| **locked positions** (the lock detector) | **52,333** | 25.6% | 0 | **52,317** | 52,333 |
+| forced lines (the Domino search; the server stalemates among them) | 143,209 | 70.0% | 138,128 | 138,128 | 138,353 |
+| unproven | 803 | 0.39% | 444 | 444 | 444 |
+| **all** | **204,484** | | **146,711** (71.7%) | **199,028** (97.3%) | 199,269 (97.4%) |
 
 Lichess today draws most forced lines: scalachess #821 (merged in August 2026; on Lichess from
 6 September, judging by the data) added a one-move lookahead to the test that lila asks when a
-flag falls. What it still misses is, almost entirely, **locked positions**: 52,468 of its 57,773
+flag falls. What it still misses is, almost entirely, **locked positions**: 52,333 of its 57,773
 misses. From 7 September to 31 October, with #821 in use, 1,054 games were still lost on time this
-way; 981 of them (93%) were locks.
+way; 979 of them (93%) were locks.
 
 The lock patch proposed for Lichess,
 [lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916) (it replaced
-#907), asks the lock detector alone (181 lines of Scala) in two places, in Standard, Chess960 and
+#907), asks the lock detector alone (156 lines of Scala) in two places, in Standard, Chess960 and
 From Position games. **In the game** it is
 [`scalachess/`](scalachess/)'s `in-game`: a
 dead-position check (FIDE 5.2.2) in scalachess's `autoDraw`, asked for both sides when the
 halfmove clock is 0 or 1, right after a capture or a pawn move and one move later: a lock can
-appear only then. The game ends in a draw the moment it locks, so 52,593 of the rows above would
-have ended before the flag fell: 52,452 that Lichess scores as wins today, the 981 since
-7 September among them, and 141 it draws at the flag. **When a flag falls or a player resigns** it is
+appear only then. The game ends in a draw the moment it locks, so 52,317 of the rows above would
+have ended before the flag fell, all of them scored as wins by Lichess today, the 979 since
+7 September among them. **When a flag falls or a player resigns** it is
 `a-lock`: the same detector asked once more, at the position and in #821's lookahead. That draws
 what the game check cannot see: 16 locks of one side only (not dead: the flagged side could still
-mate, so it is the flag's question, FIDE 6.9) and 240 rows where the lock comes one move after the
-flag. Together: 199,419 rows (97.5%). Asked only at the flag, a dead game would still be played on
-until it ended some other way: in August and September, 8,718 drawn games went on for a median of
-14 plies after such a lock had appeared. The whole ladder, Mateless itself, draws 203,828 rows
-(99.68%); with its search at 6 plies and 100 nodes, the default until 26 November 2026, as in that
-repository's `c-ladder` patch, 204,448 (99.98%).
+mate, so it is the flag's question, FIDE 6.9) and 225 rows where the lock comes one move after the
+flag. Together: 199,269 rows (97.4%). Asked only at the flag, a dead game would still be played on
+until it ended some other way: in August and September, 8,693 drawn games went on for a median of
+14 plies after such a lock had appeared. The whole ladder, Mateless itself, draws 203,681 rows
+(99.61%); with its search at 6 plies and 100 nodes, the default until 26 November 2026, as in that
+repository's `c-ladder` patch, 204,312 (99.92%).
 
-In 118,195 rows (58%) the final position was already dead, neither side able to mate: under
+In 118,048 rows (58%) the final position was already dead, neither side able to mate: under
 FIDE 5.2.2 those games had ended in a draw before the flag fell.
 
 The classification is in [`data/`](data), newest game first: `timeouts_classified.tsv` (every row:
 game id, date, class, Lichess today, at the flag with `a-lock`, dead position, with `in-game`),
-`locked_positions.tsv` (the 52,050 locked positions up to 30 September, with the side that cannot
-mate) and `lichess_2026-08_09.tsv` (our scan's rows with their final positions; with them 170 games
+`locked_positions.tsv` (the 51,776 locked positions up to 30 September, with the side that cannot
+mate), `lichess_2026-08_09.tsv` (our scan's rows with their final positions; with them 170 games
 resigned where the opponent could never mate, a draw under FIDE 5.1.2 that Lichess scores as a
-loss). Of the 656 unproven rows the search runs out of its 10 nodes in 612 and reaches its ceiling
-of 3 plies in 44. At 6 plies and 100 nodes 36 are left, all from the list up to July. Of them, 32
-are cages whose reachable positions include stalemates (mostly a king shut in a corner, where taking
-the last pawn gives stalemate; 6 of them with a queen or a rook), 3 hold an open pawn pair (one
-empty square between a white and a black pawn on a file, the rest locked), and 1 a knight boxed in
-by its own pawns. They, and whatever a platform's own rules leave, are what a refund after the game
-would cover: a complete solver (chasolver) judges them once the game is over. With the whole ladder
-that is 656 rows of 204,484 (36 at 6 plies and 100 nodes); with the lock detector alone on top of
-today's Lichess, 5,321 (`in-game` alone) or 5,065 (`a-lock`, and #916, which does both).
+loss) and `lichess_late_ends_2026-08_10.tsv` (the 16,061 games of August to October drawn only
+after their position had died, 13,312 of them in a lock). Of the 803 unproven rows the search runs
+out of its 10 nodes in 623 and reaches its ceiling of 3 plies in 180. At 6 plies and 100 nodes 172
+are left. 136 of them are locks around a king that can never move, mostly shut in a corner: only
+the full version's frozen-king rule proves them. The
+other 36, all from the list up to July, are 32 cages whose reachable positions include stalemates
+(mostly a king shut in a corner, where taking the last pawn gives stalemate; 6 of them with a queen
+or a rook), 3 with an open pawn pair (one empty square between a white and a black pawn on a file,
+the rest locked) and 1 with a knight boxed in by its own pawns. They, and whatever a platform's own
+rules leave, are what a refund after the game would cover: a complete solver (chasolver) judges them
+once the game is over. With the whole ladder that is 803 rows of 204,484 (172 at 6 plies and 100
+nodes); with the lock detector alone on top of today's Lichess, 5,456 (`in-game` alone) or 5,215
+(`a-lock`, and #916, which does both).
 
 **Soundness.** There is no written proof yet; there is strong test evidence.
 - No false draw against chasolver's labels (its 68,950 labelled positions, both sides;
   `test/classify.js`), and in ~10,000 games played move by move, chasolver's full solver found no
   mate at any of the ~5,700 flags that came down (`test/game_flags_check.js`).
 - The lock detector's certificates on fuzzed positions (mutations of chasolver's positions and
-  random locked structures) all come back unwinnable from chasolver's full search: 23,001 of
-  23,001 in a fresh run, 54,587 in earlier ones (`test/fuzz_lock_gen.js`,
+  random locked structures) all come back unwinnable from chasolver's full search: 50,000 of
+  50,000 in a fresh run (30 November 2026), 23,001 and 54,587 in earlier ones (`test/fuzz_lock_gen.js`,
   `rust/examples/oracle.rs`).
 - **The invariant check** (`test/lock_invariant.js`) tests the reasoning, not the verdict: from
   every lock certificate it enumerates the reachable positions and checks that each one keeps
   what the certificate claims (pawns in their cones, fixed pawns in place, kings and bishops in
-  their reaches, no promotion, no mate). On all 50,970 locked positions up to July 2026: no
-  violation in 271.8 million positions visited; for 50,692 of them the reachable set was
-  enumerated completely, which is a proof for that position. On the 1,175 locks of August and
-  September (timeouts and resignations): no violation in 5.8 million positions, 1,171 enumerated
+  their reaches, no promotion, no mate). On all 50,699 locked positions up to July 2026: no
+  violation in 267.6 million positions visited; for 50,421 of them the reachable set was
+  enumerated completely, which is a proof for that position. On the 1,171 locks of August and
+  September (timeouts and resignations): no violation in 5.7 million positions, 1,167 enumerated
   completely.
 
 ## Usage
@@ -270,7 +274,7 @@ Turkish to choose. Seven tabs:
   choice beside the version judges them in JavaScript (`mateless.js`).
 - **Lock detector**: rung 2, first as slides that play the games and draw each test on the board:
   what triggers the question (the halfmove clock, a flag or a resignation), what it covers, the
-  structure, the frozen king, the answer, the one-sided locks and the speed. Then an explorer that
+  structure, the answer, the one-sided locks and the speed. Then an explorer that
   steps through the passes for any FEN; its boards are computed in the browser and checked against
   mateless.js as they are drawn. The detector alone, in 20 languages, downloads from there as
   `mateless-lock.zip`.
@@ -278,7 +282,7 @@ Turkish to choose. Seven tabs:
   WebAssembly is built from (drawn from `rust/src/` when the page is built). Its first chapter is
   the lock detector: what the Lichess locks hold, and why knights, rooks, queens and twin bishops
   are left out; pawns and kings on bitboards (a capture means no lock; the cones; the fixed point
-  of walls, fixed pawns, king reaches and take squares; one wall and two halves; the frozen king);
+  of walls, fixed pawns, king reaches and take squares; one wall and two halves);
   bishops (contact, the mating net), en passant and a move that mates; every assumption and why it
   is safe. The material test, the Domino effect and the full version will follow.
 - **Rules**: FIDE 5.2.2, 6.9 and 5.1.2, what the book says and how an algorithm can read it.
@@ -435,7 +439,7 @@ For a platform that wants the lock detector without the rest of the ladder.
 the detector alone, in its simplest form, in 20 languages: C, C++, C#, Crystal, Go, Haskell, Java,
 JavaScript, Kotlin, Lua, Nim, OCaml, Pascal, PHP, Python, Ruby, Rust, Scala, TypeScript, Zig. Each
 is about two hundred lines on its language's standard library, and all give the same answers on the
-same 36,406 test positions ([lock/README.md](lock/README.md)). The table below is the fast versions
+same 36,291 test positions ([lock/README.md](lock/README.md)). The table below is the fast versions
 inside Mateless.
 
 **What it needs:** the bitboards of the pawns, kings and bishops (by colour), whether any knight,
@@ -456,8 +460,8 @@ exists). It generates no move and searches nothing.
 | a knight, rook or queen on the board (most of a game): it returns at once | ~9 ns | | ~30–35 ns |
 | a locked position (the whole fixed point) | ~105 ns | ~0.3–0.8 µs | ~150–190 ns |
 
-**What it sees on its own:** a lock standing in the position itself: 52,609 of the 204,484 Lichess
-rows above, the 52,468 that Lichess misses today among them.
+**What it sees on its own:** a lock standing in the position itself: 52,333 of the 204,484 Lichess
+rows above, all of them missed by Lichess today.
 
 **What it does not see:** a lock one move away.
 1. **A step out of a pawn's check.** A king in a pawn's check stands on a square a pawn attacks,
@@ -478,15 +482,16 @@ rows above, the 52,468 that Lichess misses today among them.
   clock alone says when to ask; nothing has to be remembered. All three cases above are caught when
   the move is played. It does not see a lock of one side only (that is the flag's question, FIDE
   6.9), nor a lock that only the move after the flag fall would have completed. On the Lichess
-  data: 199,163 rows (97.4%); 52,593 of them would have ended before the flag fell, 52,452 of
-  these lost on time today.
+  data: 199,028 rows (97.3%); 52,317 of them would have ended before the flag fell, all of them
+  lost on time today.
   ```
   dead by lock  ⇔  halfmove clock ≤ 1  and  lock(position, White)  and  lock(position, Black)
   ```
 - **At the flag, with a one-move lookahead** (`a-lock`, the second half of #916; scalachess #821
   looks at every move of the flagged side): ask the lock at the position and at every child. All
   three cases come by themselves; in a child no en passant right is left. On the Lichess data the
-  children added 240 rows: 239 steps out of a pawn's check and 1 forced capture of a rook. A dead
+  children added 225 rows: 217 kings stepping out of a check and 8 forced captures of the last rook
+  or queen. A dead
   game, though, goes on until a flag falls or it ends some other way.
   ```
   drawn on time  ⇔  lock(position)
@@ -575,7 +580,7 @@ node lock_invariant.js ../data/locked_positions.tsv 50   # the invariant check, 
 This version, the fast one, is the layer for a game server: sound, small, and meant to run after
 every move. The full version stands beside it, on the `second-version` branch, and the arbiter page
 runs it when it is chosen. It is not complete either; "full" names its goal, and it keeps growing as
-new rules are added: open pawn pairs, boxed knights, rooks and queens (walled in by their own pawns
+new rules are added: a king frozen on its square, as a wall for both sides; open pawn pairs, boxed knights, rooks and queens (walled in by their own pawns
 and pieces, a still bishop or their frozen king among them), twin bishops, four rules for
 the ways a game of kings and pawns runs into a stalemate, the stalemated flagged side (whatever the
 mater plays, the flagged side, left with its king and pawns, has no move and stands in no check,
@@ -583,7 +588,7 @@ now or after the one move it has), and, where the Domino search fails
 without a mate, the stuck mater move by move (whatever the flagged side plays, the other side, left
 with its king and pawns, has no move) and a second tier of the search (9 plies and 5,000 nodes),
 and, on request, the 75- or 50-move rule and fivefold or threefold repetition (in JavaScript, Rust
-and WebAssembly). Of chasolver's list of 19 November (204,484 rows) this version leaves 656
+and WebAssembly). Of chasolver's list of 19 November (204,484 rows) this version leaves 803
 unproven, the full one 2; with the arbiter page's third tier (150 plies, 5,000,000 nodes, for
 analysis after the game, not in the engine) under the 75-move rule, none. So in play even the full
 version may, very rarely, leave a position unproven that cannot be mated; the analysis after the
@@ -591,7 +596,7 @@ game catches it. Near the move rule a search bounded by the
 clock itself, cut by a lower bound on the plies to a mate or to a capture or pawn move, decides
 whether a mate can still come in time: on endings of three to five men around their rule distances
 it proves 99.8% of the cases that cannot be mated in time, and none that can (the search it
-replaced, with a ply ceiling, proved 85.6%). This version already proves 99.68% of that list, so in
+replaced, with a ply ceiling, proved 85.6%). This version already proves 99.61% of that list, so in
 practice the full one matters mostly to the curious and to research; it is not rushed.
 
 ## License and credits

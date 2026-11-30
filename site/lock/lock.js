@@ -4,7 +4,7 @@
    How it works's (site/how/how.js). */
 (function () {
   'use strict';
-  const { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, frozenOf, wallsOf } = window.LockBoards;
+  const { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, wallsOf } = window.LockBoards;
   // The zip lies beside the page on the site; a copy of the page saved on its own fetches it from GitHub.
   if (location.protocol === 'file:')
     document.querySelectorAll('#lockzip, #tab-lock a.zip').forEach(a => { a.href = 'https://github.com/cuneytinann/Mateless/raw/main/mateless-lock.zip'; });
@@ -13,15 +13,13 @@
 
   const side = c => c === 'w' ? L('White', 'Beyaz') : L('Black', 'Siyah');
   const sideGen = c => c === 'w' ? L('White’s', 'Beyazın') : L('Black’s', 'Siyahın');
-  const LEVEL_PHRASE = () => ({ none: L('with both kings free', 'iki şah da serbestken'), white: L('with White’s king frozen', 'beyaz şah donmuşken'), black: L('with Black’s king frozen', 'siyah şah donmuşken') });
-  const LEVEL_NAME = () => ({ none: L('Both kings free', 'İki şah serbest'), white: L('White’s king frozen', 'Beyaz şah donmuş'), black: L('Black’s king frozen', 'Siyah şah donmuş') });
   const GATE = g => !tr() ? g : ({ 'a knight, rook or queen is on the board': 'tahtada at, kale ya da vezir var', 'two bishops of one side on one colour': 'bir tarafın aynı renkte iki fili var',
     'an en passant capture is possible': 'geçerken alma mümkün' })[g] || g;
 
-  function cyclePanels(a, lv, r) {
-    const s = a.s, pcs = a.pcs, [ww, bw] = wallsOf(r, lv, s), W = side('w'), B = side('b');
+  function cyclePanels(a, r) {
+    const s = a.s, pcs = a.pcs, [ww, bw] = wallsOf(r, s), W = side('w'), B = side('b');
     return [
-      panelHTML(L('Walls', 'Duvarlar'), L('pawns the other side can never take', 'öbür tarafın hiç alamayacağı piyonlar') + (lv.frozen !== 'none' ? L(', and the frozen king', ', bir de donmuş şah') : ''),
+      panelHTML(L('Walls', 'Duvarlar'), L('pawns the other side can never take', 'öbür tarafın hiç alamayacağı piyonlar'),
         pcs, { w: ww, b: bw }, [['w', ww, ''], ['b', bw, '']], L('Walls', 'Duvarlar') + ': ' + W + ' ' + names(ww) + '; ' + B + ' ' + names(bw)),
       panelHTML(L('Fixed pawns', 'Sabit piyonlar'), L('pawns that can never move or be taken', 'hiç oynayamayacak ve alınamayacak piyonlar'),
         pcs, { w: r.wFixed, b: r.bFixed }, [['w', r.wFixed, ''], ['b', r.bFixed, '']], L('Fixed pawns', 'Sabit piyonlar') + ': ' + W + ' ' + names(r.wFixed) + '; ' + B + ' ' + names(r.bFixed)),
@@ -45,13 +43,13 @@
     return out.join('');
   }
 
-  const isFixed = (lv, k) => k === lv.rounds.length - 1 && !!lv.final && lv.leak !== 'the frozen king can move';
+  const isFixed = (lv, k) => k === lv.rounds.length - 1 && !!lv.final;
   function passNote(lv, k, s) {
     const r = lv.rounds[k];
     if (r.start) return L('Start: every pawn is a wall and fixed; each king stands on its own square, and so do its take squares.',
       'Başlangıç: her piyon duvar ve sabit; her şah kendi karesinde, alım kareleri de orada.');
     const p = lv.rounds[k - 1], bits = [];
-    const [pw, pb] = wallsOf(p, lv, s), [cw, cb] = wallsOf(r, lv, s);
+    const [pw, pb] = wallsOf(p, s), [cw, cb] = wallsOf(r, s);
     const lost = (a, b) => a & V.not(b);
     const lw = lost(pw, cw), lb = lost(pb, cb), fw = lost(p.wFixed, r.wFixed), fb = lost(p.bFixed, r.bFixed);
     if (lw) bits.push(L('White’s wall ' + names(lw) + ' falls (Black may take it)', 'Beyazın duvarı ' + names(lw) + ' düşüyor (Siyah alabilir)'));
@@ -75,12 +73,11 @@
     'a pawn can promote': L('a cone reaches the last rank: a pawn might promote', 'bir koni son yataya ulaşıyor: bir piyon terfi edebilir'),
     'two pawns can meet (a capture)': L('a black cone square lies diagonally in front of a white one: a capture is possible', 'bir siyah koni karesi bir beyaz koni karesinin çapraz önünde: alış mümkün'),
     'a bishop meets a pawn\'s path': L('a square diagonally next to a bishop’s reach lies in an enemy cone: bishop and pawn could meet', 'bir filin erişiminin çapraz komşusu olan bir kare düşman konisinde: fil ile piyon karşılaşabilir'),
-    'the frozen king can move': L('the frozen king’s reach grew: it can move after all', 'donmuş şahın erişimi büyüdü: şah oynayabiliyor'),
     'the flagged king may be mated': L('some attacked square in the king’s reach has no guaranteed flight', 'şahın erişimindeki saldırı altındaki bir karenin güvenli kaçışı yok'),
   });
 
   /* ── the explorer ───────────────────────────────────────────────────────── */
-  const st = { a: null, level: 0, pass: 0, fen: '', flagged: 'w' };
+  const st = { a: null, pass: 0, fen: '', flagged: 'w' };
   const $ = id => document.getElementById(id);
 
   function showExplorer(fen, flagged) {
@@ -90,25 +87,14 @@
     if (a.error) { err.textContent = a.error; err.classList.remove('hide'); st.a = null; return; }
     err.textContent = a.note; err.classList.toggle('hide', !a.note);
     st.a = a;
-    const tried = a.t.levels.map((lv, i) => [lv, i]).filter(([lv]) => !lv.skipped);
-    st.level = a.t.proved ? a.t.levels.indexOf(a.t.level) : (tried.length ? tried[tried.length - 1][1] : 0);
-    const lv = a.t.levels[st.level];
-    st.pass = lv && lv.rounds ? lv.rounds.length - 1 : 0;
+    const lv = a.t.level;
+    st.pass = lv && lv.rounds.length ? lv.rounds.length - 1 : 0;
     render();
   }
 
   function render() {
     const a = st.a; if (!a) return;
-    const t = a.t, LN = LEVEL_NAME(), LT = LEAK_TEXT();
-    // levels
-    let lh = '<span class="lab">' + L('Level', 'Seviye') + '</span>';
-    if (t.gate) lh += '<button type="button" disabled aria-pressed="false">' + L('no level: ', 'seviye yok: ') + esc(GATE(t.gate)) + '</button>';
-    t.levels.forEach((lv, i) => {
-      const mark = lv.skipped ? L(' (not tried)', ' (denenmedi)') : lv.leak ? ' ✗' : ' ✓';
-      lh += '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === st.level) + '"' + (lv.skipped ? ' class="off" disabled' : '') + '>' + LN[lv.frozen] + mark + '</button>';
-    });
-    $('lvls').innerHTML = lh;
-    const lv = t.levels[st.level];
+    const t = a.t, LT = LEAK_TEXT(), lv = t.level;
     // passes
     let ph = '';
     if (lv && lv.rounds && lv.rounds.length) {
@@ -121,7 +107,7 @@
     $('passes').innerHTML = ph;
     // boards
     if (lv && lv.rounds && lv.rounds.length) {
-      $('cyc').innerHTML = cyclePanels(a, lv, lv.rounds[st.pass]);
+      $('cyc').innerHTML = cyclePanels(a, lv.rounds[st.pass]);
       $('passnote').textContent = passNote(lv, st.pass, a.s);
     } else {
       $('cyc').innerHTML = '';
@@ -141,10 +127,10 @@
     let vh;
     if (t.proved) {
       vh = '<span class="chip k-draw">' + L('Lock', 'Kilit') + '</span><span class="why">' +
-        L(fl + ' can never be mated, ' + LEVEL_PHRASE()[t.level.frozen] + '.', fl + ' hiç mat edilemez, ' + LEVEL_PHRASE()[t.level.frozen] + '.') +
+        L(fl + ' can never be mated.', fl + ' hiç mat edilemez.') +
         (a.otherProved ? L(' Neither can ' + other + ': a dead position (5.2.2).', ' ' + other + ' de edilemez: ölü pozisyon (5.2.2).') : '') + '</span>';
     } else {
-      const why = t.gate ? GATE(t.gate) : (LT[(t.levels.filter(l => !l.skipped).pop() || {}).leak] || L('no level proves it', 'hiçbir seviye ispatlamıyor'));
+      const why = t.gate ? GATE(t.gate) : LT[lv.leak] || lv.leak;
       vh = '<span class="chip k-open">' + L('No proof', 'İspat yok') + '</span><span class="why">' + esc(why) + '.</span>';
     }
     vh += '<span class="agree">' + (a.agree ? L('mateless.js gives the same verdict', 'mateless.js aynı hükmü veriyor') + (t.proved ? L(' and the same sets.', ', kümeler de aynı.') : '.') :
@@ -169,11 +155,6 @@
     $('flsel').addEventListener('change', () => showExplorer($('fenin').value, $('flsel').value));
     $('fengo').addEventListener('click', () => showExplorer($('fenin').value, $('flsel').value));
     $('fenin').addEventListener('keydown', e => { if (e.key === 'Enter') showExplorer($('fenin').value, $('flsel').value); });
-    $('lvls').addEventListener('click', e => {
-      const b = e.target.closest('button[data-lv]'); if (!b) return;
-      st.level = +b.dataset.lv; const lv = st.a.t.levels[st.level];
-      st.pass = lv.rounds && lv.rounds.length ? lv.rounds.length - 1 : 0; render();
-    });
     $('passes').addEventListener('click', e => {
       const b = e.target.closest('button[data-ps]'); if (!b) return;
       st.pass = +b.dataset.ps; render();

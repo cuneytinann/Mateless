@@ -29,10 +29,6 @@ window.LockBoards = (function () {
       name: ['A bishop loose in White’s half', 'Beyazın yarısında serbest bir fil'],
       note: ['Lichess uxkgEMs4. The bishop may attack 16 squares the white king can reach; every one has a flight.',
              'Lichess uxkgEMs4. Fil, beyaz şahın erişebildiği 16 kareye saldırabilir; her birinin bir kaçış karesi var.'] },
-    { id: 'frozen', fen: '8/8/8/8/5k2/6p1/6Pp/7K b - - 1 56', flagged: 'w',
-      name: ['A king boxed in a corner', 'Köşeye kapanmış bir şah'],
-      note: ['Lichess UdbdvLHz. With both kings free h2 could promote; frozen, the white king is the wall in front of it.',
-             'Lichess UdbdvLHz. İki şah da serbestken h2 terfi edebilirdi; donmuş beyaz şah onun önündeki duvar.'] },
     { id: 'check', fen: '8/8/1k6/p2p2p1/PK1P2Pp/7P/8/8 w - - 0 49', flagged: 'w',
       name: ['A king in a pawn’s check', 'Piyon şahındaki bir şah'],
       note: ['LockTest: a5 gives check. The king’s reach starts outside its mask and floods past the fence.',
@@ -124,9 +120,7 @@ window.LockBoards = (function () {
     return { s, t, agree, pcs: pieceArray(fen), otherProved, flagged, note };
   }
 
-  const frozenOf = (lv, s) => lv.frozen === 'white' ? s.wk : lv.frozen === 'black' ? s.bk : 0n;
-  function wallsOf(r, lv, s) { const fr = frozenOf(lv, s); return r.start ? [s.wp | fr, s.bp | fr] : [r.wWall, r.bWall]; }
-  function levelOf(a, frozen) { return a.t.levels.find(l => l.frozen === frozen); }
+  function wallsOf(r, s) { return r.start ? [s.wp, s.bp] : [r.wWall, r.bWall]; }
   function lastRound(lv) { return lv.rounds[lv.rounds.length - 1]; }
-  return { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, frozenOf, wallsOf, levelOf, lastRound };
+  return { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, wallsOf, lastRound };
 })();

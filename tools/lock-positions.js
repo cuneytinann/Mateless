@@ -14,7 +14,9 @@ const LOOSE = { strict: false };   // chasolver's positions include composed one
        open some structures and not others;
      - closed structures (rams along a chain on most files, the kings on their own sides, a few
        bishops; half of them diagonal chains, whose pawns stand on one colour, with a bishop of
-       that colour), where frozen kings and the mating net decide, and near misses of them;
+       that colour), where the mating net decides, and near misses of them; some kings stand
+       boxed in pockets that pawns hold all round, which only the full version's frozen-king rule
+       proves;
      - random positions of kings, pawns and bishops.
    Every FEN is written as mateless.js writes it, so the en passant square appears only when a
    legal capture onto it exists. Positions where the side not to move is in check are left out. */
@@ -104,7 +106,7 @@ const MUTATIONS = [
 
 // A closed structure: rams along a chain (each file's ram one rank above or below the last; now and
 // then beside it, which a pawn can capture), the kings on their own sides, in pockets that pawns
-// hold all round (the frozen kings) or anywhere, and a few bishops. In half of them the chain is
+// hold all round (kings the full version would freeze) or anywhere, and a few bishops. In half of them the chain is
 // diagonal, so each side's pawns stand on one colour, and the first bishop of a side is of its
 // pawns' colour: it never meets the enemy's pawns, and the mating net decides.
 function closedPosition(diagonalChain) {

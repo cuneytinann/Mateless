@@ -1,7 +1,7 @@
 From dd5382128a301c5ce22787b6f435b35003ff50a6 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=BCneyt=20=C4=B0nan?= <cuneytinan37@gmail.com>
 Date: Thu, 19 Nov 2026 19:57:27 +0300
-Subject: [PATCH 1/5] Add a lock detector: pawns, kings and bishops that can
+Subject: [PATCH 1/6] Add a lock detector: pawns, kings and bishops that can
  never be opened
 
 ---

@@ -33,7 +33,7 @@ One line per game, newest first, with a header:
 
 ## `locked_positions.tsv`
 
-The 52,050 locked positions up to 30 September 2026 (the list's 559 of October are in
+The 51,776 locked positions up to 30 September 2026 (the list's 557 of October are in
 `timeouts_classified.tsv`), newest first: `<fen>\t<w|b>\t<gameId>`. The FEN is the final position,
 the flagged side to move; the second field is the side that cannot mate (the flagged side's
 opponent). It is the input of `test/lock_invariant.js`, `test/fair_lock_bench.js` and
@@ -55,6 +55,25 @@ draw, on Lichess scored as a loss).
 | `dead_position` | as above |
 | `fen` | the final position |
 
+## `lichess_late_ends_2026-08_10.tsv`
+
+The 16,061 rated games of August, September and October 2026 (Lichess's monthly databases) that
+ended drawn although their position had died some plies before, newest first. In 13,312 of them
+(4,396, 4,297 and 4,619 by month) the dead position was a lock for both sides: with #916 each would
+have ended, drawn, the moment it locked. They were played on for a median of 15 plies, 63.7 hours
+of clock time in all, until a repetition, an agreement or another rule ended them.
+
+| column | meaning |
+|---|---|
+| `gameId`, `date` | the Lichess game id (`https://lichess.org/<gameId>#<dead_at_ply>` opens the dead position) and the date it was played |
+| `speed`, `timeControl` | as in the database |
+| `end` | how the game ended: `threefold`, `agreement`, `50-move`, `stalemate`, `insufficient material`, `fivefold` or `timeout` |
+| `dead_at_ply` | the ply at which the position was dead, by Mateless: neither side can mate (FIDE 5.2.2) |
+| `plies`, `plies_after`, `seconds_after` | the game's length in plies, the plies played after `dead_at_ply`, and the clock time they took |
+| `lock` | 1 if the final position is a lock for both sides (`lockCannotMate` for White and for Black; `Lock.scala` gives the same answers) |
+| `frozen_king` | 1 if the final position is a lock for both sides only with the full version's frozen-king rule (a king that can never move as a wall for both sides): 40 rows |
+| `fen_end` | the final position |
+
 ## Reproducing
 
 With chasolver's CSV (columns `gameId,date,utcTime,white,whiteElo,whiteTitle,black,blackElo,
@@ -63,7 +82,7 @@ blackTitle,timeControl,eco,lastMove,fen`):
 ```sh
 cd rust && cargo build --release
 target/release/mateless layers timeouts.csv > layers.tsv     # per row: gameId, class, nodes, failure
-cut -f2 layers.tsv | sort | uniq -c                            # 143080 domino, 52609 lock, 8139 material, 656 none
+cut -f2 layers.tsv | sort | uniq -c                            # 143209 domino, 52333 lock, 8139 material, 803 none
 ```
 
 `node test/rust_compare.js layers timeouts.csv` prints the same lines from `mateless.js`. The two

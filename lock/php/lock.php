@@ -10,10 +10,8 @@
  * square that a pawn which can never move attacks. The pawns that can never move are those
  * blocked by a wall: a pawn the other side can never take. The squares where a side may take a
  * pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
- * pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
- * king of the side asked about can reach a square the other side attacks where it has no sure
- * flight. It is tried with both kings free, then with each king frozen on its square (a wall for
- * both sides) when every square around that king is held or attacked by a pawn.
+ * pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+ * about can reach a square the other side attacks where it has no sure flight.
  *
  * A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
  * possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -116,47 +114,36 @@ function cannotBeMated(Pieces $p, bool $white): bool
 {
     if ($p->others || $p->enPassant) return false;
     if (twinBishops($p->whiteBishops) || twinBishops($p->blackBishops)) return false;
-    if (!leaks($p, $white, 0)) return true;
-    // A king may be frozen only if every square around it is held or attacked by a pawn.
-    $held = $p->whitePawns | $p->blackPawns | sideways(north($p->whitePawns) | south($p->blackPawns));
-    foreach ([$p->whiteKing, $p->blackKing] as $king) {
-        if ((zone($king) & ~$king & ~$held) === 0 && !leaks($p, $white, $king)) return true;
-    }
-    return false;
+    return !leaks($p, $white);
 }
 
-/** Does the structure leak to the king asked about, with the king $frozen frozen (0: none)? */
-function leaks(Pieces $p, bool $white, int $frozen): bool
+/** Does the structure leak to the king asked about? */
+function leaks(Pieces $p, bool $white): bool
 {
     [$wp, $bp, $wk, $bk] = [$p->whitePawns, $p->blackPawns, $p->whiteKing, $p->blackKing];
-    $frozenWhite = ($frozen & $wk) !== 0;
-    $frozenBlack = !$frozenWhite && $frozen !== 0;
-    $nearFrozenBlack = $frozenBlack ? zone($bk) : 0;
-    $nearFrozenWhite = $frozenWhite ? zone($wk) : 0;
 
     // Quick: the pawns' paths against the first walls already show a promotion or a capture.
-    $wCone = fillNorth($wp, ~(($bp & ~$wk) | $frozen));
-    $bCone = fillSouth($bp, ~(($wp & ~$bk) | $frozen));
+    $wCone = fillNorth($wp, ~($bp & ~$wk));
+    $bCone = fillSouth($bp, ~($wp & ~$bk));
     if (($wCone & RANK_8) | ($bCone & RANK_1) | (north(sideways($wCone)) & $bCone)) return true;
 
     // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
     [$wFixed, $bFixed] = [$wp, $bp];  // pawns that can never move      (shrink)
     [$wKing, $bKing] = [$wk, $bk];    // squares each king may reach    (grow)
     [$wTake, $bTake] = [$wk, $bk];    // squares where a side may take an enemy pawn (grow)
-    $wWall = $bWall = ~0;             // pawns the other side can never take, and the frozen king
+    $wWall = $bWall = ~0;             // pawns the other side can never take
     for (;;) {
         [$lastWWall, $lastBWall] = [$wWall, $bWall];
-        $wWall = ($wp & ~$bTake) | $frozen;
-        $bWall = ($bp & ~$wTake) | $frozen;
+        $wWall = $wp & ~$bTake;
+        $bWall = $bp & ~$wTake;
         $newWFixed = $wFixed & $wWall & south($bWall | $wFixed);
         $newBFixed = $bFixed & $bWall & north($wWall | $bFixed);
         if ($wWall === $lastWWall && $bWall === $lastBWall && $newWFixed === $wFixed && $newBFixed === $bFixed) {
             break;
         }
-        // Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-        // the frozen king.
-        $wMask = ~($newWFixed | sideways(south($newBFixed)) | $nearFrozenBlack);
-        $bMask = ~($newBFixed | sideways(north($newWFixed)) | $nearFrozenWhite);
+        // Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+        $wMask = ~($newWFixed | sideways(south($newBFixed)));
+        $bMask = ~($newBFixed | sideways(north($newWFixed)));
         [$newWKing, $newBKing] = [$wKing, $bKing];
         for (;;) {
             $a = $newWKing | (zone($newWKing) & $wMask);
@@ -164,9 +151,6 @@ function leaks(Pieces $p, bool $white, int $frozen): bool
             if ($a === $newWKing && $d === $newBKing) break;
             $newWKing = $a;
             $newBKing = $d;
-        }
-        if (($frozenWhite && $newWKing !== $wk) || ($frozenBlack && $newBKing !== $bk)) {
-            return true;   // the frozen king can move
         }
         // A side may take a pawn where its king goes, and on any square a pawn may walk into.
         $t = $bTake | $newBKing;

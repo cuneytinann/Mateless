@@ -139,7 +139,7 @@ const fail = [];
       (await page.textContent('#cha-out .vtext')).slice(0, 90));
   }
 
-  // 3. the lock detector: every example, both sides, every level and pass
+  // 3. the lock detector: every example, both sides, every pass
   const explore = async lang => {
     await page.click('.tabs a[data-tab="lock"]');
     const opts = await page.$$eval('#exsel option', o => o.map(x => x.value));
@@ -150,12 +150,8 @@ const fail = [];
       if (/does not read|okunmuyor/.test(er)) fail.push('the lock example ' + v + ' does not read: ' + er);
       for (const fl of ['w', 'b']) {
         await page.selectOption('#flsel', fl);
-        const nl = await page.$$eval('#lvls button[data-lv]:not([disabled])', x => x.length);
-        for (let i = 0; i < nl; i++) {
-          await page.locator('#lvls button[data-lv]:not([disabled])').nth(i).click();
-          const np = await page.$$eval('#passes button', x => x.length);
-          for (let k = 0; k < np; k++) { await page.locator('#passes button').nth(k).click(); n++; }
-        }
+        const np = await page.$$eval('#passes button', x => x.length);
+        for (let k = 0; k < np; k++) { await page.locator('#passes button').nth(k).click(); n++; }
         const t = await page.textContent('#vd');
         if (/disagrees|aynı fikirde değil/.test(t) || !t.trim()) disagree++;
       }

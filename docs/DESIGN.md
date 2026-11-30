@@ -78,7 +78,7 @@ fine-grained and combinatorial. Mateless keeps one set per side and kind:
 | `wKing`, `bKing` | every square a king may ever stand on | grows |
 | `wBish`, `bBish` | every square a side's bishops may ever stand on | grows |
 | `bTake`, `wTake` | squares where a side may ever take an enemy pawn | grows |
-| `wWall`, `bWall` | a side's pawns the other side can never take, and a frozen king | shrinks |
+| `wWall`, `bWall` | a side's pawns the other side can never take | shrinks |
 
 They feed each other in one cycle: the walls decide which pawns are fixed; a king's reach floods
 from its square, never onto a square that a fixed enemy pawn attacks; the squares where a side
@@ -93,15 +93,17 @@ king never comes next to it. A king has a guaranteed flight when a free square t
 bishops never reach lies beside, above or below it, or when two free squares do, one above or
 below and one beside.
 
-The certificate is tried up to three times: with both kings free, then with the white king, then
-the black king **frozen** on its square (a wall for both sides, which must turn out unable to
-move). A level is tried only when every square around its king holds a pawn or is attacked by
-one; otherwise it would fail its own check anyway.
+What each part buys on the 50,970 locked Lichess rows: without the flights of the mating net
+1,164 are lost, without the bishops 3,563. The twin-bishop guard is needed: without it the
+detector finds 64 false locks (two bishops of one colour can block their own king's flights).
 
-What each part buys on the 50,970 locked Lichess rows: without the frozen-king levels 271 are
-lost, without the flights of the mating net 1,164, without the bishops 3,563. The twin-bishop
-guard is needed: without it the detector finds 64 false locks (two bishops of one colour can
-block their own king's flights).
+Until 30 November 2026 the certificate was also tried with the white king, then the black king,
+**frozen** on its square: a wall for both sides, which had to turn out unable to move, tried only
+when every square around that king holds a pawn or is attacked by one. On chasolver's list of
+19 November it proved 276 rows that the detector does not prove with both kings free; the search
+proves 129 of them, and 147 are left unproven. Those are its whole yield, and it was the hardest
+part of the detector to read and to check, so the fast version, and #916, leave it out; the full
+version keeps it.
 
 ### Fast, and the same fixed point
 
@@ -112,8 +114,7 @@ each reach to its end against the walls of the pass; a pass that finds the walls
 pawns as they were stops at once. The cones and the bishops' reaches are computed once, at the
 end. The cones and the capture squares are occluded fills (Kogge-Stone, three shifts each); both
 kings flood in one loop. On Lichess locks the cycle runs one full pass and one that stops at once
-(growing every set by one step per pass takes ~11 passes); 99.5% of the locks are proven at the
-first level.
+(growing every set by one step per pass takes ~11 passes).
 
 The Rust engine keeps the plain loop as `lock_test_reference`; on 14.1 million side-positions the
 two give the same verdict (`rust/examples/lockcheck.rs`). Per call, on a lock (Rust): ~53 ns with
@@ -278,12 +279,12 @@ positions closes all 36, the largest at 7,950 positions ([RESULTS.md](RESULTS.md
 ## 8. Both sides in one pass
 
 A game's two flags and a dead position need the answer for both sides. Much of the work is the
-same: a level of the lock detector does not depend on which side is flagged (only its mating net
+same: the lock detector's fixed point does not depend on which side is flagged (only its mating net
 does), and the two searches generate the same moves in the same order until a static test proves
 one side and not the other, a mate fails one side only, or one side's search is over.
 
-- `lockTest2` / `cannotMate2` (Rust `lock_test2`, `cannot_mate2`): a level once, its net per side;
-  a side is proven at the first level that does not leak to it.
+- `lockTest2` / `cannotMate2` (Rust `lock_test2`, `cannot_mate2`): the fixed point once, its net
+  per side.
 - `Domino.run2`: both searches in one walk. A move is made once for both; each side pays its own
   budget and keeps its own bit in the set of positions met (one probe, two bits). A side that fails
   stops as its own search would.

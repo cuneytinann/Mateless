@@ -8,10 +8,8 @@
    square that a pawn which can never move attacks. The pawns that can never move are those
    blocked by a wall: a pawn the other side can never take. The squares where a side may take a
    pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
-   pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
-   king of the side asked about can reach a square the other side attacks where it has no sure
-   flight. It is tried with both kings free, then with each king frozen on its square (a wall for
-   both sides) when every square around that king is held or attacked by a pawn.
+   pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+   about can reach a square the other side attacks where it has no sure flight.
 
    A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
    possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -114,44 +112,34 @@ function twinBishops(b) { return count(b & DARK) > 1 || count(b & ~DARK) > 1; }
 export function cannotBeMated(p, white) {
   if (p.others || p.enPassant) return false;
   if (twinBishops(p.whiteBishops) || twinBishops(p.blackBishops)) return false;
-  if (!leaks(p, white, 0n)) return true;
-  // A king may be frozen only if every square around it is held or attacked by a pawn.
-  const held = p.whitePawns | p.blackPawns | sideways(north(p.whitePawns) | south(p.blackPawns));
-  for (const king of [p.whiteKing, p.blackKing])
-    if ((zone(king) & no(king) & no(held)) === 0n && !leaks(p, white, king)) return true;
-  return false;
+  return !leaks(p, white);
 }
 
-/** Does the structure leak to the king asked about, with the king `frozen` frozen (0: none)? */
-function leaks(p, white, frozen) {
+/** Does the structure leak to the king asked about? */
+function leaks(p, white) {
   const wp = p.whitePawns, bp = p.blackPawns, wk = p.whiteKing, bk = p.blackKing;
-  const frozenWhite = (frozen & wk) !== 0n;
-  const frozenBlack = !frozenWhite && frozen !== 0n;
-  const nearFrozenBlack = frozenBlack ? zone(bk) : 0n;
-  const nearFrozenWhite = frozenWhite ? zone(wk) : 0n;
 
   // Quick: the pawns' paths against the first walls already show a promotion or a capture.
-  let wCone = fillNorth(wp, no((bp & no(wk)) | frozen));
-  let bCone = fillSouth(bp, no((wp & no(bk)) | frozen));
+  let wCone = fillNorth(wp, no(bp & no(wk)));
+  let bCone = fillSouth(bp, no(wp & no(bk)));
   if ((wCone & RANK_8) | (bCone & RANK_1) | (north(sideways(wCone)) & bCone)) return true;
 
   // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
   let wFixed = wp, bFixed = bp;  // pawns that can never move      (shrink)
   let wKing = wk, bKing = bk;    // squares each king may reach    (grow)
   let wTake = wk, bTake = bk;    // squares where a side may take an enemy pawn (grow)
-  let wWall = ALL, bWall = ALL;  // pawns the other side can never take, and the frozen king
+  let wWall = ALL, bWall = ALL;  // pawns the other side can never take
   for (;;) {
     const lastWWall = wWall, lastBWall = bWall;
-    wWall = (wp & no(bTake)) | frozen;
-    bWall = (bp & no(wTake)) | frozen;
+    wWall = wp & no(bTake);
+    bWall = bp & no(wTake);
     const newWFixed = wFixed & wWall & south(bWall | wFixed);
     const newBFixed = bFixed & bWall & north(wWall | bFixed);
     if (wWall === lastWWall && bWall === lastBWall && newWFixed === wFixed && newBFixed === bFixed)
       break;
-    // Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-    // the frozen king.
-    const wMask = no(newWFixed | sideways(south(newBFixed)) | nearFrozenBlack);
-    const bMask = no(newBFixed | sideways(north(newWFixed)) | nearFrozenWhite);
+    // Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+    const wMask = no(newWFixed | sideways(south(newBFixed)));
+    const bMask = no(newBFixed | sideways(north(newWFixed)));
     let newWKing = wKing, newBKing = bKing;
     for (;;) {
       const a = newWKing | (zone(newWKing) & wMask);
@@ -160,8 +148,6 @@ function leaks(p, white, frozen) {
       newWKing = a;
       newBKing = d;
     }
-    if ((frozenWhite && newWKing !== wk) || (frozenBlack && newBKing !== bk))
-      return true;   // the frozen king can move
     // A side may take a pawn where its king goes, and on any square a pawn may walk into.
     let t = bTake | newBKing;
     const newBTake = t | south(fillSouth(t & no(bWall), no(bWall)));

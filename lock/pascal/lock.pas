@@ -8,10 +8,8 @@
   square that a pawn which can never move attacks. The pawns that can never move are those
   blocked by a wall: a pawn the other side can never take. The squares where a side may take a
   pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
-  pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
-  king of the side asked about can reach a square the other side attacks where it has no sure
-  flight. It is tried with both kings free, then with each king frozen on its square (a wall for
-  both sides) when every square around that king is held or attacked by a pawn.
+  pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+  about can reach a square the other side attacks where it has no sure flight.
 
   A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
   possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -137,37 +135,24 @@ begin
   Result := (Count(b and Dark) > 1) or (Count(b and not Dark) > 1);
 end;
 
-function Leaks(const p: TPieces; white: Boolean; frozen: QWord): Boolean; forward;
+function Leaks(const p: TPieces; white: Boolean): Boolean; forward;
 
 function CannotBeMated(const p: TPieces; white: Boolean): Boolean;
-var
-  held: QWord;
-  kings: array[0..1] of QWord;
-  i: Integer;
 begin
   if (p.Others <> 0) or p.EnPassant then Exit(False);
   if TwinBishops(p.WhiteBishops) or TwinBishops(p.BlackBishops) then Exit(False);
-  if not Leaks(p, white, 0) then Exit(True);
-  // A king may be frozen only if every square around it is held or attacked by a pawn.
-  held := p.WhitePawns or p.BlackPawns or Sideways(North(p.WhitePawns) or South(p.BlackPawns));
-  kings[0] := p.WhiteKing;
-  kings[1] := p.BlackKing;
-  for i := 0 to 1 do
-    if ((Zone(kings[i]) and not kings[i] and not held) = 0) and not Leaks(p, white, kings[i]) then Exit(True);
-  Result := False;
+  Result := not Leaks(p, white);
 end;
 
-{ Does the structure leak to the king asked about, with the king `frozen` frozen (0: none)? }
-function Leaks(const p: TPieces; white: Boolean; frozen: QWord): Boolean;
+{ Does the structure leak to the king asked about? }
+function Leaks(const p: TPieces; white: Boolean): Boolean;
 var
   wp, bp, wk, bk: QWord;
-  frozenWhite, frozenBlack: Boolean;
-  nearFrozenBlack, nearFrozenWhite: QWord;
   wCone, bCone: QWord;
   wFixed, bFixed: QWord;  // pawns that can never move      (shrink)
   wKing, bKing: QWord;    // squares each king may reach    (grow)
   wTake, bTake: QWord;    // squares where a side may take an enemy pawn (grow)
-  wWall, bWall: QWord;    // pawns the other side can never take, and the frozen king
+  wWall, bWall: QWord;    // pawns the other side can never take
   lastWWall, lastBWall, newWFixed, newBFixed, wMask, bMask, newWKing, newBKing: QWord;
   a, d, t, newBTake, newWTake: QWord;
   changed: Boolean;
@@ -175,14 +160,9 @@ var
   attack, reach, free, spare, flight: QWord;
 begin
   wp := p.WhitePawns; bp := p.BlackPawns; wk := p.WhiteKing; bk := p.BlackKing;
-  frozenWhite := (frozen and wk) <> 0;
-  frozenBlack := not frozenWhite and (frozen <> 0);
-  if frozenBlack then nearFrozenBlack := Zone(bk) else nearFrozenBlack := 0;
-  if frozenWhite then nearFrozenWhite := Zone(wk) else nearFrozenWhite := 0;
-
   // Quick: the pawns' paths against the first walls already show a promotion or a capture.
-  wCone := FillNorth(wp, not ((bp and not wk) or frozen));
-  bCone := FillSouth(bp, not ((wp and not bk) or frozen));
+  wCone := FillNorth(wp, not (bp and not wk));
+  bCone := FillSouth(bp, not (wp and not bk));
   if ((wCone and Rank8) or (bCone and Rank1) or (North(Sideways(wCone)) and bCone)) <> 0 then Exit(True);
 
   // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
@@ -193,16 +173,15 @@ begin
   while True do
   begin
     lastWWall := wWall; lastBWall := bWall;
-    wWall := (wp and not bTake) or frozen;
-    bWall := (bp and not wTake) or frozen;
+    wWall := wp and not bTake;
+    bWall := bp and not wTake;
     newWFixed := wFixed and wWall and South(bWall or wFixed);
     newBFixed := bFixed and bWall and North(wWall or bFixed);
     if (wWall = lastWWall) and (bWall = lastBWall) and (newWFixed = wFixed) and (newBFixed = bFixed) then
       Break;
-    // Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-    // the frozen king.
-    wMask := not (newWFixed or Sideways(South(newBFixed)) or nearFrozenBlack);
-    bMask := not (newBFixed or Sideways(North(newWFixed)) or nearFrozenWhite);
+    // Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+    wMask := not (newWFixed or Sideways(South(newBFixed)));
+    bMask := not (newBFixed or Sideways(North(newWFixed)));
     newWKing := wKing; newBKing := bKing;
     while True do
     begin
@@ -212,8 +191,6 @@ begin
       newWKing := a;
       newBKing := d;
     end;
-    if (frozenWhite and (newWKing <> wk)) or (frozenBlack and (newBKing <> bk)) then
-      Exit(True);  // the frozen king can move
     // A side may take a pawn where its king goes, and on any square a pawn may walk into.
     t := bTake or newBKing;
     newBTake := t or South(FillSouth(t and not bWall, not bWall));

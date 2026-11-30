@@ -48,14 +48,12 @@ code{font:.88em var(--mono);background:var(--sunk);padding:1px 5px;border-radius
 .chip.at{outline:2px solid var(--hi);outline-offset:1px}
 .arr{color:var(--faint);font-size:11px;margin:0 4px}
 /* the chain: links joined by small rings; a broken link tilts and the ring after it is cut */
-.chip.lk,.chip.calc,.chip.branch{border-radius:999px;border-width:2px;padding:4px 7px}
+.chip.lk,.chip.calc{border-radius:999px;border-width:2px;padding:4px 7px}
 .chip.calc{border-style:dotted;color:var(--dim)}
-.chip.branch{border-style:dashed;margin-left:4px}
 .chip.lk.bad{transform:rotate(-6deg)}
 .chip.lk.off,.chip.calc.off{transform:translateY(3px)}
 .jt{flex:none;width:10px;height:8px;margin:0 -2px;border:2px solid rgba(91,181,164,.6);border-radius:999px;position:relative;z-index:1;background:var(--ground)}
 .jt.off{opacity:.3;border-color:var(--dim);transform:translateY(3px)}
-.jt.br{margin-left:4px}
 .jt.cut{border-color:transparent;background:none;width:16px}
 .jt.cut::before,.jt.cut::after{content:'';position:absolute;top:-4px;width:2px;height:12px;background:var(--bad);border-radius:1px;transform:rotate(28deg)}
 .jt.cut::before{left:3px}.jt.cut::after{right:3px}
@@ -192,7 +190,7 @@ svg.months{width:100%;height:auto;display:block}
   #flow .who .wl{display:none}
   #flow .who{margin-right:6px}
   .chip{font-size:11.5px;gap:3px}
-  .chip.lk,.chip.calc,.chip.branch{padding:3px 5px}
+  .chip.lk,.chip.calc{padding:3px 5px}
   .chip.pre,.chip.result{padding:4px 5px}
   .jt{width:8px}
   .arr{margin:0 3px}
@@ -200,7 +198,7 @@ svg.months{width:100%;height:auto;display:block}
 @media (max-width:1040px) and (min-width:901px){
   .chip{font-size:11px}
   .arr{margin:0 2px}
-  .chip.lk,.chip.calc,.chip.branch{padding:3px 4px}
+  .chip.lk,.chip.calc{padding:3px 4px}
   .chip.pre,.chip.result{padding:4px 4px}
   .jt{width:6px}
   #flow{padding-left:12px;padding-right:12px}
@@ -269,6 +267,8 @@ svg.months{width:100%;height:auto;display:block}
 package chess
 package mateless
 
+import scala.annotation.tailrec
+
 /** Mateless's lock detector: pawns, kings and bishops form a structure that no series of legal
   * moves can open, so the flagged side can never be mated (FIDE 5.2.2, 6.9).
   *
@@ -276,16 +276,16 @@ package mateless
   * squares it may ever stand on) is grown from its square, never onto a square that a pawn which
   * can never move attacks; the pawns that can never move are those blocked by a wall, a pawn the
   * other side can never take; the squares where a side may take a pawn grow from its king's reach;
-  * and so on to a fixed point. The structure leaks if a pawn can promote or capture, a frozen king
-  * can move, a bishop can reach a pawn's path, or the flagged king can reach a square the other
-  * side attacks where it has no guaranteed flight. It is tried with both kings free, then with each
-  * king frozen on its square (a wall for both sides) when no square around it is free.
+  * and so on to a fixed point. The structure leaks if a pawn can promote or capture, a bishop can
+  * reach a pawn's path, or the flagged king can reach a square the other side attacks where it has
+  * no guaranteed flight.
   *
   * A knight, rook or queen on the board, two bishops of one side on squares of one colour, or an
   * en passant square fails it at once. Sound, not complete: a structure it passes can never be
   * opened; one it fails may still be dead.
   *
-  * Squares as in scalachess (a1 = 0, h8 = 63): the sets are the raw Longs of chess.Bitboard.
+  * Squares as in scalachess (a1 = 0, h8 = 63): the sets are the raw Longs of chess.Bitboard. Each
+  * loop is a tail-recursive function on Longs.
   */
 object Lock:
 
@@ -305,22 +305,28 @@ object Lock:
   private inline def count(w: Long): Int = java.lang.Long.bitCount(w)
 
   /** Every square reachable from g by steps north (south) through squares of p. */
-  private inline def fillNorth(g0: Long, p0: Long): Long =
-    var g = g0
-    var p = p0
-    g |= p & (g << 8)
-    p &= p << 8
-    g |= p & (g << 16)
-    p &= p << 16
-    g | (p & (g << 32))
-  private inline def fillSouth(g0: Long, p0: Long): Long =
-    var g = g0
-    var p = p0
-    g |= p & (g >>> 8)
-    p &= p >>> 8
-    g |= p & (g >>> 16)
-    p &= p >>> 16
-    g | (p & (g >>> 32))
+  private inline def fillNorth(g: Long, p: Long): Long =
+    val g1 = g | (p & (g << 8))
+    val p1 = p & (p << 8)
+    val g2 = g1 | (p1 & (g1 << 16))
+    val p2 = p1 & (p1 << 16)
+    g2 | (p2 & (g2 << 32))
+  private inline def fillSouth(g: Long, p: Long): Long =
+    val g1 = g | (p & (g >>> 8))
+    val p1 = p & (p >>> 8)
+    val g2 = g1 | (p1 & (g1 >>> 16))
+    val p2 = p1 & (p1 >>> 16)
+    g2 | (p2 & (g2 >>> 32))
+
+  /** Every square a king may reach from k, one step at a time through squares of m. */
+  @tailrec private def kingReach(k: Long, m: Long): Long =
+    val a = k | (zone(k) & m)
+    if a == k then k else kingReach(a, m)
+
+  /** Every square a bishop may reach from b, one diagonal step at a time through squares of m. */
+  @tailrec private def bishopReach(b: Long, m: Long): Long =
+    val a = b | (diagonal(b) & m)
+    if a == b then b else bishopReach(a, m)
 
   private inline def twinBishops(b: Long): Boolean = count(b & Dark) > 1 || count(b & ~Dark) > 1
 
@@ -331,122 +337,89 @@ object Lock:
     else
       val wb = (b.bishops & b.white).value
       val bb = (b.bishops & b.black).value
-      if twinBishops(wb) || twinBishops(bb) || pos.enPassantSquare.isDefined then false
-      else
-        val wp = (b.pawns & b.white).value
-        val bp = (b.pawns & b.black).value
-        val wk = (b.kings & b.white).value
-        val bk = (b.kings & b.black).value
-        !leaks(wp, bp, wk, bk, wb, bb, flagged, 0L) || {
-          val held = wp | bp | sideways(north(wp) | south(bp))
-          ((zone(wk) & ~wk & ~held) == 0 && !leaks(wp, bp, wk, bk, wb, bb, flagged, wk)) ||
-          ((zone(bk) & ~bk & ~held) == 0 && !leaks(wp, bp, wk, bk, wb, bb, flagged, bk))
-        }
+      !twinBishops(wb) && !twinBishops(bb) && pos.enPassantSquare.isEmpty &&
+      !leaks(
+        (b.pawns & b.white).value,
+        (b.pawns & b.black).value,
+        (b.kings & b.white).value,
+        (b.kings & b.black).value,
+        wb,
+        bb,
+        flagged
+      )
 
-  /** Does the structure leak to the flagged king, with king `fr` frozen (0: none)? */
-  private def leaks(
-      wp: Long,
-      bp: Long,
-      wk: Long,
-      bk: Long,
-      wb: Long,
-      bb: Long,
-      flagged: Color,
-      fr: Long
-  ): Boolean =
-    val frozenWhite = (fr & wk) != 0
-    val frozenBlack = !frozenWhite && fr != 0
-    val nearFrozenBlack = if frozenBlack then zone(bk) else 0L
-    val nearFrozenWhite = if frozenWhite then zone(wk) else 0L
-    // Quick reject with the first walls (the capture squares are only the kings' squares yet).
-    val wc0 = fillNorth(wp, ~((bp & ~wk) | fr))
-    val bc0 = fillSouth(bp, ~((wp & ~bk) | fr))
-    if ((wc0 & Rank8) | (bc0 & Rank1)) != 0 || (north(sideways(wc0)) & bc0) != 0 then true
-    else
-      // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
-      var wFixed = wp
-      var bFixed = bp
-      var wKing = wk
-      var bKing = bk
-      var wTake = wk
-      var bTake = bk
-      var wWall = -1L
-      var bWall = -1L
-      var leak = false
-      var done = false
-      while !done do
-        val pw = wWall
-        val pb = bWall
-        wWall = (wp & ~bTake) | fr
-        bWall = (bp & ~wTake) | fr
-        val nwFixed = wFixed & wWall & south(bWall | wFixed)
-        val nbFixed = bFixed & bWall & north(wWall | bFixed)
-        if wWall == pw && bWall == pb && nwFixed == wFixed && nbFixed == bFixed then done = true
-        else
-          // Both kings' reaches, flooded against their masks.
-          val mw = ~(nwFixed | sideways(south(nbFixed)) | nearFrozenBlack)
-          val mb = ~(nbFixed | sideways(north(nwFixed)) | nearFrozenWhite)
-          var nwKing = wKing
-          var nbKing = bKing
-          var stable = false
-          while !stable do
-            val a = nwKing | (zone(nwKing) & mw)
-            val d = nbKing | (zone(nbKing) & mb)
-            if a == nwKing && d == nbKing then stable = true
-            else
-              nwKing = a
-              nbKing = d
-          if (frozenWhite && nwKing != wk) || (frozenBlack && nbKing != bk) then
-            leak = true // the frozen king can move
-            done = true
-          else
-            val tb = bTake | nbKing
-            val nbTake = tb | south(fillSouth(tb & ~bWall, ~bWall))
-            val tw = wTake | nwKing
-            val nwTake = tw | north(fillNorth(tw & ~wWall, ~wWall))
-            val changed = (nwFixed ^ wFixed) | (nbFixed ^ bFixed) | (nwKing ^ wKing) | (nbKing ^ bKing) |
-              (nbTake ^ bTake) | (nwTake ^ wTake)
-            wFixed = nwFixed
-            bFixed = nbFixed
-            wKing = nwKing
-            bKing = nbKing
-            wTake = nwTake
-            bTake = nbTake
-            if changed == 0 then done = true
-      if leak then true
+  /** Does the structure leak to the flagged king? */
+  private def leaks(wp: Long, bp: Long, wk: Long, bk: Long, wb: Long, bb: Long, flagged: Color): Boolean =
+
+    // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
+    // pw, pb: the walls of the pass before (-1 before the first).
+    @tailrec def cycle(
+        pw: Long,
+        pb: Long,
+        wFixed: Long,
+        bFixed: Long,
+        wKing: Long,
+        bKing: Long,
+        wTake: Long,
+        bTake: Long
+    ): Boolean =
+      val wWall = wp & ~bTake
+      val bWall = bp & ~wTake
+      val nwFixed = wFixed & wWall & south(bWall | wFixed)
+      val nbFixed = bFixed & bWall & north(wWall | bFixed)
+      if wWall == pw && bWall == pb && nwFixed == wFixed && nbFixed == bFixed then
+        settled(wWall, bWall, wFixed, bFixed, wKing, bKing)
       else
-        // The pawns' cones (the squares they may still reach) and the bishops' reaches, once.
-        val wCone = fillNorth(wp, ~bWall)
-        val bCone = fillSouth(bp, ~wWall)
-        if ((wCone & Rank8) | (bCone & Rank1)) != 0 then true // a pawn can promote
-        else if (north(sideways(wCone)) & bCone) != 0 then true // a pawn can capture
-        else
-          var wBish = wb
-          var bBish = bb
-          if (wBish | bBish) != 0 then
-            val m = ~(wFixed | bFixed)
-            var stable = false
-            while !stable do
-              val a = wBish | (diagonal(wBish) & m)
-              val d = bBish | (diagonal(bBish) & m)
-              if a == wBish && d == bBish then stable = true
-              else
-                wBish = a
-                bBish = d
-          if (diagonal(wBish) & bCone) != 0 || (diagonal(bBish) & wCone) != 0 then
-            true // a bishop meets a pawn's path
-          else
-            // The mating net: can the flagged king be caught by the other side's pawns and bishops?
-            val attack =
-              if flagged.white then diagonal(bBish) | sideways(south(bCone))
-              else diagonal(wBish) | sideways(north(wCone))
-            val reach = if flagged.white then wKing else bKing
-            val free =
-              if flagged.white then ~(wCone | zone(bKing) | attack) else ~(bCone | zone(wKing) | attack)
-            val spare = free & ~(if flagged.white then wBish else bBish)
-            val flight =
-              sideways(spare) | north(spare) | south(spare) | ((north(free) | south(free)) & sideways(free))
-            (attack & reach & ~flight) != 0
+        val nwKing = kingReach(wKing, ~(nwFixed | sideways(south(nbFixed))))
+        val nbKing = kingReach(bKing, ~(nbFixed | sideways(north(nwFixed))))
+        val tb = bTake | nbKing
+        val nbTake = tb | south(fillSouth(tb & ~bWall, ~bWall))
+        val tw = wTake | nwKing
+        val nwTake = tw | north(fillNorth(tw & ~wWall, ~wWall))
+        if nwFixed == wFixed && nbFixed == bFixed && nwKing == wKing && nbKing == bKing &&
+          nbTake == bTake && nwTake == wTake
+        then settled(wWall, bWall, wFixed, bFixed, wKing, bKing)
+        else cycle(wWall, bWall, nwFixed, nbFixed, nwKing, nbKing, nwTake, nbTake)
+
+    // At the fixed point: the pawns' cones (the squares they may still reach), then the bishops' reaches.
+    def settled(wWall: Long, bWall: Long, wFixed: Long, bFixed: Long, wKing: Long, bKing: Long): Boolean =
+      val wCone = fillNorth(wp, ~bWall)
+      val bCone = fillSouth(bp, ~wWall)
+      ((wCone & Rank8) | (bCone & Rank1)) != 0 || // a pawn can promote
+      (north(sideways(wCone)) & bCone) != 0 || { // a pawn can capture
+        val m = ~(wFixed | bFixed)
+        val wBish = bishopReach(wb, m)
+        val bBish = bishopReach(bb, m)
+        (diagonal(wBish) & bCone) != 0 || (diagonal(bBish) & wCone) != 0 || // a bishop meets a pawn's path
+        netLeaks(wCone, bCone, wKing, bKing, wBish, bBish, flagged)
+      }
+
+    // Quick reject with the first walls (the capture squares are only the kings' squares yet).
+    val wc0 = fillNorth(wp, ~(bp & ~wk))
+    val bc0 = fillSouth(bp, ~(wp & ~bk))
+    ((wc0 & Rank8) | (bc0 & Rank1)) != 0 || (north(sideways(wc0)) & bc0) != 0 ||
+    cycle(-1L, -1L, wp, bp, wk, bk, wk, bk)
+
+  /** The mating net: can the flagged king be caught by the other side's pawns and bishops? */
+  private def netLeaks(
+      wCone: Long,
+      bCone: Long,
+      wKing: Long,
+      bKing: Long,
+      wBish: Long,
+      bBish: Long,
+      flagged: Color
+  ): Boolean =
+    val attack =
+      if flagged.white then diagonal(bBish) | sideways(south(bCone))
+      else diagonal(wBish) | sideways(north(wCone))
+    val reach = if flagged.white then wKing else bKing
+    val free =
+      if flagged.white then ~(wCone | zone(bKing) | attack) else ~(bCone | zone(wKing) | attack)
+    val spare = free & ~(if flagged.white then wBish else bBish)
+    val flight =
+      sideways(spare) | north(spare) | south(spare) | ((north(free) | south(free)) & sideways(free))
+    (attack & reach & ~flight) != 0
 </script>
 <script type="text/plain" id="pos">
 80
@@ -526,39 +499,35 @@ object Lock:
   }
   const twinBishops = b => count(b & DARK) > 1 || count(b & not(DARK)) > 1;
 
-  /* One level of the certificate (fr: the frozen king's square, 0n for none), with its passes. */
-  function leaks(s, flagged, fr, quick) {
+  /* The certificate, with its passes. */
+  function leaks(s, flagged, quick) {
     const { wp, bp, wk, bk, wb, bb } = s;
-    const out = { frozen: fr === 0n ? 'none' : (fr & wk) ? 'white' : 'black', rounds: [], leak: null };
-    const frozenWhite = (fr & wk) !== 0n;
-    const frozenBlack = !frozenWhite && fr !== 0n;
-    const nearFrozenBlack = frozenBlack ? zone(bk) : 0n;
-    const nearFrozenWhite = frozenWhite ? zone(wk) : 0n;
+    const out = { rounds: [], leak: null };
     // Quick reject with the first walls (the capture squares are only the kings' squares yet). A shortcut that never
     // changes an answer: the deck leaves it out until its Speed section, whose slides turn it on.
     if (quick) {
-      const wc0 = fillNorth(wp, not((bp & not(wk)) | fr));
-      const bc0 = fillSouth(bp, not((wp & not(bk)) | fr));
+      const wc0 = fillNorth(wp, not(bp & not(wk)));
+      const bc0 = fillSouth(bp, not(wp & not(bk)));
       out.quick = { wCone: wc0, bCone: bc0 };
       if ((wc0 & RANK_8) | (bc0 & RANK_1)) { out.leak = 'quick: a pawn can promote'; return out; }
       if (north(sideways(wc0)) & bc0) { out.leak = 'quick: two pawns can meet'; return out; }
     }
 
     let wFixed = wp, bFixed = bp, wKing = wk, bKing = bk, wTake = wk, bTake = bk;
-    let wWall = M, bWall = M, leak = false, done = false;
+    let wWall = M, bWall = M, done = false;
     out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, start: true });
     while (!done) {
       const pw = wWall, pb = bWall;
-      wWall = (wp & not(bTake)) | fr;
-      bWall = (bp & not(wTake)) | fr;
+      wWall = wp & not(bTake);
+      bWall = bp & not(wTake);
       const nwFixed = wFixed & wWall & south(bWall | wFixed);
       const nbFixed = bFixed & bWall & north(wWall | bFixed);
       if (wWall === pw && bWall === pb && nwFixed === wFixed && nbFixed === bFixed) {
         done = true;
         out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, stable: true });
       } else {
-        const mw = not(nwFixed | sideways(south(nbFixed)) | nearFrozenBlack);
-        const mb = not(nbFixed | sideways(north(nwFixed)) | nearFrozenWhite);
+        const mw = not(nwFixed | sideways(south(nbFixed)));
+        const mb = not(nbFixed | sideways(north(nwFixed)));
         let nwKing = wKing, nbKing = bKing, steps = 0;
         for (;;) {
           const a = nwKing | (zone(nwKing) & mw);
@@ -566,25 +535,18 @@ object Lock:
           if (a === nwKing && d === nbKing) break;
           nwKing = a; nbKing = d; steps++;
         }
-        if ((frozenWhite && nwKing !== wk) || (frozenBlack && nbKing !== bk)) {
-          leak = true; done = true;
-          out.rounds.push({ wWall, bWall, wFixed: nwFixed, bFixed: nbFixed, wKing: nwKing, bKing: nbKing,
-                            wTake, bTake, mw, mb, steps });
-        } else {
-          const tb = bTake | nbKing;
-          const nbTake = tb | south(fillSouth(tb & not(bWall), not(bWall)));
-          const tw = wTake | nwKing;
-          const nwTake = tw | north(fillNorth(tw & not(wWall), not(wWall)));
-          const changed = (nwFixed ^ wFixed) | (nbFixed ^ bFixed) | (nwKing ^ wKing) | (nbKing ^ bKing) |
-            (nbTake ^ bTake) | (nwTake ^ wTake);
-          wFixed = nwFixed; bFixed = nbFixed; wKing = nwKing; bKing = nbKing; wTake = nwTake; bTake = nbTake;
-          out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, mw, mb, steps });
-          if (changed === 0n) done = true;
-        }
+        const tb = bTake | nbKing;
+        const nbTake = tb | south(fillSouth(tb & not(bWall), not(bWall)));
+        const tw = wTake | nwKing;
+        const nwTake = tw | north(fillNorth(tw & not(wWall), not(wWall)));
+        const changed = (nwFixed ^ wFixed) | (nbFixed ^ bFixed) | (nwKing ^ wKing) | (nbKing ^ bKing) |
+          (nbTake ^ bTake) | (nwTake ^ wTake);
+        wFixed = nwFixed; bFixed = nbFixed; wKing = nwKing; bKing = nbKing; wTake = nwTake; bTake = nbTake;
+        out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, mw, mb, steps });
+        if (changed === 0n) done = true;
       }
     }
     out.final = { wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake };
-    if (leak) { out.leak = 'the frozen king can move'; return out; }
     // The pawns' cones (the squares they may still reach) and the bishops' reaches, once.
     const wCone = fillNorth(wp, not(bWall));
     const bCone = fillSouth(bp, not(wWall));
@@ -616,24 +578,15 @@ object Lock:
     return out;
   }
 
-  /* The whole detector: the gates, then up to three levels. s: { wp, bp, wk, bk, wb, bb, others, ep }
-     (others: any knight, rook or queen; ep: an en passant capture is possible). flagged: 'w' | 'b'. */
+  /* The whole detector: the gates, then the certificate. s: { wp, bp, wk, bk, wb, bb, others, ep }
+     (others: any knight, rook or queen; ep: an en passant capture is possible). flagged: 'w' | 'b'.
+     level: the certificate with its passes (null when a gate fails). */
   function trace(s, flagged, quick) {
-    if (s.others) return { gate: 'a knight, rook or queen is on the board', levels: [], proved: false };
-    if (twinBishops(s.wb) || twinBishops(s.bb)) return { gate: 'two bishops of one side on one colour', levels: [], proved: false };
-    if (s.ep) return { gate: 'an en passant capture is possible', levels: [], proved: false };
-    const levels = [];
-    const first = leaks(s, flagged, 0n, quick);
-    levels.push(first);
-    if (!first.leak) return { gate: null, levels, proved: true, level: first };
-    const held = s.wp | s.bp | sideways(north(s.wp) | south(s.bp));
-    for (const k of [s.wk, s.bk]) {
-      if (zone(k) & not(k) & not(held)) { levels.push({ frozen: k === s.wk ? 'white' : 'black', skipped: true, held }); continue; }
-      const lv = leaks(s, flagged, k, quick);
-      levels.push(lv);
-      if (!lv.leak) return { gate: null, levels, proved: true, level: lv };
-    }
-    return { gate: null, levels, proved: false };
+    if (s.others) return { gate: 'a knight, rook or queen is on the board', level: null, proved: false };
+    if (twinBishops(s.wb) || twinBishops(s.bb)) return { gate: 'two bishops of one side on one colour', level: null, proved: false };
+    if (s.ep) return { gate: 'an en passant capture is possible', level: null, proved: false };
+    const level = leaks(s, flagged, quick);
+    return { gate: null, level, proved: !level.leak };
   }
 
   /* The sets of a FEN's board field (no other parsing: the page asks mateless.js for the rest). */
@@ -682,14 +635,14 @@ const TX = {
   brand: 'the lock detector, step by step', white: 'White', black: 'Black', askedFor: 'asked for', yes: 'yes', no: 'no', start: 'start',
   inPlay: 'In play', atEnd: 'Flag · resign',
   n_auto: 'existing rules', n_clock: 'clock < 2', n_variant: 'variant', n_nrq: 'N·R·Q', n_twin: 'twins', n_ep: 'e.p.',
-  n_quick: 'quick', n_cycle: 'sets', n_cones: 'pawns', n_bish: 'bishops', n_net: 'net', n_lv: 'frozen king', n_other: 'other side', n_end: 'draw', n_flag: 'flag · resign',
-  b_pass: 'passes', b_fail: 'stops: no lock', b_out: 'dead · outside the scope', b_lock: 'lock', b_dead: 'dead: drawn', b_drawn: 'drawn', b_end: 'drawn by another rule', b_one: 'one side locked', b_go: 'the game goes on', b_win: 'mate possible', b_skip: 'not asked', b_l1: 'level 1: no',
+  n_quick: 'quick', n_cycle: 'sets', n_cones: 'pawns', n_bish: 'bishops', n_net: 'net', n_other: 'other side', n_end: 'draw', n_flag: 'flag · resign',
+  b_pass: 'passes', b_fail: 'stops: no lock', b_out: 'dead · outside the scope', b_lock: 'lock', b_dead: 'dead: drawn', b_drawn: 'drawn', b_end: 'drawn by another rule', b_one: 'one side locked', b_go: 'the game goes on', b_win: 'mate possible', b_skip: 'not asked',
   c_this: 'this step', c_ok: 'passed', c_bad: 'stops here', thMove: 'move', thClock: 'clock', thAsked: 'asked?', thAns: 'answer',
   r_skip: 'not asked', r_dead: 'lock, both sides: drawn', r_wait: 'en passant: waits', r_one: 'lock for {0} only', r_no: 'no lock: {0}',
-  why: { 'quick: a pawn can promote': 'a pawn can promote', 'a pawn can promote': 'a pawn can promote', 'quick: two pawns can meet': 'a pawn can take', 'two pawns can meet (a capture)': 'a pawn can take', 'the frozen king can move': 'the frozen king moves', "a bishop meets a pawn's path": 'a bishop reaches a pawn', 'the flagged king may be mated': 'mate possible', 'a knight, rook or queen is on the board': 'a piece on the board', 'two bishops of one side on one colour': 'twin bishops', 'an en passant capture is possible': 'en passant' },
+  why: { 'quick: a pawn can promote': 'a pawn can promote', 'a pawn can promote': 'a pawn can promote', 'quick: two pawns can meet': 'a pawn can take', 'two pawns can meet (a capture)': 'a pawn can take', "a bishop meets a pawn's path": 'a bishop reaches a pawn', 'the flagged king may be mated': 'mate possible', 'a knight, rook or queen is on the board': 'a piece on the board', 'two bishops of one side on one colour': 'twin bishops', 'an en passant capture is possible': 'en passant' },
   nRound: 'Fixed pawns: White {0}, Black {1} · king reach: White {2}, Black {3} squares', nStable: 'Nothing changed in this pass: the fixed point.',
   nProm: '{0} can reach {1}.', nMeet: '{0} and {1} touch on a diagonal.', nBish: 'The {0} bishop on {1} reaches {2}.', nNetOk: '{0} attacked squares in reach, each with a flight.', nNetNone: 'Nothing can ever attack a square of this king’s reach.', nNetBad: 'Caught: {0}.',
-  legKW: 'white king’s reach', legKB: 'black king’s reach', legCW: 'white pawn’s cone', legCB: 'black pawn’s cone', legFix: 'fixed pawn', legTake: 'pawn the other side could take', legBish: 'bishop’s reach', legAtt: 'attacked square', legFl: 'free square around the king', legSpare: 'free; own bishop never there', legFree: 'free; own bishop could be there', legFlNet: 'attacked, with a sure flight', legCaught: 'attacked, no sure flight', legBad: 'what breaks it', legFr: 'frozen king', legThW: 'white pawn attacks: no black king', legThB: 'black pawn attacks: no white king', legThBoth: 'both attack', legHeld: 'held square', legMove: 'last move', legBishW: 'white bishop’s reach', legBishB: 'black bishop’s reach', codeBtn: 'Code', clockL: 'halfmove clock', isAsked: 'asked', replay: 'Play again', pause: 'Pause',
+  legKW: 'white king’s reach', legKB: 'black king’s reach', legCW: 'white pawn’s cone', legCB: 'black pawn’s cone', legFix: 'fixed pawn', legTake: 'pawn the other side could take', legBish: 'bishop’s reach', legAtt: 'attacked square', legSpare: 'free; own bishop never there', legFree: 'free; own bishop could be there', legFlNet: 'attacked, with a sure flight', legCaught: 'attacked, no sure flight', legBad: 'what breaks it', legThW: 'white pawn attacks: no black king', legThB: 'black pawn attacks: no white king', legThBoth: 'both attack', legMove: 'last move', legBishW: 'white bishop’s reach', legBishB: 'black bishop’s reach', codeBtn: 'Code', clockL: 'halfmove clock', isAsked: 'asked', replay: 'Play again', pause: 'Pause',
   f_kind: 'Kind', f_games: 'Games', f_today: 'Lichess today', f_play: '#916 in play', f_flag: '#916 + flag', f_rows: ['Insufficient material', 'Lock', 'Forced lines', 'Not proven by Mateless'], f_total: 'Total',
   f_right: 'Scored right, of 204,484', f_src: 'chasolver’s list, January 2013 – October 2026 · today: the rules of scalachess 18.1.0',
   f_months: ['August', 'September', 'October'], f_s1: 'drawn late, after a lock', f_s2: 'lost on time in a lock', f_ratio: '{0} : 1', f_mhead: 'Rated Lichess games, 2026', f_month: 'Month',
@@ -699,14 +652,14 @@ const TX = {
   brand: 'kilit dedektörü, adım adım', white: 'Beyaz', black: 'Siyah', askedFor: 'sorulan', yes: 'evet', no: 'hayır', start: 'başlangıç',
   inPlay: 'Oyun içi', atEnd: 'Bayrak · terk',
   n_auto: 'mevcut kurallar', n_clock: 'sayaç < 2', n_variant: 'varyant', n_nrq: 'A·K·V', n_twin: 'ikiz fil', n_ep: 'g. alma',
-  n_quick: 'ön eleme', n_cycle: 'kümeler', n_cones: 'piyonlar', n_bish: 'filler', n_net: 'mat ağı', n_lv: 'donmuş şah', n_other: 'öbür taraf', n_end: 'berabere', n_flag: 'bayrak · terk',
-  b_pass: 'geçer', b_fail: 'durur: kilit yok', b_out: 'ölü · kapsam dışı', b_lock: 'kilit', b_dead: 'ölü: berabere', b_drawn: 'berabere', b_end: 'başka kuralla berabere', b_one: 'tek taraf kilitli', b_go: 'oyun sürer', b_win: 'mat mümkün', b_skip: 'sorulmaz', b_l1: '1. seviye: hayır',
+  n_quick: 'ön eleme', n_cycle: 'kümeler', n_cones: 'piyonlar', n_bish: 'filler', n_net: 'mat ağı', n_other: 'öbür taraf', n_end: 'berabere', n_flag: 'bayrak · terk',
+  b_pass: 'geçer', b_fail: 'durur: kilit yok', b_out: 'ölü · kapsam dışı', b_lock: 'kilit', b_dead: 'ölü: berabere', b_drawn: 'berabere', b_end: 'başka kuralla berabere', b_one: 'tek taraf kilitli', b_go: 'oyun sürer', b_win: 'mat mümkün', b_skip: 'sorulmaz',
   c_this: 'bu adım', c_ok: 'geçti', c_bad: 'burada durur', thMove: 'hamle', thClock: 'sayaç', thAsked: 'soruluyor mu?', thAns: 'cevap',
   r_skip: 'sorulmuyor', r_dead: 'iki taraf kilit: berabere', r_wait: 'geçerken alma: bekler', r_one: 'yalnız {0} için kilit', r_no: 'kilit yok: {0}',
-  why: { 'quick: a pawn can promote': 'bir piyon terfi edebilir', 'a pawn can promote': 'bir piyon terfi edebilir', 'quick: two pawns can meet': 'bir piyon alabilir', 'two pawns can meet (a capture)': 'bir piyon alabilir', 'the frozen king can move': 'donmuş şah hareket ediyor', "a bishop meets a pawn's path": 'fil bir piyona ulaşıyor', 'the flagged king may be mated': 'mat mümkün', 'a knight, rook or queen is on the board': 'tahtada taş var', 'two bishops of one side on one colour': 'ikiz fil', 'an en passant capture is possible': 'geçerken alma' },
+  why: { 'quick: a pawn can promote': 'bir piyon terfi edebilir', 'a pawn can promote': 'bir piyon terfi edebilir', 'quick: two pawns can meet': 'bir piyon alabilir', 'two pawns can meet (a capture)': 'bir piyon alabilir', "a bishop meets a pawn's path": 'fil bir piyona ulaşıyor', 'the flagged king may be mated': 'mat mümkün', 'a knight, rook or queen is on the board': 'tahtada taş var', 'two bishops of one side on one colour': 'ikiz fil', 'an en passant capture is possible': 'geçerken alma' },
   nRound: 'Hareketsiz piyonlar: Beyaz {0}, Siyah {1} · şah erişimi: Beyaz {2}, Siyah {3} kare', nStable: 'Bu geçişte hiçbir şey değişmedi: sabit nokta.',
   nProm: '{0}, {1} karesine ulaşabilir.', nMeet: '{0} ile {1} çaprazda değiyor.', nBish: '{1} karesindeki {0} fil {2} karesine ulaşıyor.', nNetOk: 'Erişimde {0} saldırı karesi, hepsinin kaçışı var.', nNetNone: 'Bu şahın erişimindeki hiçbir kareye asla saldırılamaz.', nNetBad: 'Yakalanan: {0}.',
-  legKW: 'beyaz şahın erişimi', legKB: 'siyah şahın erişimi', legCW: 'beyaz piyonun konisi', legCB: 'siyah piyonun konisi', legFix: 'hareketsiz piyon', legTake: 'rakibin alabileceği piyon', legBish: 'filin erişimi', legAtt: 'saldırı altındaki kare', legFl: 'şahın çevresinde serbest kare', legSpare: 'serbest; kendi fili asla gelemez', legFree: 'serbest; kendi fili gelebilir', legFlNet: 'saldırı altında, kaçışı güvenceli', legCaught: 'saldırı altında, güvenceli kaçış yok', legBad: 'kıran şey', legFr: 'donmuş şah', legThW: 'beyaz piyon saldırır: siyah şah giremez', legThB: 'siyah piyon saldırır: beyaz şah giremez', legThBoth: 'ikisi de saldırır', legHeld: 'tutulmuş kare', legMove: 'son hamle', legBishW: 'beyaz filin erişimi', legBishB: 'siyah filin erişimi', codeBtn: 'Kod', clockL: 'yarım hamle sayacı', isAsked: 'soruluyor', replay: 'Baştan oynat', pause: 'Durdur',
+  legKW: 'beyaz şahın erişimi', legKB: 'siyah şahın erişimi', legCW: 'beyaz piyonun konisi', legCB: 'siyah piyonun konisi', legFix: 'hareketsiz piyon', legTake: 'rakibin alabileceği piyon', legBish: 'filin erişimi', legAtt: 'saldırı altındaki kare', legSpare: 'serbest; kendi fili asla gelemez', legFree: 'serbest; kendi fili gelebilir', legFlNet: 'saldırı altında, kaçışı güvenceli', legCaught: 'saldırı altında, güvenceli kaçış yok', legBad: 'kıran şey', legThW: 'beyaz piyon saldırır: siyah şah giremez', legThB: 'siyah piyon saldırır: beyaz şah giremez', legThBoth: 'ikisi de saldırır', legMove: 'son hamle', legBishW: 'beyaz filin erişimi', legBishB: 'siyah filin erişimi', codeBtn: 'Kod', clockL: 'yarım hamle sayacı', isAsked: 'soruluyor', replay: 'Baştan oynat', pause: 'Durdur',
   f_kind: 'Sınıf', f_games: 'Oyun', f_today: 'Lichess bugün', f_play: '#916 oyun içi', f_flag: '#916 + bayrak', f_rows: ['Yetersiz malzeme', 'Kilit', 'Zorunlu diziler', 'Mateless’in ispatlamadığı'], f_total: 'Toplam',
   f_right: 'Doğru sonuçlanan, 204.484 içinde', f_src: 'chasolver’ın listesi, Ocak 2013 – Ekim 2026 · bugün: scalachess 18.1.0’ın kuralları',
   f_months: ['Ağustos', 'Eylül', 'Ekim'], f_s1: 'kilitten sonra, geç berabere', f_s2: 'kilitte süreden kayıp', f_ratio: '{0} : 1', f_mhead: 'Puanlı Lichess oyunları, 2026', f_month: 'Ay',
@@ -753,16 +706,13 @@ function readFen(fen) {
 function stepsOf(t) {
   const out = [{ k: 'gates', fail: !!t.gate, li: 0 }];
   if (t.gate) { out.push({ k: 'verdict' }); return out; }
-  t.levels.forEach((lv, n) => {
-    if (lv.skipped) { out.push({ k: 'skip', lv, n }); return; }
-    if (n > 0) out.push({ k: 'freeze', lv, n });
+  [t.level].forEach((lv, n) => {
     /* lockviz.js's leak, read exactly: which question failed */
-    const lk = lv.leak || '', quick = lk.startsWith('quick:'), frozen = lk === 'the frozen king can move',
+    const lk = lv.leak || '', quick = lk.startsWith('quick:'),
           cone = lk === 'a pawn can promote' || lk === 'two pawns can meet (a capture)', bish = lk === "a bishop meets a pawn's path", net = lk === 'the flagged king may be mated';
     if (lv.quick) { out.push({ k: 'quick', lv, n, fail: quick }); if (quick) return; }
     const rs = lv.rounds.filter(r => !r.start);
-    rs.forEach((r, j) => out.push({ k: 'round', lv, n, r, j: j + 1, of: rs.length, fail: frozen && j === rs.length - 1 }));
-    if (frozen) return;
+    rs.forEach((r, j) => out.push({ k: 'round', lv, n, r, j: j + 1, of: rs.length, fail: false }));
     out.push({ k: 'cones', lv, n, fail: cone });
     if (cone) return;
     out.push({ k: 'bishops', lv, n, fail: bish });
@@ -866,12 +816,10 @@ function drawBoard(P, g) {
 }
 /* the bishops that stand on one colour with another bishop of their side */
 function twinSet(s) { let out = 0n; for (const b of [s.wb, s.bb]) for (const c of [b & V.DARK, b & ~V.DARK & V.M]) if (V.count(c) > 1) out |= c; return out; }
-function frozenSq(lv, P) { return lv.frozen === 'white' ? sqs(P.s.wk)[0] : lv.frozen === 'black' ? sqs(P.s.bk)[0] : -1; }
 function paint(stp) {
   const P = st.P, U = $('under'), O = $('over'), s = P.s;
   U.textContent = ''; O.textContent = '';
-  const lv = stp.lv || (stp.k === 'verdict' && st.t.proved ? st.t.level : null), fz = lv ? frozenSq(lv, P) : -1;   /* a proof at a frozen level shows its frozen king */
-  if (fz >= 0) { O.appendChild(ring(fz, COL.ink, 4, '6 7', 46)); O.appendChild(label(fz, '❄', COL.ink)); }
+  const lv = stp.lv || (stp.k === 'verdict' && st.t.proved ? st.t.level : null);
   const kingRegions = r => { U.appendChild(region(r.wKing, COL.w, 'rgba(94,200,255,.20)', 3)); U.appendChild(region(r.bKing, COL.b, 'rgba(255,180,84,.18)', 9)); };
   const fixedRings = r => { for (const i of sqs(r.wFixed)) O.appendChild(ring(i, COL.w, 6)); for (const i of sqs(r.bFixed)) O.appendChild(ring(i, COL.b, 6)); };
   switch (stp.k) {
@@ -894,7 +842,6 @@ function paint(stp) {
       kingRegions(r); fixedRings(r); O.appendChild(threats(r, P));
       for (const i of sqs(s.wp & ~r.wWall & V.M)) O.appendChild(ring(i, COL.bad, 4, '7 6', 38));
       for (const i of sqs(s.bp & ~r.bWall & V.M)) O.appendChild(ring(i, COL.bad, 4, '7 6', 38));
-      if (stp.fail && fz >= 0) for (const i of sqs((lv.frozen === 'white' ? r.wKing : r.bKing) & ~bit(fz) & V.M)) O.appendChild(badSq(i));
       break; }
     case 'bishops': {
       const fin = lv.final, b = lv.bishops;
@@ -914,13 +861,6 @@ function paint(stp) {
         O.appendChild(el('rect', Object.assign({ x: X(i) + 9, y: Y(i) + 9, width: S - 18, height: S - 18, rx: 8, fill: 'none', stroke: COL.ok, 'stroke-width': 4, class: 'fade' }, has(n.spare, i) ? {} : { 'stroke-dasharray': '10 7' })));
       for (const i of sqs(n.caught)) O.appendChild(badSq(i));
       break; }
-    case 'freeze': case 'skip': {
-      const k = lv.frozen === 'white' ? sqs(s.wk)[0] : sqs(s.bk)[0];
-      if (stp.k === 'skip') { const held = lv.held, around = V.zone(bit(k)) & ~bit(k) & ~held & V.M; O.appendChild(ring(k, COL.ink, 4, '6 7', 46)); for (const i of sqs(around)) O.appendChild(dot(i, COL.ok, 14)); }
-      else { O.appendChild(ring(k, COL.ink, 5, '6 7', 46)); O.appendChild(label(k, '❄', COL.ink));
-        const held = s.wp | s.bp | V.sideways(V.north(s.wp) | V.south(s.bp));
-        for (const i of sqs(V.zone(bit(k)) & ~bit(k) & held & V.M)) U.appendChild(el('rect', { x: X(i) + 6, y: Y(i) + 6, width: S - 12, height: S - 12, rx: 8, fill: 'none', stroke: COL.ink, 'stroke-width': 3, 'stroke-dasharray': '8 6', class: 'fade' })); }
-      break; }
     case 'verdict': {
       const t = st.t;
       if (t.proved) { const L = t.level; kingRegions(L.final); fixedRings(L.final); U.appendChild(cones(P, L.cones.wCone, L.cones.bCone, L.final.wFixed | L.final.bFixed)); }
@@ -937,7 +877,6 @@ const SECS = [
   { id: 'trig', name: ['Trigger', 'Tetik'] },
   { id: 'scope', name: ['Scope', 'Kapsam'] },
   { id: 'struct', name: ['Structure', 'Yapı'] },
-  { id: 'frozen', name: ['Frozen kings', 'Donmuş şahlar'] },
   { id: 'answer', name: ['Answer', 'Cevap'] },
   { id: 'end', name: ['Flag · resign', 'Bayrak · terk'] },
   { id: 'speed', name: ['Speed', 'Hız'] },
@@ -967,7 +906,6 @@ const FEN = {
   bishop: '8/3bk3/2p1p3/1pPpPp1p/pP1P1PpP/P5P1/3K4/8 w - - 0 1',
   bishbr: '3k4/8/p1p1p1p1/P1P1P1P1/1b1K4/8/8/8 w - - 0 70',
   wall: '8/1p6/4k3/1P1p2p1/1p1P2P1/1P1K4/8/8 w - - 0 46',
-  frozen: '8/8/8/4k3/8/1B4p1/6Pp/7K w - - 0 1',
   oneW: '4k1b1/7p/p1pBp1pP/P1P1P1P1/8/3K4/8/8 w - - 1 61',
   oneB: '4k1b1/7p/p1pBp1pP/P1P1P1P1/8/8/2K5/8 b - - 2 61',
   look: '8/8/6R1/1p1p1k2/1P1Pp3/4P1p1/6P1/6K1 b - - 2 42',
@@ -982,31 +920,31 @@ const DECK = [
          '<p>Puanlı bir hızlı oyun, 10+0. Son 38 hamlesinde yalnız şahlar oynadı: piyonlar kilitli, hiçbiri bir daha oynayamaz ya da alınamaz ve iki taraf da asla mat edemez. Sonra Siyahın süresi bitti ve Lichess oyunu Beyazın galibiyeti saydı.</p><p>FIDE kurallarına göre pozisyon kilitlendiği anda ölüydü (5.2.2) ve orada bayrak düşmesi beraberliktir (6.9). scalachess yetersiz malzemeyi zaten berabere sayıyor, kilidi saymıyor.</p>'] },
 { sec: 'prob', fig: 'table', noflow: true, code: null,
   title: ['Today, and with #916', 'Bugün ve #916 ile'],
-  text: ['<p>chasolver’s list holds 204,484 rated Lichess games lost on time from January 2013 to October 2026 although the winner could never mate. With today’s rules (scalachess 18.1.0), 146,711 of them would be scored right; with #916, 199,163 in play and 199,419 with the flag check.</p><p>The lock is the gap: today only 141 of its 52,609 games come out right. Insufficient material has long been drawn, and #821’s one-half-move look-ahead covers most forced lines. From 7 September to 31 October 2026, with #821 live, 1,054 games were still lost on time wrongly; 981 of them (93%) in a lock.</p>',
-         '<p>chasolver’ın listesinde Ocak 2013 – Ekim 2026 arasında, kazanan asla mat edemeyecekken süreden kaybedilmiş 204.484 puanlı Lichess oyunu var. Bugünkü kurallarla (scalachess 18.1.0) bunların 146.711’i doğru sonuçlanır; #916 ile oyun içinde 199.163, bayrak denetimiyle 199.419.</p><p>Açık kilitte: bugün 52.609 oyunun yalnız 141’i doğru sonuçlanıyor. Yetersiz malzeme çoktan berabere sayılıyor; zorunlu dizilerin çoğunu #821’in bir yarım hamlelik ileri bakışı kapsıyor. #821 devredeyken, 7 Eylül – 31 Ekim 2026 arasında hâlâ 1.054 oyun yanlışlıkla süreden kaybedildi; 981’i (%93) kilitte.</p>'] },
+  text: ['<p>chasolver’s list holds 204,484 rated Lichess games lost on time from January 2013 to October 2026 although the winner could never mate. With today’s rules (scalachess 18.1.0), 146,711 of them would be scored right; with #916, 199,028 in play and 199,269 with the flag check.</p><p>The lock is the gap: today none of its 52,333 games comes out right. Insufficient material has long been drawn, and #821’s one-half-move look-ahead covers most forced lines. From 7 September to 31 October 2026, with #821 live, 1,054 games were still lost on time wrongly; 979 of them (93%) in a lock.</p>',
+         '<p>chasolver’ın listesinde Ocak 2013 – Ekim 2026 arasında, kazanan asla mat edemeyecekken süreden kaybedilmiş 204.484 puanlı Lichess oyunu var. Bugünkü kurallarla (scalachess 18.1.0) bunların 146.711’i doğru sonuçlanır; #916 ile oyun içinde 199.028, bayrak denetimiyle 199.269.</p><p>Açık kilitte: bugün 52.333 oyunun hiçbiri doğru sonuçlanmıyor. Yetersiz malzeme çoktan berabere sayılıyor; zorunlu dizilerin çoğunu #821’in bir yarım hamlelik ileri bakışı kapsıyor. #821 devredeyken, 7 Eylül – 31 Ekim 2026 arasında hâlâ 1.054 oyun yanlışlıkla süreden kaybedildi; 979’u (%93) kilitte.</p>'] },
 { sec: 'prob', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 99]] }, badge: 'dead',
   title: ['How Mateless’s lock detector works', 'Mateless’in kilit dedektörü nasıl çalışır'],
-  text: ['<p>Mateless has two versions; this is the fast one: <code>Lock.scala</code>, 181 lines, as proposed in scalachess #916. It reads the pieces only: no move is generated, nothing is searched. If every question holds, one side can never be mated; if both sides are locked, the position is dead.</p><p class="hint">← → to move, C to show or hide the code. The chain above follows the code: every link must hold, and a single ✗ breaks it; the outlined link is this slide’s.</p>',
-         '<p>Mateless’in iki sürümü var; bu hızlı olanı: scalachess #916’da önerilen 181 satırlık <code>Lock.scala</code>. Yalnız taşlara bakar: hamle üretmez, arama yapmaz. Bütün sorular tutarsa bir taraf asla mat edilemez; iki taraf da kilitliyse pozisyon ölüdür.</p><p class="hint">← → ile ilerle, C ile kodu göster ya da gizle. Üstteki zincir kodu izler: her halka tutmalı, tek bir ✗ zinciri kırar; çerçeveli halka bu slaytınki.</p>'] },
+  text: ['<p>Mateless has two versions; this is the fast one: <code>Lock.scala</code>, 156 lines, as proposed in scalachess #916. It reads the pieces only: no move is generated, nothing is searched. If every question holds, one side can never be mated; if both sides are locked, the position is dead.</p><p class="hint">← → to move, C to show or hide the code. The chain above follows the code: every link must hold, and a single ✗ breaks it; the outlined link is this slide’s.</p>',
+         '<p>Mateless’in iki sürümü var; bu hızlı olanı: scalachess #916’da önerilen 156 satırlık <code>Lock.scala</code>. Yalnız taşlara bakar: hamle üretmez, arama yapmaz. Bütün sorular tutarsa bir taraf asla mat edilemez; iki taraf da kilitliyse pozisyon ölüdür.</p><p class="hint">← → ile ilerle, C ile kodu göster ya da gizle. Üstteki zincir kodu izler: her halka tutmalı, tek bir ✗ zinciri kırar; çerçeveli halka bu slaytınki.</p>'] },
 { sec: 'prob', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 92], [101, 103], [118, 119]] }, badge: 'dead',
   title: ['Two places in scalachess', 'scalachess’te iki yer'],
   text: ['<p><b>In play</b>, after every move, <code>autoDraw</code> asks <code>lockedOut</code>: a lock for both sides ends the game at once, drawn (FIDE 5.2.2): see <i>Trigger</i>.</p><p><b>At the end</b>, when a flag falls or a player resigns, <code>opponentHasInsufficientMaterial</code> and <code>playerHasInsufficientMaterial</code> ask it: a side that can never be mated cannot lose (FIDE 6.9). With #821’s look-ahead this also covers a lock that is still one half-move away: see <i>Flag · resign</i>.</p>',
          '<p><b>Oyun içinde</b>, her hamleden sonra <code>autoDraw</code>, <code>lockedOut</code>’u sorar: iki taraf için kilit oyunu o anda berabere bitirir (FIDE 5.2.2): <i>Tetik</i> bölümü.</p><p><b>Oyun biterken</b>, bayrak düştüğünde ya da bir oyuncu terk ettiğinde onu <code>opponentHasInsufficientMaterial</code> ve <code>playerHasInsufficientMaterial</code> sorar: asla mat edilemeyecek taraf kaybedemez (FIDE 6.9). #821’in ileri bakışıyla bir yarım hamle sonra kurulacak kilit de kapsanır: <i>Bayrak · terk</i> bölümü.</p>'] },
 
 /* ── the idea ── */
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[1, 22]] }, badge: 'dead',
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[1, 24]] }, badge: 'dead',
   title: ['A certificate, not a search', 'Arama değil, sertifika'],
   text: ['<p>Instead of trying moves, the detector builds sets of squares: the walls, the pawns that stay put for good (rings), where each king can ever stand (shaded), where each pawn can ever go (cones). Together they are a certificate for this position.</p>',
          '<p>Dedektör hamle denemek yerine kare kümeleri kurar: duvarlar, yerinden hiç ayrılmayacak piyonlar (halkalar), her şahın durabileceği her yer (gölgeli), her piyonun gidebileceği her yer (koniler). Bunlar birlikte bu pozisyonun sertifikasıdır.</p>'] },
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[98, 98], [109, 116]] }, badge: 'dead',
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[88, 88], [100, 105]] }, badge: 'dead',
   title: ['Induction: true now, true after every move', 'Tümevarım: şimdi doğru, her hamleden sonra doğru'],
   text: ['<p>The sets hold now. Every legal move keeps them: a pawn stays in its cone, a king in its reach, a bishop on its diagonals, and a wall stays a wall because nothing can ever reach it to take it. So they hold after any series of moves: by induction, forever.</p>',
          '<p>Kümeler şimdi tutuyor. Her yasal hamle onları korur: piyon konisinde, şah erişiminde, fil çaprazlarında kalır; duvar duvar olarak kalır, çünkü onu almak için hiçbir şey ona ulaşamaz. Demek ki her hamle dizisinden sonra da tutarlar: tümevarımla, sonsuza kadar.</p>'] },
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[170, 181]] }, badge: 'dead',
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[137, 156]] }, badge: 'dead',
   title: ['Deduction: from the rules to “no mate”', 'Tümden gelim: kurallardan “mat yok”a'],
   text: ['<p>Each set follows from the rules: pawns never go back, a king never steps onto an attacked square, a blocked pawn stays blocked while its blocker stays. From the sets follows the answer: every square where the king could be checked keeps a flight. Sound: it never calls an open position locked.</p>',
          '<p>Her küme kurallardan çıkar: piyon geri gitmez, şah saldırılan kareye basmaz, önü kapalı piyon önündeki durdukça kapalı kalır. Kümelerden de cevap çıkar: şahın şah çekilebileceği her karenin bir kaçışı var. Sağlam: açık bir pozisyona asla kilit demez.</p>'] },
-{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[22, 57]] },
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[24, 65]] },
   title: ['Bitboards: the building blocks', 'Bitboard’lar: yapı taşları'],
   text: ['<p>A set of squares is one 64-bit number, a1 = 0 to h8 = 63, as in scalachess. <code>north</code> and <code>south</code> shift by a rank; <code>sideways</code> by a file, masking the edges; <code>zone</code> is a square and its eight neighbours; <code>diagonal</code> its four diagonal neighbours. <code>fillNorth</code> and <code>fillSouth</code> give everything straight ahead through allowed squares: the cones on the board. <code>Dark</code> splits the colours for <code>twinBishops</code>.</p>',
          '<p>Bir kare kümesi tek bir 64 bitlik sayıdır; scalachess’teki gibi a1 = 0’dan h8 = 63’e. <code>north</code> ve <code>south</code> bir sıra kaydırır; <code>sideways</code> kenarları maskeleyerek bir dikey; <code>zone</code> bir kare ve sekiz komşusu; <code>diagonal</code> dört çapraz komşusu. <code>fillNorth</code> ve <code>fillSouth</code> izin verilen karelerden dümdüz ilerideki her şeyi verir: tahtadaki koniler. <code>Dark</code>, <code>twinBishops</code> için renkleri ayırır.</p>'] },
@@ -1040,8 +978,8 @@ const DECK = [
 /* ── in play: the scope, a chain of links (lockable, Lock.scala 59–66) ── */
 { sec: 'scope', fen: FEN.S0, show: { k: 'auto' }, code: null, badge: 'dead',
   title: ['The chain: every link must hold', 'Zincir: her halka tutmalı'],
-  text: ['<p>After a move, if the existing rules have not ended the game, the detector is a chain of yes-or-no questions. A single no breaks it, and the game goes on.</p><ol><li><b>Clock below 2</b>: right after a capture or a pawn move, or one move later.</li><li><b>Variant</b>: Standard, Chess960 or From Position.</li><li><b>No knight, rook or queen</b> on the board.</li><li><b>No twin bishops</b>: no side has two or more bishops on squares of one colour.</li><li><b>No en passant</b> capture possible right now.</li><li><b>Pawns</b>: none can ever promote or take.</li><li><b>Bishops</b>: none can ever reach an enemy pawn’s path.</li><li><b>Mating net</b>: the king is never caught without a flight.</li></ol><p>The chain is built for White, then for Black: if both hold, the position is dead, drawn. Links 6 to 8 have a second branch, a frozen king. When a flag falls, the chain, without the clock, is built for that side alone.</p>',
-         '<p>Bir hamleden sonra, mevcut kurallar oyunu bitirmediyse, dedektör evet/hayır sorularından oluşan bir zincirdir. Tek bir hayır zinciri kırar ve oyun sürer.</p><ol><li><b>Sayaç 2’nin altında</b>: alış ya da piyon hamlesinden hemen sonra, ya da bir hamle sonra.</li><li><b>Varyant</b>: Standart, Chess960 ya da From Position.</li><li><b>At, kale, vezir yok</b>.</li><li><b>İkiz fil yok</b>: hiçbir tarafın aynı renk karelerde iki ya da daha fazla fili yok.</li><li><b>Geçerken alma yok</b>: şu an mümkün değil.</li><li><b>Piyonlar</b>: hiçbiri asla terfi edemez ya da alamaz.</li><li><b>Filler</b>: hiçbiri asla bir rakip piyonun yoluna ulaşamaz.</li><li><b>Mat ağı</b>: şah asla kaçışsız yakalanmaz.</li></ol><p>Zincir önce Beyaz, sonra Siyah için kurulur; ikisi de tutarsa pozisyon ölü, oyun berabere. 6–8. halkaların ikinci kolu donmuş şah. Bayrak düşünce aynı zincir, sayaçsız, yalnız o taraf için kurulur.</p>'] },
+  text: ['<p>After a move, if the existing rules have not ended the game, the detector is a chain of yes-or-no questions. A single no breaks it, and the game goes on.</p><ol><li><b>Clock below 2</b>: right after a capture or a pawn move, or one move later.</li><li><b>Variant</b>: Standard, Chess960 or From Position.</li><li><b>No knight, rook or queen</b> on the board.</li><li><b>No twin bishops</b>: no side has two or more bishops on squares of one colour.</li><li><b>No en passant</b> capture possible right now.</li><li><b>Pawns</b>: none can ever promote or take.</li><li><b>Bishops</b>: none can ever reach an enemy pawn’s path.</li><li><b>Mating net</b>: the king is never caught without a flight.</li></ol><p>The chain is built for White, then for Black: if both hold, the position is dead, drawn. When a flag falls, the chain, without the clock, is built for that side alone.</p>',
+         '<p>Bir hamleden sonra, mevcut kurallar oyunu bitirmediyse, dedektör evet/hayır sorularından oluşan bir zincirdir. Tek bir hayır zinciri kırar ve oyun sürer.</p><ol><li><b>Sayaç 2’nin altında</b>: alış ya da piyon hamlesinden hemen sonra, ya da bir hamle sonra.</li><li><b>Varyant</b>: Standart, Chess960 ya da From Position.</li><li><b>At, kale, vezir yok</b>.</li><li><b>İkiz fil yok</b>: hiçbir tarafın aynı renk karelerde iki ya da daha fazla fili yok.</li><li><b>Geçerken alma yok</b>: şu an mümkün değil.</li><li><b>Piyonlar</b>: hiçbiri asla terfi edemez ya da alamaz.</li><li><b>Filler</b>: hiçbiri asla bir rakip piyonun yoluna ulaşamaz.</li><li><b>Mat ağı</b>: şah asla kaçışsız yakalanmaz.</li></ol><p>Zincir önce Beyaz, sonra Siyah için kurulur; ikisi de tutarsa pozisyon ölü, oyun berabere. Bayrak düşünce aynı zincir, sayaçsız, yalnız o taraf için kurulur.</p>'] },
 { sec: 'scope', fen: FEN.S0, show: { k: 'auto' }, at: 'variant', code: { f: POS, hi: [[94, 99]] }, badge: 'pass',
   title: ['Variant: Standard, Chess960, From Position', 'Varyant: Standart, Chess960, From Position'],
   text: ['<p><code>lockable</code> lets the detector run in these three only. A lock has no rook, so it has no castling either: in Chess960 a lock is exactly the same as in Standard, and the same code answers both.</p>',
@@ -1050,33 +988,33 @@ const DECK = [
   title: ['Other variants: not asked', 'Öbür varyantlar: sorulmaz'],
   text: ['<p>The same pawns in Crazyhouse, with a knight in White’s hand: it can be dropped on any empty square, and the structure is no lock. Other variants change the pieces, the board or the way a game is won, so the detector is not asked there at all.</p>',
          '<p>Aynı piyonlar Crazyhouse’ta, Beyazın elinde bir atla: at boş herhangi bir kareye bırakılabilir, yapı kilit değildir. Öbür varyantlar taşları, tahtayı ya da kazanma yolunu değiştirir; dedektör onlarda hiç sorulmaz.</p>'] },
-{ sec: 'scope', fen: FEN.S0, show: { k: 'gates' }, at: 'nrq', code: { hi: [[59, 63]] }, badge: 'pass',
+{ sec: 'scope', fen: FEN.S0, show: { k: 'gates' }, at: 'nrq', code: { hi: [[67, 71]] }, badge: 'pass',
   title: ['Gate 1: no knight, rook or queen', 'Kapı 1: at, kale, vezir yok'],
   text: ['<p>Line 62 is one OR of three bitboards: the cheapest test, so it comes first, and most positions of a game stop right here. This board has none of them: on to the next gate.</p>',
          '<p>62. satır üç bitboard’un tek bir VEYA’sı: en ucuz test, bu yüzden en başta; bir oyunun pozisyonlarının çoğu tam burada durur. Bu tahtada hiçbiri yok: sıradaki kapıya.</p>'] },
-{ sec: 'scope', fen: FEN.S0N, show: { k: 'gates' }, at: 'nrq', code: { hi: [[59, 62]] }, badge: 'fail', marks: [['arrow', 'f2', 'd3', 'w'], ['arrow', 'd3', 'c5', 'w']],
+{ sec: 'scope', fen: FEN.S0N, show: { k: 'gates' }, at: 'nrq', code: { hi: [[67, 70]] }, badge: 'fail', marks: [['arrow', 'f2', 'd3', 'w'], ['arrow', 'd3', 'c5', 'w']],
   title: ['A free knight, rook or queen: alive', 'Serbest at, kale ya da vezir: canlı'],
   text: ['<p>The knight jumps over the walls (f2–d3–c5…) and can reach the black pawns: the game is alive. A rook or a queen gets through the same way, along an open file or a diagonal. No step of the detector follows such a piece, so it stops at line 62 and proves nothing.</p>',
          '<p>At duvarların üstünden atlar (f2–d3–c5…) ve siyah piyonlara ulaşabilir: oyun canlı. Kale ya da vezir de açık bir dikeyden ya da çaprazdan aynı şekilde geçer. Dedektörün hiçbir adımı böyle bir taşı izlemez; 62. satırda durur ve hiçbir şey ispatlamaz.</p>'] },
-{ sec: 'scope', fen: FEN.bish2, f: 'b', show: { k: 'auto' }, at: 'twin', code: { hi: [[57, 57], [64, 66]] }, badge: 'pass',
+{ sec: 'scope', fen: FEN.bish2, f: 'b', show: { k: 'auto' }, at: 'twin', code: { hi: [[65, 65], [72, 74]] }, badge: 'pass',
   title: ['Gate 2: no twin bishops', 'Kapı 2: ikiz fil yok'],
   text: ['<p>Line 66: no side has two or more bishops on squares of one colour. Here each side has one bishop, on different colours; White’s stands across the wall, among the black pieces. On to the next gate, and in the end this position is dead.</p>',
          '<p>66. satır: hiçbir tarafın aynı renk karelerde iki ya da daha fazla fili yok. Burada her tarafın bir fili var, farklı renklerde; Beyazınki duvarın öbür yanında, siyah taşların arasında. Sıradaki kapıya; sonunda bu pozisyon ölü çıkıyor.</p>'] },
-{ sec: 'scope', fen: FEN.twin, f: 'b', show: { k: 'gates' }, at: 'twin', code: { hi: [[57, 57], [64, 66]] }, badge: 'win', marks: [['ring', 'h8', 'bad'], ['dash', 'g8', 'b'], ['dash', 'h7', 'b'], ['dash', 'f6', 'w']],
+{ sec: 'scope', fen: FEN.twin, f: 'b', show: { k: 'gates' }, at: 'twin', code: { hi: [[65, 65], [72, 74]] }, badge: 'win', marks: [['ring', 'h8', 'bad'], ['dash', 'g8', 'b'], ['dash', 'h7', 'b'], ['dash', 'f6', 'w']],
   title: ['Twin bishops: the gate is right', 'İkiz filler: kapı haklı'],
   text: ['<p>A second light bishop for Black, and mate becomes possible: Kh8, bishops on g8 and h7, and Bf6 is mate. The mating net counts on one bishop per colour, which can block only one of two flights; twins can block both. So line 66 stops here. In a game, twins come only from a promotion.</p>',
          '<p>Siyaha ikinci bir açık renkli fil, ve mat mümkün oluyor: Şh8, filler g8 ve h7’de, ve Ff6 mat. Mat ağı her renkte bir fil varsayar; o fil iki kaçıştan yalnız birini kapatabilir, ikizler ikisini birden kapatır. Bu yüzden 66. satır burada durur. Oyunda ikizler ancak terfiyle olur.</p>'] },
-{ sec: 'scope', fen: FEN.S0ep, show: { k: 'gates' }, at: 'ep', code: { hi: [[64, 66]] }, badge: 'fail', marks: [['arrow', 'f7', 'f5', 'b']],
+{ sec: 'scope', fen: FEN.S0ep, show: { k: 'gates' }, at: 'ep', code: { hi: [[72, 74]] }, badge: 'fail', marks: [['arrow', 'f7', 'f5', 'b']],
   title: ['Gate 3: en passant', 'Kapı 3: geçerken alma'],
   text: ['<p>Black has just played f7-f5: g5xf6 en passant is possible right now, and it would open the structure. The detector reads no moves, so line 66 stops it. Once the right lapses, one move later, the trigger asks again: see <i>Trigger</i>.</p>',
          '<p>Siyah az önce f7-f5 oynadı: g5xf6 geçerken alma şu an mümkün ve yapıyı açar. Dedektör hamle okumaz; 66. satır onu durdurur. Hak bir hamle sonra düşünce tetik yeniden sorar: <i>Tetik</i> bölümü.</p>'] },
 
 /* ── the structure, step by step (no quick reject yet) ── */
-{ sec: 'struct', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[67, 71], [78, 92]] },
-  title: ['One level of the test', 'Testin bir seviyesi'],
-  text: ['<p><code>leaks</code> takes the six sets and the flagged side, and answers whether the structure leaks to that king. Its last argument, <code>fr</code>, is a king that may be frozen in place: 0 for now, and the frozen kings come after the mating net. The steps follow, in the order of the code.</p>',
-         '<p><code>leaks</code> altı kümeyi ve bayrağı düşen tarafı alır ve yapının o şaha sızıp sızmadığını cevaplar. Son argümanı <code>fr</code>, yerinde donmuş olabilecek bir şahtır: şimdilik 0; donmuş şahlar mat ağından sonra geliyor. Adımlar kodun sırasıyla geliyor.</p>'] },
-{ sec: 'struct', fen: FEN.S0, show: { k: 'round', j: 1 }, at: 'cycle', code: { hi: [[97, 147]] },
+{ sec: 'struct', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[75, 86]] },
+  title: ['The test: six sets and a side', 'Test: altı küme ve bir taraf'],
+  text: ['<p><code>leaks</code> takes the six sets and the flagged side, and answers whether the structure leaks to that king. The steps follow, in the order of the code; each loop is a function that calls itself until nothing changes.</p>',
+         '<p><code>leaks</code> altı kümeyi ve bayrağı düşen tarafı alır ve yapının o şaha sızıp sızmadığını cevaplar. Adımlar kodun sırasıyla geliyor; her döngü, hiçbir şey değişmeyene kadar kendini çağıran bir fonksiyon.</p>'] },
+{ sec: 'struct', fen: FEN.S0, show: { k: 'round', j: 1 }, at: 'cycle', code: { hi: [[88, 116], [135, 135]] },
   title: ['The cycle, pass 1', 'Döngü, 1. geçiş'],
   text: ['<p>A <b>wall</b> is a pawn the other side can never take. A pawn is <b>fixed</b> when it stays on its square for good: it is a wall itself, and the square in front holds an enemy wall or one of its own fixed pawns. Each king floods out from its square, never onto one of its own fixed pawns or a square a fixed enemy pawn attacks. So every amber ring is a square the black king can never stand on, and every blue ring one the white king can never stand on.</p>',
          '<p><b>Duvar</b>, rakibin asla alamayacağı piyondur. Piyon, karesinde temelli kalıyorsa <b>hareketsiz</b>dir: kendisi bir duvardır ve önündeki karede bir rakip duvar ya da kendi hareketsiz piyonlarından biri vardır. Her şah kendi karesinden yayılır; kendi hareketsiz piyonlarına ve hareketsiz bir rakip piyonun saldırdığı karelere asla basmaz. Yani her turuncu halka siyah şahın, her mavi halka beyaz şahın asla duramayacağı bir kare.</p>'] },
@@ -1088,7 +1026,7 @@ const DECK = [
   title: ['An open fence: the kings flood', 'Açık çit: şahlar yayılıyor'],
   text: ['<p>Without the a-pawns the fence has a gap. Both kings flood round it, every pawn can be taken some day, so no pawn is a wall and none stays fixed.</p>',
          '<p>a piyonları olmayınca çitte bir boşluk açılıyor. İki şah da onun etrafından yayılıyor, her piyon bir gün alınabilir; hiçbir piyon duvar değil, hiçbiri hareketsiz kalmıyor.</p>'] },
-{ sec: 'struct', fen: FEN.S0, show: { k: 'cones' }, at: 'cones', code: { hi: [[148, 154]] }, badge: 'pass',
+{ sec: 'struct', fen: FEN.S0, show: { k: 'cones' }, at: 'cones', code: { hi: [[118, 123]] }, badge: 'pass',
   title: ['The cones', 'Koniler'],
   text: ['<p>Each pawn’s cone: every square it may still reach, up to the first wall. No cone reaches the last rank, and no two enemy cones touch on a diagonal: no promotion, no capture.</p>',
          '<p>Her piyonun konisi: ilk duvara kadar ulaşabileceği her kare. Hiçbir koni son sıraya varmıyor, hiçbir iki rakip koni çaprazda değmiyor: terfi yok, alış yok.</p>'] },
@@ -1121,29 +1059,11 @@ const DECK = [
   text: ['<p>One more pawn pair on the h-file: beside h8 only g8 is free, and Black’s own bishop can stand there. Kh8, Bg8 and Bf6 is mate: no lock for Black. (White is still locked; what a lock for one side means comes in <i>Flag · resign</i>.)</p>',
          '<p>h dikeyinde bir piyon çifti daha: h8’in yanında yalnız g8 serbest ve Siyahın kendi fili oraya gelebilir. Şh8, Fg8 ve Ff6 mat: Siyah için kilit yok. (Beyaz hâlâ kilitli; tek taraflı kilidin ne anlama geldiği <i>Bayrak · terk</i> bölümünde.)</p>'] },
 
-/* ── frozen kings: the second branch ── */
-{ sec: 'frozen', fen: FEN.frozen, show: { k: 'cones' }, at: 'cones', badge: 'l1',
-  title: ['Level 1 fails', '1. seviye tutmuyor'],
-  text: ['<p>With both kings free, the white king might one day step off h1, and then h2 could promote: the pawns’ link breaks. But can that king ever step off?</p>',
-         '<p>İki şah serbestken beyaz şah bir gün h1’den çıkabilir ve h2 terfi edebilir: piyonlar halkası kırılıyor. Ama o şah hiç çıkabilir mi?</p>'] },
-{ sec: 'frozen', fen: FEN.frozen, show: { k: 'freeze', n: 1 }, at: 'lv', code: { hi: [[72, 76]] },
-  title: ['Level 2: the white king frozen', '2. seviye: beyaz şah donmuş'],
-  text: ['<p>A lock need not cut the board in two with a wall of pawns. It can also shut one king into a corner and leave the rest of the board to the other king: that is the second branch.</p><p>Every square around the white king is held: a pawn stands there or a pawn attacks it. Such a king can never move, so the whole chain is built again with it as a wall for both sides. Line 74 tries this only for a king with no free square around it.</p>',
-         '<p>Kilit tahtayı bir piyon duvarıyla ikiye bölmek zorunda değil. Bir şahı köşeye kapatıp tahtanın geri kalanını öbür şaha da bırakabilir: ikinci kol bu.</p><p>Beyaz şahın çevresindeki her kare tutulmuş: orada bir piyon var ya da bir piyon saldırıyor. Böyle bir şah asla hareket edemez; bütün zincir onu iki taraf için de duvar sayarak yeniden kurulur. 74. satır bunu yalnız çevresinde serbest kare olmayan şah için dener.</p>'] },
-{ sec: 'frozen', fen: FEN.frozen, show: { k: 'auto' }, at: 'lv', code: { hi: [[72, 76]] }, badge: 'dead',
-  title: ['…and with it, a lock', '…ve onunla kilit'],
-  text: ['<p>Frozen on h1, the king is the wall in front of h2: the cycle, the cones and the net all hold, and neither side can ever mate. Both sides are locked: the position is dead.</p><p>The bishop on b3 is why the frozen king matters. Without it, White would have no legal move at all, and the game would already be over by stalemate, a rule checked before the lock. With it, White can move for ever, and only the frozen king shows that the position is dead.</p>',
-         '<p>h1’de donmuş şah, h2’nin önündeki duvar: döngü, koniler ve mat ağı tutuyor; iki taraf da asla mat edemez. İki taraf kilitli: pozisyon ölü.</p><p>Donmuş şahı önemli kılan b3’teki fil. O olmasa Beyazın hiç yasal hamlesi kalmazdı ve oyun, kilitten önce bakılan pat kuralıyla zaten bitmiş olurdu. Fille Beyaz sonsuza kadar oynayabilir ve pozisyonun ölü olduğunu ancak donmuş şah gösterir.</p>'] },
-{ sec: 'frozen', fen: FEN.gap, show: { k: 'skip', n: 1 }, at: 'lv', code: { hi: [[72, 76]] }, badge: 'fail',
-  title: ['No frozen king: no second try', 'Donmuş şah yok: ikinci deneme yok'],
-  text: ['<p>Back to the open fence: level 1 failed, and both kings have free squares around them (green). Levels 2 and 3 are skipped, and the answer is no.</p>',
-         '<p>Açık çite dönelim: 1. seviye tutmadı ve iki şahın da çevresinde serbest kare var (yeşil). 2. ve 3. seviye atlanıyor, cevap hayır.</p>'] },
-
 /* ── the answer in play ── */
 { sec: 'answer', fen: FEN.S0, show: { k: 'auto' }, at: 'other', code: { f: POS, hi: [[86, 92]] }, badge: 'dead',
   title: ['Both sides locked: dead', 'İki taraf da kilitli: ölü'],
-  text: ['<p><code>lockedOut</code> asks White, then Black; thanks to <code>&amp;&amp;</code>, Black only if White holds. Both locked: neither side can ever mate, the position is dead (FIDE 5.2.2), and <code>autoDraw</code> ends the game at once, drawn. Today such games are played on until a repetition or an agreement: about 4,450 a month on Lichess (August–October 2026).</p>',
-         '<p><code>lockedOut</code> önce Beyazı, sonra Siyahı sorar; <code>&amp;&amp;</code> sayesinde Siyahı ancak Beyaz tutarsa. İkisi de kilitli: hiçbir taraf asla mat edemez, pozisyon ölü (FIDE 5.2.2) ve <code>autoDraw</code> oyunu o anda berabere bitirir. Bugün bu oyunlar bir tekrara ya da anlaşmaya kadar oynanıyor: Lichess’te ayda yaklaşık 4.450 (Ağustos–Ekim 2026).</p>'] },
+  text: ['<p><code>lockedOut</code> asks White, then Black; thanks to <code>&amp;&amp;</code>, Black only if White holds. Both locked: neither side can ever mate, the position is dead (FIDE 5.2.2), and <code>autoDraw</code> ends the game at once, drawn. Today such games are played on until a repetition or an agreement: about 4,440 a month on Lichess (August–October 2026).</p>',
+         '<p><code>lockedOut</code> önce Beyazı, sonra Siyahı sorar; <code>&amp;&amp;</code> sayesinde Siyahı ancak Beyaz tutarsa. İkisi de kilitli: hiçbir taraf asla mat edemez, pozisyon ölü (FIDE 5.2.2) ve <code>autoDraw</code> oyunu o anda berabere bitirir. Bugün bu oyunlar bir tekrara ya da anlaşmaya kadar oynanıyor: Lichess’te ayda yaklaşık 4.440 (Ağustos–Ekim 2026).</p>'] },
 
 /* ── flag and resignation: the one-sided lock first ── */
 { sec: 'end', fen: FEN.oneW, show: { k: 'auto' }, at: 'other', code: { f: POS, hi: [[86, 92]] }, badge: 'go',
@@ -1184,25 +1104,25 @@ const DECK = [
   title: ['A shortcut: the quick reject', 'Bir kısayol: ön eleme'],
   text: ['<p>One step of the code was left out so far: lines 93–96. Before the cycle, a quick reject draws the narrowest cones, with every enemy pawn counted as a wall. Later the walls only shrink and the cones only grow, so if even these cones promote or touch, the full answer is no as well. It never changes an answer; it only ends most open positions before the cycle starts. Here nothing stands in front of h2: even its narrowest cone reaches h8.</p>',
          '<p>Kodun bir adımını şimdiye kadar atladık: 93–96. satırlar. Döngüden önce ön eleme en dar konileri çizer; her rakip piyon duvar sayılır. Sonradan duvarlar yalnız azalır, koniler yalnız büyür; bu koniler bile terfi ediyor ya da değiyorsa tam cevap da hayırdır. Hiçbir cevabı değiştirmez; yalnız açık pozisyonların çoğunu döngü başlamadan bitirir. Burada h2’nin önünde hiçbir şey yok: en dar konisi bile h8’e ulaşıyor.</p>'] },
-{ sec: 'speed', quick: true, fen: FEN.S0, show: { k: 'quick' }, num: false, code: { hi: [[39, 55], [93, 96]] },
+{ sec: 'speed', quick: true, fen: FEN.S0, show: { k: 'quick' }, num: false, code: { hi: [[41, 53], [131, 134]] },
   title: ['Fast inside', 'İçeride hızlı'],
-  text: ['<ul><li><b>Quick reject</b> before the cycle: most open positions end there.</li><li><b>Kogge–Stone fills:</b> a pawn’s whole file in three shifts instead of seven.</li><li>Both kings flood in <b>one loop</b>; bishops only if there are any; frozen levels only for a king with no free square.</li><li>A full lock, the slowest case, takes about <b>150–190 ns on the JVM</b>. Per call of <code>autoDraw</code>, the median went from 10.1 to 16.9 ns on positions from openings and from 13.8 to 23.9 ns on endgame positions (JVM 21).</li></ul>',
-         '<ul><li>Döngüden önce <b>ön eleme</b>: açık pozisyonların çoğu orada biter.</li><li><b>Kogge–Stone dolgusu:</b> bir piyonun bütün dikeyi yedi yerine üç kaydırmada.</li><li>İki şah <b>tek döngüde</b> yayılır; filler yalnız varsa; donmuş seviyeler yalnız çevresinde serbest kare olmayan şah için.</li><li>En yavaş durum olan tam bir kilit <b>JVM’de yaklaşık 150–190 ns</b> sürer. <code>autoDraw</code> çağrısı başına ortanca, açılış pozisyonlarında 10,1’den 16,9 ns’ye, oyun sonu pozisyonlarında 13,8’den 23,9 ns’ye çıktı (JVM 21).</li></ul>'] },
+  text: ['<ul><li><b>Quick reject</b> before the cycle: most open positions end there.</li><li><b>Kogge–Stone fills:</b> a pawn’s whole file in three shifts instead of seven.</li><li>Each king’s reach and each side’s bishops grow in a <b>small function that calls itself</b> until nothing grows; a side with no bishop costs one comparison.</li><li>A full lock, the slowest case, takes about <b>150–190 ns on the JVM</b>. Per call of <code>autoDraw</code>, the median went from 10.1 to 16.9 ns on positions from openings and from 13.8 to 23.9 ns on endgame positions (JVM 21).</li></ul>',
+         '<ul><li>Döngüden önce <b>ön eleme</b>: açık pozisyonların çoğu orada biter.</li><li><b>Kogge–Stone dolgusu:</b> bir piyonun bütün dikeyi yedi yerine üç kaydırmada.</li><li>Her şahın erişimi ve her tarafın filleri, hiçbir şey büyümeyene kadar <b>kendini çağıran küçük bir fonksiyonda</b> büyür; filsiz bir taraf tek bir karşılaştırmaya mal olur.</li><li>En yavaş durum olan tam bir kilit <b>JVM’de yaklaşık 150–190 ns</b> sürer. <code>autoDraw</code> çağrısı başına ortanca, açılış pozisyonlarında 10,1’den 16,9 ns’ye, oyun sonu pozisyonlarında 13,8’den 23,9 ns’ye çıktı (JVM 21).</li></ul>'] },
 
 /* ── results ── */
 { sec: 'res', fig: 'months', noflow: true, code: { f: POS, hi: [[86, 92]] },
   title: ['Right results, played on', 'Doğru sonuç, ama geç'],
-  text: ['<p>Many more games end correctly, but late: with no rule for a lock, the players have to agree a draw, repeat moves or reach the 50-move rule. From August to October 2026, 13,352 rated games ended drawn after their position had locked for both sides: about 4,450 a month, eight for every game lost on time in a lock (1,639 in those months). They went on for a median of 14–15 plies; in August and September alone, about 41 hours of clock. With the trigger, each would have ended at the move that locked it.</p>',
-         '<p>Çok daha fazla oyun doğru ama geç bitiyor: kilit için kural olmadığından oyuncular beraberlikte anlaşmak, hamle tekrarlamak ya da 50 hamle kuralına varmak zorunda kalıyor. Ağustos–Ekim 2026’da 13.352 puanlı oyun, pozisyonu iki taraf için kilitlendikten sonra berabere bitti: ayda yaklaşık 4.450, kilitte süreden kaybedilen her oyuna karşı sekiz (o aylarda 1.639). Ortanca 14–15 yarım hamle daha oynandı; yalnız Ağustos ve Eylül’de yaklaşık 41 saatlik saat süresi. Tetikle her biri kilidi kuran hamlede biterdi.</p>'] },
-{ sec: 'res', path: 'flag', fen: FEN.JW, f: 'b', show: { k: 'auto' }, at: 'end', code: { hi: [[4, 18]] }, badge: 'dead', cap: ['Lichess JWwQFgmD, the game we began with', 'Lichess JWwQFgmD, başladığımız oyun'],
+  text: ['<p>Many more games end correctly, but late: with no rule for a lock, the players have to agree a draw, repeat moves or reach the 50-move rule. From August to October 2026, 13,312 rated games ended drawn after their position had locked for both sides: about 4,440 a month, eight for every game lost on time in a lock (1,634 in those months). They went on for a median of 14–15 plies; in August and September alone, about 41 hours of clock. With the trigger, each would have ended at the move that locked it.</p>',
+         '<p>Çok daha fazla oyun doğru ama geç bitiyor: kilit için kural olmadığından oyuncular beraberlikte anlaşmak, hamle tekrarlamak ya da 50 hamle kuralına varmak zorunda kalıyor. Ağustos–Ekim 2026’da 13.312 puanlı oyun, pozisyonu iki taraf için kilitlendikten sonra berabere bitti: ayda yaklaşık 4.440, kilitte süreden kaybedilen her oyuna karşı sekiz (o aylarda 1.634). Ortanca 14–15 yarım hamle daha oynandı; yalnız Ağustos ve Eylül’de yaklaşık 41 saatlik saat süresi. Tetikle her biri kilidi kuran hamlede biterdi.</p>'] },
+{ sec: 'res', path: 'flag', fen: FEN.JW, f: 'b', show: { k: 'auto' }, at: 'end', code: { hi: [[4, 22]] }, badge: 'dead', cap: ['Lichess JWwQFgmD, the game we began with', 'Lichess JWwQFgmD, başladığımız oyun'],
   title: ['Fast in play, full for analysis', 'Oyunda hızlı, analizde tam'],
-  text: ['<p>With #916, the game we began with ends drawn when Black’s flag falls, if not before.</p><p>The fast version is the layer for a game server: sound, small, asked only after a capture or a pawn move, a few hundred nanoseconds at most. The full version keeps growing (boxed pieces, twin bishops, a short search) and belongs to looking back at finished games.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Try your own position</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>',
-         '<p>#916 ile başladığımız oyun, daha önce değilse Siyahın bayrağı düştüğünde berabere biter.</p><p>Hızlı sürüm bir oyun sunucusunun katmanı: sağlam, küçük, yalnız alış ya da piyon hamlesinden sonra sorulur, en çok birkaç yüz nanosaniye. Tam sürüm büyümeye devam ediyor (kutulu taşlar, ikiz filler, kısa bir arama) ve bitmiş oyunlara geriye dönük bakışın aracı.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Kendi pozisyonunu dene</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>'] },
+  text: ['<p>With #916, the game we began with ends drawn when Black’s flag falls, if not before.</p><p>The fast version is the layer for a game server: sound, small, asked only after a capture or a pawn move, a few hundred nanoseconds at most. The full version keeps growing (a king frozen on its square, boxed pieces, twin bishops, a short search) and belongs to looking back at finished games.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Try your own position</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>',
+         '<p>#916 ile başladığımız oyun, daha önce değilse Siyahın bayrağı düştüğünde berabere biter.</p><p>Hızlı sürüm bir oyun sunucusunun katmanı: sağlam, küçük, yalnız alış ya da piyon hamlesinden sonra sorulur, en çok birkaç yüz nanosaniye. Tam sürüm büyümeye devam ediyor (karesinde donmuş şah, kutulu taşlar, ikiz filler, kısa bir arama) ve bitmiş oyunlara geriye dönük bakışın aracı.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Kendi pozisyonunu dene</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>'] },
 ];
 
 /* ───────────── the flow: which questions this position passes, in the order of the code ───────────── */
-const GAME = ['auto', 'clock', 'variant', 'nrq', 'twin', 'ep', 'cycle', 'cones', 'bish', 'net', 'lv', 'other', 'end'];
-const FLAG = ['flag', 'variant', 'nrq', 'twin', 'ep', 'cycle', 'cones', 'bish', 'net', 'lv', 'end'];
+const GAME = ['auto', 'clock', 'variant', 'nrq', 'twin', 'ep', 'cycle', 'cones', 'bish', 'net', 'other', 'end'];
+const FLAG = ['flag', 'variant', 'nrq', 'twin', 'ep', 'cycle', 'cones', 'bish', 'net', 'end'];
 function flowOf(sl, fen) {
   const path = sl.path || 'game', pre = sl.flow || {}, t = st.t, res = {};
   if (sl.noflow) return res;
@@ -1217,14 +1137,12 @@ function flowOf(sl, fen) {
   const g = t.gate || '';
   set('nrq', /knight/.test(g) ? 'bad' : 'ok'); set('twin', /two bishops/.test(g) ? 'bad' : 'ok'); set('ep', /en passant/.test(g) ? 'bad' : 'ok');
   if (!stop) {
-    const lk = t.levels[0].leak || '';
-    const at = lk.startsWith('quick') ? 'cones' : lk === 'the frozen king can move' ? 'cycle' : (lk === 'a pawn can promote' || lk === 'two pawns can meet (a capture)') ? 'cones' : lk === "a bishop meets a pawn's path" ? 'bish' : lk === 'the flagged king may be mated' ? 'net' : '';
+    const lk = t.level.leak || '';
+    const at = lk.startsWith('quick') ? 'cones' : (lk === 'a pawn can promote' || lk === 'two pawns can meet (a capture)') ? 'cones' : lk === "a bishop meets a pawn's path" ? 'bish' : lk === 'the flagged king may be mated' ? 'net' : '';
     let past = false;
     for (const n of ['cycle', 'cones', 'bish', 'net']) { res[n] = past ? 'off' : n === at ? 'bad' : 'ok'; if (n === at) past = true; }
-    if (!lk) res.lv = 'skip';
-    else { const later = t.levels.slice(1), ok = later.some(l => !l.skipped && !l.leak);
-      res.lv = ok ? 'ok' : later.every(l => l.skipped) ? 'skip' : 'bad'; if (!ok) stop = true; }
-  } else for (const n of ['cycle', 'cones', 'bish', 'net', 'lv']) res[n] = 'off';
+    if (lk) stop = true;
+  } else for (const n of ['cycle', 'cones', 'bish', 'net']) res[n] = 'off';
   if (path === 'game') {
     const other = V.trace(st.P.s, st.f === 'w' ? 'b' : 'w', !!sl.quick);
     if (res.auto === 'end') { res.other = 'off'; res.end = 'ok'; }
@@ -1239,16 +1157,16 @@ function drawFlow(sl, res) {
   if (sl.noflow) { $('flow').innerHTML = ''; return; }   /* a figure: no position to follow */
   const path = sl.path || 'game', list = path === 'game' ? GAME : FLAG;
   /* a chain: each yes-or-no question is a link, and one broken link breaks it. Before it, the trigger; the sets are
-     computed, not asked; the frozen king is a second branch; after it, the result */
+     computed, not asked; after it, the result */
   const s = n => res[n] || 'off', at = n => sl.at === n ? ' at' : '';
   let out = `<span class="who"><span class="wl">${path === 'game' ? T('inPlay') : T('atEnd')} · </span>${side(st.f)}</span>`, prev = null;
   for (const n of list) {
     const v = s(n);
     if (n === 'auto' || n === 'flag') { out += `<span class="chip pre ${v}${at(n)}"><span class="m">${MARK[v]}</span>${T('n_' + n)}</span><span class="arr">›</span>`; continue; }
     if (n === 'end') { out += `<span class="arr">→</span><span class="chip result ${v}${at(n)}"><span class="m">${MARK[v]}</span>${T('n_end')}</span>`; continue; }
-    if (prev) { const a = s(prev); out += `<span class="jt ${a === 'bad' ? 'cut' : a === 'off' || v === 'off' ? 'off' : 'ok'}${n === 'lv' ? ' br' : ''}"></span>`; }
-    const kind = n === 'cycle' ? 'calc' : n === 'lv' ? 'branch' : 'lk', mark = n === 'cycle' && v === 'ok' ? '⟳' : MARK[v];
-    out += `<span class="chip ${kind} ${v}${at(n)}"><span class="m">${n === 'lv' ? '↳ ' + mark : mark}</span>${T('n_' + n)}</span>`;
+    if (prev) { const a = s(prev); out += `<span class="jt ${a === 'bad' ? 'cut' : a === 'off' || v === 'off' ? 'off' : 'ok'}"></span>`; }
+    const kind = n === 'cycle' ? 'calc' : 'lk', mark = n === 'cycle' && v === 'ok' ? '⟳' : MARK[v];
+    out += `<span class="chip ${kind} ${v}${at(n)}"><span class="m">${mark}</span>${T('n_' + n)}</span>`;
     prev = n;
   }
   $('flow').innerHTML = out;
@@ -1277,9 +1195,9 @@ function fileLines(id) {
   const first = id === 'pos' ? +raw.shift() : 1, state = { doc: false };
   return (FILES[id] = raw.map((s, k) => ({ n: first + k, html: hlLine(s, state) })));
 }
-const LOCKMARK = { nrq: [62], twin: [66], ep: [66], cycle: [116], cones: [153, 154], bish: [168], net: [181] };
+const LOCKMARK = { nrq: [70], twin: [74], ep: [74], cycle: [104, 113], cones: [122, 123], bish: [127], net: [156] };
 const POSMARK = { auto: [86], clock: [92], variant: [99], other: [92] };
-const STEPLINES = { gates: [[59, 66]], quick: [[93, 96]], round: [[109, 147]], cones: [[150, 154]], bishops: [[155, 169]], net: [[170, 181]], freeze: [[72, 76]], skip: [[72, 76]], verdict: [[72, 76]] };
+const STEPLINES = { gates: [[67, 74]], quick: [[131, 134]], round: [[99, 116]], cones: [[118, 123]], bishops: [[124, 127]], net: [[128, 129], [137, 156]], verdict: [[74, 83]] };
 function drawCode(sl, stp, res) {
   const c = sl.code || {}, file = c.f || 'lock', lines = fileLines(file);
   const hi = c.hi || (stp ? STEPLINES[stp.k] : null) || [], marks = {};
@@ -1287,11 +1205,9 @@ function drawCode(sl, stp, res) {
   if (sl.noflow) { /* a figure: no position, so no marks */ }
   else if (file === 'lock') {
     for (const [node, ls] of Object.entries(LOCKMARK)) { const v = res[node]; if (v !== 'ok' && v !== 'bad') continue;
-      let l = ls; if (node === 'cones' && v === 'bad') l = /^quick/.test(st.t.levels[0].leak || '') ? [96] : [st.t.levels[0].leak === 'a pawn can promote' ? 153 : 154];
-      if (node === 'cycle' && v === 'bad') l = [131];
+      let l = ls; if (node === 'cones' && v === 'bad') l = /^quick/.test(st.t.level.leak || '') ? [134] : [st.t.level.leak === 'a pawn can promote' ? 122 : 123];
       l.forEach(n => put(n, v)); }
-    if (!st.t.gate) { const L0 = st.t.levels[0]; put(72, L0.leak ? 'bad' : 'ok');
-      st.t.levels.slice(1).forEach(lv => { const n = lv.frozen === 'white' ? 74 : 75; if (!lv.skipped) put(n, lv.leak ? 'bad' : 'ok'); }); }
+    if (!st.t.gate) put(75, st.t.level.leak ? 'bad' : 'ok');
   } else if ((sl.path || 'game') === 'flag') put(103, st.t.proved ? 'ok' : 'bad');
   else for (const [node, ls] of Object.entries(POSMARK)) { const v = res[node]; if (v === 'ok' || v === 'bad') ls.forEach(n => put(n, node === 'other' && res.clock === 'bad' ? 'bad' : v)); }
   (c.marks || []).forEach(([n, v]) => { marks[n] = v; });
@@ -1325,11 +1241,9 @@ function swatches() { if (SW) return SW;
     bishW: '<svg viewBox="0 0 18 18"><path d="M9 2L16 9L9 16L2 9z" fill="#5ec8ff"/></svg>',
     bishB: '<svg viewBox="0 0 18 18"><path d="M9 2L16 9L9 16L2 9z" fill="#ffb454"/></svg>',
     att: '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="#aeb6c2"/><rect x="1" y="1" width="16" height="16" fill="url(#lh)"/><defs><pattern id="lh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(22,26,33,.7)" stroke-width="2"/></pattern></defs></svg>',
-    fl: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="#5bb5a4"/></svg>',
     spare: '<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="none" stroke="#5bb5a4" stroke-width="2.4"/></svg>',
     free: '<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="none" stroke="#5bb5a4" stroke-width="2.4" stroke-dasharray="4 3"/></svg>',
     bad: '<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="rgba(255,90,95,.2)" stroke="#ff5a5f" stroke-width="2.5"/></svg>',
-    fr: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ebe6da" stroke-width="2" stroke-dasharray="3 3"/></svg>',
     thW: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6" fill="none" stroke="#ffb454" stroke-width="2.6"/></svg>',
     thB: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6" fill="none" stroke="#5ec8ff" stroke-width="2.6"/></svg>',
     thBoth: '<svg viewBox="0 0 18 18"><path d="M3 9A6 6 0 0 1 15 9" fill="none" stroke="#ffb454" stroke-width="2.6"/><path d="M15 9A6 6 0 0 1 3 9" fill="none" stroke="#5ec8ff" stroke-width="2.6"/></svg>' };
@@ -1342,11 +1256,9 @@ function legendOf(stp, sl) {
   switch (stp.k) {
     case 'gates': if (stp.fail) out.push([sw.bad, 'legBad']); break;
     case 'quick': case 'cones': out.push([sw.cw, 'legCW'], [sw.cb, 'legCB']); if (stp.k === 'cones') { const f = stp.lv.final; out.push([sw.fix, 'legFix']); if ((st.P.s.wp & ~f.wWall | st.P.s.bp & ~f.bWall) & V.M) out.push([sw.take, 'legTake']); } if (stp.fail) out.push([sw.bad, 'legBad']); break;
-    case 'round': out.push([sw.kw, 'legKW'], [sw.kb, 'legKB'], [sw.fix, 'legFix'], [sw.take, 'legTake'], [sw.thW, 'legThW'], [sw.thB, 'legThB'], [sw.thBoth, 'legThBoth']); if (stp.lv.frozen !== 'none') out.push([sw.fr, 'legFr']); break;
+    case 'round': out.push([sw.kw, 'legKW'], [sw.kb, 'legKB'], [sw.fix, 'legFix'], [sw.take, 'legTake'], [sw.thW, 'legThW'], [sw.thB, 'legThB'], [sw.thBoth, 'legThBoth']); break;
     case 'bishops': { const b = stp.lv.bishops; if (b.wBish) out.push([sw.bishW, 'legBishW']); if (b.bBish) out.push([sw.bishB, 'legBishB']); out.push([sw.cw, 'legCW'], [sw.cb, 'legCB']); if (stp.fail) out.push([sw.bad, 'legBad']); break; }
     case 'net': out.push([fw ? sw.kw : sw.kb, fw ? 'legKW' : 'legKB'], [sw.att, 'legAtt'], [sw.spare, 'legSpare'], [sw.free, 'legFree'], [sw.bad, 'legCaught']); break;
-    case 'freeze': out.push([sw.fr, 'legFr'], ['<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="none" stroke="#ebe6da" stroke-width="2" stroke-dasharray="4 3"/></svg>', 'legHeld']); break;
-    case 'skip': out.push([sw.fl, 'legFl']); break;
     case 'verdict': if (st.t.proved) out.push([sw.kw, 'legKW'], [sw.kb, 'legKB'], [sw.fix, 'legFix'], [sw.cw, 'legCW'], [sw.cb, 'legCB']); else { const f = st.steps.slice().reverse().find(x => x.fail); if (f) return out.concat(legendOf(f, {})); } break;
   }
   return out;
@@ -1377,7 +1289,7 @@ function answer(ply) {
   const t = !tw.proved ? tw : tb;
   if (t.gate === 'an en passant capture is possible') return { ask: true, cls: 'r-wait', txt: T('r_wait') };
   if (tw.proved || tb.proved) return { ask: true, cls: 'r-one', txt: F('r_one', side(tw.proved ? 'w' : 'b')) };
-  const why = t.gate || (t.levels[0] && t.levels[0].leak) || '—';
+  const why = t.gate || (t.level && t.level.leak) || '—';
   return { ask: true, cls: 'r-bad', txt: F('r_no', T('why')[why] || why) };
 }
 const gameK = {};
@@ -1417,9 +1329,9 @@ const fmt = n => n.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US');
 const pct = x => lang === 'tr' ? '%' + x.toFixed(1).replace('.', ',') : x.toFixed(1) + '%';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 /* chasolver's list of 2026-11-19: rows (insufficient material, lock, forced lines, not proven) × (games, Lichess today, #916 in play, #916 + flag) */
-const RES = { total: 204484, rows: [[8139, 8139, 8139, 8139], [52609, 141, 52593, 52609], [143080, 137999, 137999, 138239], [656, 432, 432, 432]], sums: [146711, 199163, 199419] };
+const RES = { total: 204484, rows: [[8139, 8139, 8139, 8139], [52333, 0, 52317, 52333], [143209, 138128, 138128, 138353], [803, 444, 444, 444]], sums: [146711, 199028, 199269] };
 /* August–October 2026: [drawn late after a lock for both sides, lost on time in a lock] */
-const MONTHS = [[4407, 547], [4311, 533], [4634, 559]];
+const MONTHS = [[4396, 544], [4297, 533], [4619, 557]];
 const C1 = '#9b82f2', C2 = '#e36c62';
 function figTable() {
   const heads = [T('f_today'), T('f_play'), T('f_flag')];

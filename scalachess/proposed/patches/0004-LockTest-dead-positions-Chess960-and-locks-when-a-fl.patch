@@ -1,7 +1,7 @@
 From 4c7d4b237292674518bc305c7bd7233952b247e8 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=BCneyt=20=C4=B0nan?= <cuneytinan37@gmail.com>
 Date: Thu, 19 Nov 2026 20:12:18 +0300
-Subject: [PATCH 4/5] LockTest: dead positions, Chess960, and locks when a flag
+Subject: [PATCH 4/6] LockTest: dead positions, Chess960, and locks when a flag
  falls
 
 ---

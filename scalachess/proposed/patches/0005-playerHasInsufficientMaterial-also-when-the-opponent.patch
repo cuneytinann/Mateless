@@ -1,7 +1,7 @@
 From 33bf1186f452cab848c933d18e2bc3195cf34626 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=BCneyt=20=C4=B0nan?= <cuneytinan37@gmail.com>
 Date: Thu, 19 Nov 2026 22:15:31 +0300
-Subject: [PATCH 5/5] playerHasInsufficientMaterial: also when the opponent is
+Subject: [PATCH 5/6] playerHasInsufficientMaterial: also when the opponent is
  locked out of being mated
 
 ---

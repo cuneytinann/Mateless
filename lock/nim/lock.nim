@@ -8,10 +8,8 @@
 ## square that a pawn which can never move attacks. The pawns that can never move are those
 ## blocked by a wall: a pawn the other side can never take. The squares where a side may take a
 ## pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
-## pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
-## king of the side asked about can reach a square the other side attacks where it has no sure
-## flight. It is tried with both kings free, then with each king frozen on its square (a wall for
-## both sides) when every square around that king is held or attacked by a pawn.
+## pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+## about can reach a square the other side attacks where it has no sure flight.
 ##
 ## A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
 ## possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -101,50 +99,39 @@ proc twinBishops(b: uint64): bool =
   ## Two bishops on squares of one colour (only a promotion makes them).
   count(b and dark) > 1 or count(b and not dark) > 1
 
-proc leaks(p: Pieces, white: bool, frozen: uint64): bool
+proc leaks(p: Pieces, white: bool): bool
 
 proc cannotBeMated*(p: Pieces, white: bool): bool =
   ## Can White (white = true) or Black never be mated, by the lock detector?
   if p.others != 0 or p.enPassant: return false
   if twinBishops(p.whiteBishops) or twinBishops(p.blackBishops): return false
-  if not leaks(p, white, 0): return true
-  # A king may be frozen only if every square around it is held or attacked by a pawn.
-  let held = p.whitePawns or p.blackPawns or sideways(north(p.whitePawns) or south(p.blackPawns))
-  let kings = [p.whiteKing, p.blackKing]
-  for king in kings:
-    if (zone(king) and not king and not held) == 0 and not leaks(p, white, king): return true
-  false
+  not leaks(p, white)
 
-proc leaks(p: Pieces, white: bool, frozen: uint64): bool =
-  ## Does the structure leak to the king asked about, with the king `frozen` frozen (0: none)?
+proc leaks(p: Pieces, white: bool): bool =
+  ## Does the structure leak to the king asked about?
   let (wp, bp, wk, bk) = (p.whitePawns, p.blackPawns, p.whiteKing, p.blackKing)
-  let frozenWhite = (frozen and wk) != 0
-  let frozenBlack = not frozenWhite and frozen != 0
-  let nearFrozenBlack = if frozenBlack: zone(bk) else: 0
-  let nearFrozenWhite = if frozenWhite: zone(wk) else: 0
 
   # Quick: the pawns' paths against the first walls already show a promotion or a capture.
-  var wCone = fillNorth(wp, not ((bp and not wk) or frozen))
-  var bCone = fillSouth(bp, not ((wp and not bk) or frozen))
+  var wCone = fillNorth(wp, not (bp and not wk))
+  var bCone = fillSouth(bp, not (wp and not bk))
   if ((wCone and rank8) or (bCone and rank1) or (north(sideways(wCone)) and bCone)) != 0: return true
 
   # The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
   var (wFixed, bFixed) = (wp, bp)                # pawns that can never move      (shrink)
   var (wKing, bKing) = (wk, bk)                  # squares each king may reach    (grow)
   var (wTake, bTake) = (wk, bk)                  # squares where a side may take an enemy pawn (grow)
-  var (wWall, bWall) = (not 0'u64, not 0'u64)    # pawns the other side can never take, and the frozen king
+  var (wWall, bWall) = (not 0'u64, not 0'u64)    # pawns the other side can never take
   while true:
     let (lastWWall, lastBWall) = (wWall, bWall)
-    wWall = (wp and not bTake) or frozen
-    bWall = (bp and not wTake) or frozen
+    wWall = wp and not bTake
+    bWall = bp and not wTake
     let newWFixed = wFixed and wWall and south(bWall or wFixed)
     let newBFixed = bFixed and bWall and north(wWall or bFixed)
     if wWall == lastWWall and bWall == lastBWall and newWFixed == wFixed and newBFixed == bFixed:
       break
-    # Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-    # the frozen king.
-    let wMask = not (newWFixed or sideways(south(newBFixed)) or nearFrozenBlack)
-    let bMask = not (newBFixed or sideways(north(newWFixed)) or nearFrozenWhite)
+    # Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+    let wMask = not (newWFixed or sideways(south(newBFixed)))
+    let bMask = not (newBFixed or sideways(north(newWFixed)))
     var (newWKing, newBKing) = (wKing, bKing)
     while true:
       let a = newWKing or (zone(newWKing) and wMask)
@@ -152,8 +139,6 @@ proc leaks(p: Pieces, white: bool, frozen: uint64): bool =
       if a == newWKing and d == newBKing: break
       newWKing = a
       newBKing = d
-    if (frozenWhite and newWKing != wk) or (frozenBlack and newBKing != bk):
-      return true   # the frozen king can move
     # A side may take a pawn where its king goes, and on any square a pawn may walk into.
     var t = bTake or newBKing
     let newBTake = t or south(fillSouth(t and not bWall, not bWall))

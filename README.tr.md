@@ -47,7 +47,7 @@ Bunun kazandırdığı yalnızca düzelen sonuçlar değil:
   ve Eylül'de bu türden 170 de terk.
 
 **Oyundan sonra: sınırsız tam sürüm, ay ay.** Oyundaki kontrolün ispatsız bıraktığını (chasolver'ın
-listesinde hızlı sürümde 656, tamda 2) ayın oyunlarının üzerinden geçen bir analiz yakalar: üçüncü
+listesinde hızlı sürümde 803, tamda 2) ayın oyunlarının üzerinden geçen bir analiz yakalar: üçüncü
 kademesi ve gerektiği kadar büyük bir bütçesiyle tam sürüm, arkasında da tam çözücü chasolver.
 Yanlış sonuçlandığı bulunan oyunun puanları geri verilir, platformların hile kapatmalarından sonra
 zaten yaptığı gibi. Maliyet, buradaki ölçümlerden: Lichess'te bir ay yaklaşık 90 milyon dereceli
@@ -69,11 +69,11 @@ piyon, şah ve fil yapılarını tek bir hamle üretmeden, yaklaşık 90 nanosan
 Yapının bütününe bir kerede, bit düzeyinde bakıyor: bir tarafın bütün piyonları tek bir koni, bir
 şah tek bir erişim kümesi; 64 bitlik kümeler üzerinde birkaç işlem bütün yapıyı bir sabit noktaya
 taşıyor. Bildiğimiz kadarıyla bu, onu türünün en hızlı yöntemi yapıyor: dedektörün arkasındaki
-kısa aramayla Mateless, aşağıdaki Lichess verisinin **%99,98'ini** bilinen en yakın yöntemden
+kısa aramayla Mateless, aşağıdaki Lichess verisinin **%99,92'sini** bilinen en yakın yöntemden
 **~17–18 kat hızlı** kapsıyor (Rust'a karşı Rust); bu ölçümlerde arama 6 ply ve 100 düğümdü. 26
 Kasım 2026'dan beri arama 3 ply ve 10 düğüm: gerçek oyun pozisyonlarında yaklaşık iki kat hızlı,
-süre kayıplarında aynı hızda; chasolver'ın 19 Kasım listesinin %99,68'ini (204.484 satırın
-203.828'ini; 6 ve 100 ile 204.448'ini) ispatlıyor, aşağıdaki tam sürüm 2'si dışında hepsini,
+süre kayıplarında aynı hızda; chasolver'ın 19 Kasım listesinin %99,61'ini (204.484 satırın
+203.681'ini; 6 ve 100 ile 204.312'sini) ispatlıyor, aşağıdaki tam sürüm 2'si dışında hepsini,
 hakem sayfasının oyun sonrası analiz için 3. kapısıyla hepsini.
 
 Alanın referansı [chasolver](https://github.com/miguel-ambrona/chasolver) (Miguel Ambrona, FUN 2022)
@@ -168,54 +168,57 @@ WebAssembly her satırda aynı cevabı veriyor):
 | sınıf | satır | pay | Lichess bugün berabere veriyor (scalachess 18.1.0) | oyun içinde kilit kontrolü (in-game) | bayrakta kilit kontrolü (a-lock) |
 |---|---|---|---|---|---|
 | malzeme | 8.139 | %4,0 | 8.139 | 8.139 | 8.139 |
-| **kilitli pozisyonlar** (kilit dedektörü) | **52.609** | %25,7 | 141 | **52.593** | 52.609 |
-| zorunlu çizgiler (Domino araması; sunucu patları da içinde) | 143.080 | %70,0 | 137.999 | 137.999 | 138.239 |
-| ispatlanamayan | 656 | %0,32 | 432 | 432 | 432 |
-| **hepsi** | **204.484** | | **146.711** (%71,7) | **199.163** (%97,4) | 199.419 (%97,5) |
+| **kilitli pozisyonlar** (kilit dedektörü) | **52.333** | %25,6 | 0 | **52.317** | 52.333 |
+| zorunlu çizgiler (Domino araması; sunucu patları da içinde) | 143.209 | %70,0 | 138.128 | 138.128 | 138.353 |
+| ispatlanamayan | 803 | %0,39 | 444 | 444 | 444 |
+| **hepsi** | **204.484** | | **146.711** (%71,7) | **199.028** (%97,3) | 199.269 (%97,4) |
 
 Lichess bugün zorunlu çizgilerin çoğunu berabere veriyor: scalachess #821 (Ağustos 2026'da
 birleşti; veriye göre Lichess'te 6 Eylül'den beri kullanılıyor), lila'nın süre bitince sorduğu
 teste bir hamlelik ileri bakış ekledi. Hâlâ kaçırdıkları neredeyse tamamen **kilitli
-pozisyonlar**: 57.773 kaçırılan satırın 52.468'i. 7 Eylül–31 Ekim'de, #821 kullanılırken, 1.054 oyun
-yine böyle süreden kaybedildi; 981'i (%93) kilitti.
+pozisyonlar**: 57.773 kaçırılan satırın 52.333'ü. 7 Eylül–31 Ekim'de, #821 kullanılırken, 1.054 oyun
+yine böyle süreden kaybedildi; 979'u (%93) kilitti.
 
 Lichess için önerilen kilit yaması
 ([lichess-org/scalachess#916](https://github.com/lichess-org/scalachess/pull/916); #907'nin
-yerini aldı) yalnızca kilit dedektörünü (181 satır Scala) iki yerde soruyor; Standart, Chess960 ve
+yerini aldı) yalnızca kilit dedektörünü (156 satır Scala) iki yerde soruyor; Standart, Chess960 ve
 From Position oyunlarında. **Oyun içinde**
 [`scalachess/`](scalachess/) klasöründeki `in-game`:
 scalachess'in `autoDraw`'unda bir ölü pozisyon kontrolü (FIDE 5.2.2); yarım hamle sayacı 0 ya da 1
 iken, yani bir alıştan ya da piyon hamlesinden hemen sonra ve bir hamle sonra, iki taraf için
 soruluyor: kilit ancak o anlarda oluşabilir. Oyun kilitlendiği anda berabere bitiyor; yukarıdaki
-satırların 52.593'ü süre bitmeden önce biterdi: Lichess'in bugün kazanç saydığı 52.452 (7 Eylül'den
-beri olan 981 de bunların içinde) ve süre bitince berabere verdiği 141. **Süre bitince ya da bir oyuncu terk
+satırların 52.317'si süre bitmeden önce biterdi; hepsini Lichess bugün kazanç sayıyor, 7 Eylül'den
+beri olan 979 da bunların içinde. **Süre bitince ya da bir oyuncu terk
 edince** `a-lock`: aynı dedektör bir kez daha, pozisyonda ve #821'in ileri bakışında soruluyor.
 Oyun içi kontrolün göremediklerini berabere veriyor: yalnızca bir tarafın kilidi olan 16 satır
 (ölü değil: süresi biten taraf hâlâ mat edebilirdi; bu süre bitiminin sorusu, FIDE 6.9) ve kilidin
-süre bittikten bir hamle sonra geldiği 240 satır. Toplam: 199.419 satır (%97,5). Yalnızca süre
+süre bittikten bir hamle sonra geldiği 225 satır. Toplam: 199.269 satır (%97,4). Yalnızca süre
 bitince sorulsaydı ölü bir oyun başka bir yoldan bitene kadar oynanmaya devam ederdi: ağustos ve
-eylülde 8.718 berabere oyun, böyle bir kilit oluştuktan sonra ortanca 14 ply daha sürdü. Merdivenin
-tamamı, Mateless'in kendisi, 203.828 satırı (%99,68) berabere veriyor; araması 26 Kasım 2026'ya
-kadarki varsayılanıyla, 6 ply ve 100 düğümle, o repodaki `c-ladder` yamasında olduğu gibi, 204.448
-satırı (%99,98).
+eylülde 8.693 berabere oyun, böyle bir kilit oluştuktan sonra ortanca 14 ply daha sürdü. Merdivenin
+tamamı, Mateless'in kendisi, 203.681 satırı (%99,61) berabere veriyor; araması 26 Kasım 2026'ya
+kadarki varsayılanıyla, 6 ply ve 100 düğümle, o repodaki `c-ladder` yamasında olduğu gibi, 204.312
+satırı (%99,92).
 
-Satırların 118.195'inde (%58) son pozisyon zaten ölüydü, iki taraf da mat edemiyordu: FIDE 5.2.2'ye
+Satırların 118.048'inde (%58) son pozisyon zaten ölüydü, iki taraf da mat edemiyordu: FIDE 5.2.2'ye
 göre bu oyunlar süre bitmeden önce berabere bitmişti.
 
 Sınıflama [`data/`](data) klasöründe, en yeni oyun en üstte: `timeouts_classified.tsv` (her satır:
 oyun kimliği, tarih, sınıf, Lichess bugün, bayrakta `a-lock` ile, ölü pozisyon, `in-game` ile),
-`locked_positions.tsv` (30 Eylül'e kadarki 52.050 kilitli pozisyon, mat edemeyen tarafla) ve
+`locked_positions.tsv` (30 Eylül'e kadarki 51.776 kilitli pozisyon, mat edemeyen tarafla),
 `lichess_2026-08_09.tsv` (taramamızın satırları son pozisyonlarıyla; yanlarında rakip hiçbir zaman
 mat edemezken terk edilen 170 oyun: FIDE 5.1.2'ye göre beraberlik, Lichess ise her terki kayıp
-sayıyor). İspatlanamayan 656 satırın 612'sinde arama 10 düğümlük bütçesini bitiriyor, 44'ünde 3
-ply'lık tavanına varıyor. 6 ply ve 100 düğümle 36'sı kalıyor, hepsi temmuza kadarki listeden. 32'si,
+sayıyor) ve `lichess_late_ends_2026-08_10.tsv` (ağustos–ekimde pozisyon öldükten sonra berabere
+biten 16.061 oyun, 13.312'si kilitte). İspatlanamayan 803 satırın 623'ünde arama 10 düğümlük
+bütçesini bitiriyor, 180'inde 3 ply'lık tavanına varıyor. 6 ply ve 100 düğümle 172'si kalıyor.
+136'sı hiç oynayamayan, çoğu köşeye kapanmış bir şahın etrafındaki kilitler: onları yalnızca tam
+sürümün donmuş şah kuralı ispatlıyor. Kalan 36'sı, hepsi temmuza kadarki listeden: 32'si,
 ulaşılabilen pozisyonları arasında pat bulunan kafesler (çoğu köşeye kapanmış bir şah, son piyonu
 almak pat getiriyor; 6'sında vezir ya da kale var), 3'ü önü açık bir piyon çifti (bir sütunda bir
 beyaz ve bir siyah piyon, aralarında tek boş kare, yapının geri kalanı kilitli), 1'i kendi
 piyonlarının arasına kapanmış bir at. Oyundan sonra bir puan iadesinin kapsayacağı şey bunlar ve
 platformun kendi kurallarının bıraktıkları: oyun bittikten sonra tam bir çözücü (chasolver) onlara
-bakar. Merdivenin tamamıyla bu 204.484 satırda 656 satır (6 ply ve 100 düğümle 36); bugünkü
-Lichess'in üstüne yalnızca kilit dedektörüyle 5.321 (yalnızca `in-game`) ya da 5.065 (`a-lock` ve
+bakar. Merdivenin tamamıyla bu 204.484 satırda 803 satır (6 ply ve 100 düğümle 172); bugünkü
+Lichess'in üstüne yalnızca kilit dedektörüyle 5.456 (yalnızca `in-game`) ya da 5.215 (`a-lock` ve
 ikisini birden yapan #916).
 
 **Sağlamlık.** Henüz yazılı bir ispat yok; güçlü test kanıtı var.
@@ -224,15 +227,15 @@ ikisini birden yapan #916).
   chasolver'ın tam çözücüsü mat bulmadı (`test/game_flags_check.js`).
 - Kilit dedektörünün fuzz pozisyonlarındaki (chasolver pozisyonlarının mutasyonları ve rastgele
   kilitli yapılar) sertifikalarının hepsine chasolver'ın tam araması "kazanılamaz" diyor: yeni bir
-  koşuda 23.001'in 23.001'i, önceki koşularda 54.587 (`test/fuzz_lock_gen.js`,
+  koşuda 50.000'in 50.000'i (30 Kasım 2026), önceki koşularda 23.001 ve 54.587 (`test/fuzz_lock_gen.js`,
   `rust/examples/oracle.rs`).
 - **Değişmez kontrolü** (`test/lock_invariant.js`) hükmü değil gerekçeyi sınıyor: her kilit
   sertifikasından ulaşılabilen pozisyonları dolaşıyor ve her birinin sertifikanın iddiasını
   koruduğunu kontrol ediyor (piyonlar konilerinde, sabit piyonlar yerinde, şahlar ve filler erişim
-  kümelerinde, terfi yok, mat yok). Temmuz 2026'ya kadarki 50.970 kilitli pozisyonun hepsinde,
-  dolaşılan 271,8 milyon pozisyonda ihlal yok; 50.692'sinde ulaşılabilir küme sonuna kadar
-  dolaşıldı, bu o pozisyon için bir ispat. Ağustos ve eylülün 1.175 kilidinde (süre kayıpları ve
-  terkler) 5,8 milyon pozisyonda ihlal yok, 1.171'i sonuna kadar dolaşıldı.
+  kümelerinde, terfi yok, mat yok). Temmuz 2026'ya kadarki 50.699 kilitli pozisyonun hepsinde,
+  dolaşılan 267,6 milyon pozisyonda ihlal yok; 50.421'inde ulaşılabilir küme sonuna kadar
+  dolaşıldı, bu o pozisyon için bir ispat. Ağustos ve eylülün 1.171 kilidinde (süre kayıpları ve
+  terkler) 5,7 milyon pozisyonda ihlal yok, 1.167'si sonuna kadar dolaşıldı.
 
 ## Kullanım
 
@@ -268,15 +271,15 @@ gelir). Varsayılan dil İngilizce; Türkçe seçilebilir. Yedi sekme:
   düğüm sayılarına kadar; FEN okuma dahil pozisyon başına JavaScript'ten iki üç kat hızlı. Sürümün
   yanındaki seçim onları JavaScript'te (`mateless.js`) yargılatıyor.
 - **Kilit dedektörü**: ikinci basamak; önce oyunları oynatan ve her testi tahtada çizen slaytlar:
-  soruyu ne tetikliyor (yarım hamle sayacı, bayrak düşmesi ya da terk), kapsamı ne, yapı, donmuş
-  şah, cevap, tek taraflı kilitler ve hız. Sonra her FEN için geçişleri adım adım gösteren bir
+  soruyu ne tetikliyor (yarım hamle sayacı, bayrak düşmesi ya da terk), kapsamı ne, yapı, cevap,
+  tek taraflı kilitler ve hız. Sonra her FEN için geçişleri adım adım gösteren bir
   gezgin; tahtaları tarayıcıda hesaplanıyor ve çizildikçe mateless.js ile denetleniyor.
   Dedektörün kendisi, 20 dilde, oradan `mateless-lock.zip` olarak iniyor.
 - **Nasıl çalışır**: algoritmanın yazılı anlatımı; tahtalarla ve sayfanın WebAssembly'sinin
   derlendiği Rust koduyla (sayfa kurulurken `rust/src/`'den alınıyor). İlk bölümü kilit
   dedektörü: Lichess kilitlerinde ne var, at, kale, vezir ve ikiz filler neden dışarıda;
   bitboard'larla piyonlar ve şahlar (alış varsa kilit yok; koniler; duvarlar, sabit piyonlar, şah
-  erişimleri ve alım karelerinin sabit noktası; tek duvar, iki yarı; donmuş şah); filler (temas,
+  erişimleri ve alım karelerinin sabit noktası; tek duvar, iki yarı); filler (temas,
   mat ağı), geçerken alma ve mat eden hamle; her varsayım ve neden güvenli olduğuyla. Materyal
   testi, Domino etkisi ve tam sürüm ardından gelecek.
 - **Kurallar**: FIDE 5.2.2, 6.9 ve 5.1.2; kitap ne diyor, bir algoritma onu nasıl okuyabilir.
@@ -430,7 +433,7 @@ Merdivenin geri kalanı olmadan yalnızca kilit dedektörünü almak isteyen bir
 **En sade yol:** [`mateless-lock.zip`](mateless-lock.zip) ([`lock/`](lock/) klasörü) dedektörün
 kendisini en sade hâliyle 20 dilde taşıyor: C, C++, C#, Crystal, Go, Haskell, Java, JavaScript,
 Kotlin, Lua, Nim, OCaml, Pascal, PHP, Python, Ruby, Rust, Scala, TypeScript, Zig. Her biri kendi
-dilinin standart kütüphanesi üzerinde iki yüz kadar satır ve hepsi aynı 36.406 test pozisyonunda
+dilinin standart kütüphanesi üzerinde iki yüz kadar satır ve hepsi aynı 36.291 test pozisyonunda
 aynı cevapları veriyor ([lock/README.tr.md](lock/README.tr.md)). Aşağıdaki tablo Mateless'in
 içindeki hızlı sürümler.
 
@@ -453,7 +456,7 @@ da vezir olup olmadığı ve en passant karesi (yalnızca o kareye yasal bir al�
 | kilitli pozisyon (sabit noktanın tamamı) | ~105 ns | ~0,3–0,8 µs | ~150–190 ns |
 
 **Tek başına neyi görür:** pozisyonun kendisinde duran bir kilidi: yukarıdaki 204.484 Lichess
-satırının 52.609'u, Lichess'in bugün kaçırdığı 52.468'i dahil.
+satırının 52.333'ü; hepsini Lichess bugün kaçırıyor.
 
 **Neyi görmez:** bir hamle ötedeki kilidi.
 1. **Piyon şahından çıkış.** Piyon şahındaki şah, bir piyonun saldırdığı bir karede duruyor ve
@@ -473,15 +476,16 @@ satırının 52.609'u, Lichess'in bugün kaçırdığı 52.468'i dahil.
   kapsar. Ne zaman sorulacağını yalnızca sayaç söyler; hiçbir şey hatırlanmaz. Yukarıdaki üç durum
   da hamle oynandığı anda yakalanır. Yalnızca bir tarafın kilidini görmez (o, süre bitince sorulan
   sorudur, FIDE 6.9); süre bittikten sonraki hamlenin tamamlayacağı kilidi de görmez. Lichess
-  verisinde: 199.163 satır (%97,4); 52.593'ü süre bitmeden önce biterdi, bunların 52.452'si bugün
-  süre kaybı.
+  verisinde: 199.028 satır (%97,3); 52.317'si süre bitmeden önce biterdi, hepsi bugün süre
+  kaybı.
   ```
   kilitle ölü  ⇔  yarım hamle sayacı ≤ 1  ve  kilit(pozisyon, Beyaz)  ve  kilit(pozisyon, Siyah)
   ```
 - **Süre bitince, bir hamlelik ileri bakışla** (`a-lock`, #916'nın ikinci yarısı; scalachess #821
   süresi biten tarafın her hamlesine bakıyor): kilidi pozisyonda ve her çocuk pozisyonda sor. Üç
   durum da kendiliğinden gelir; çocuk pozisyonda en passant hakkı kalmamıştır. Lichess verisinde
-  çocuk pozisyonlar 240 satır ekledi: 239'u piyon şahından çıkış, 1'i zorunlu kale alışı. Ama ölü
+  çocuk pozisyonlar 225 satır ekledi: 217'si şahtan çıkan bir şah, 8'i son kalenin ya da vezirin
+  zorunlu alışı. Ama ölü
   bir oyun, süre bitene ya da başka bir yoldan bitene kadar sürer.
   ```
   süre bitince beraberlik  ⇔  kilit(pozisyon)
@@ -569,8 +573,8 @@ node lock_invariant.js ../data/locked_positions.tsv 50   # değişmez kontrolü,
 
 Bu sürüm, hızlı olanı, bir oyun sunucusu için yapılan katman: sağlam, küçük ve her hamleden sonra
 çalışmak için yapıldı. Yanında `second-version` dalında tam sürüm duruyor; hakem sayfası, seçilince
-onu çalıştırıyor. O da tam değil; "tam" hedefinin adı ve yeni kurallar eklendikçe büyüyor: önü açık
-piyon çiftleri, kutulu at, kale ve vezir (kendi piyonları ve taşlarıyla, aralarında hareketsiz bir
+onu çalıştırıyor. O da tam değil; "tam" hedefinin adı ve yeni kurallar eklendikçe büyüyor: karesinde
+donmuş, iki taraf için de duvar olan şah; önü açık piyon çiftleri, kutulu at, kale ve vezir (kendi piyonları ve taşlarıyla, aralarında hareketsiz bir
 fil ya da donmuş şahlarıyla kapanmış), ikiz filler, şah ve piyonlu bir oyunun pata gidiş yolları
 için dört kural, bayrağı düşen tarafın patı (mat edecek taraf ne oynarsa oynasın, şahı ve
 piyonlarıyla kalan bayrağı düşen tarafın hamlesi kalmıyor ve şahı tehdit altında olmuyor; şimdi ya
@@ -578,7 +582,7 @@ da elindeki tek hamleden sonra), Domino aramasının mat bulmadan başarısız o
 hamlesiz rakip (bayrağı düşen ne oynarsa oynasın, şahı ve piyonlarıyla kalan öbür tarafın hamlesi
 yok) ve aramanın ikinci bir kademesi (9 ply ve 5.000 düğüm), ve istenirse 75 ya da 50 hamle kuralı
 ile beşli ya da üçlü tekrar (JavaScript, Rust ve WebAssembly'de). chasolver'ın 19 Kasım listesinde
-(204.484 satır) bu sürüm 656 satırı ispatsız bırakıyor, tam olan 2'sini; hakem sayfasının 3.
+(204.484 satır) bu sürüm 803 satırı ispatsız bırakıyor, tam olan 2'sini; hakem sayfasının 3.
 kapısıyla (150 ply, 5.000.000 düğüm, oyun sonrası analiz için, motorda yok) 75 hamle kuralı altında
 hiçbirini. Yani oyun içinde tam sürüm de, çok nadiren, mat edilemeyen bir pozisyonu ispatsız
 bırakabilir; oyun sonrası analiz onu yakalar.
@@ -586,7 +590,7 @@ Hamle sınırına yakınken matın zamanında gelip gelemeyeceğine, saatin kend
 da bir alışa veya piyon hamlesine kalan yarım hamlelerin alt sınırıyla budanan bir arama karar
 veriyor: üç ile beş taşlı oyun sonlarında, kural uzaklıklarının çevresinde, zamanında mat
 edilemeyen durumların %99,8'ini ispatlıyor, edilebilenlerden hiçbirini değil (yerine geçtiği, ply
-tavanlı arama %85,6'sını ispatlıyordu). Bu sürüm o listenin %99,68'ini zaten ispatlıyor; bu yüzden tam sürüm pratikte en çok meraklıları ve araştırmayı ilgilendiriyor, aceleye
+tavanlı arama %85,6'sını ispatlıyordu). Bu sürüm o listenin %99,61'ini zaten ispatlıyor; bu yüzden tam sürüm pratikte en çok meraklıları ve araştırmayı ilgilendiriyor, aceleye
 getirilmiyor.
 
 ## Lisans ve teşekkür

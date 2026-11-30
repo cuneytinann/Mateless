@@ -8,10 +8,8 @@
 //! square that a pawn which can never move attacks. The pawns that can never move are those
 //! blocked by a wall: a pawn the other side can never take. The squares where a side may take a
 //! pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
-//! pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
-//! king of the side asked about can reach a square the other side attacks where it has no sure
-//! flight. It is tried with both kings free, then with each king frozen on its square (a wall for
-//! both sides) when every square around that king is held or attacked by a pawn.
+//! pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+//! about can reach a square the other side attacks where it has no sure flight.
 //!
 //! A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
 //! possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -137,46 +135,34 @@ fn twinBishops(b: Set) bool {
 pub fn cannotBeMated(p: Pieces, white: bool) bool {
     if (p.others != 0 or p.en_passant) return false;
     if (twinBishops(p.white_bishops) or twinBishops(p.black_bishops)) return false;
-    if (!leaks(p, white, 0)) return true;
-    // A king may be frozen only if every square around it is held or attacked by a pawn.
-    const held = p.white_pawns | p.black_pawns | sideways(north(p.white_pawns) | south(p.black_pawns));
-    const kings = [2]Set{ p.white_king, p.black_king };
-    for (kings) |king| {
-        if ((zone(king) & ~king & ~held) == 0 and !leaks(p, white, king)) return true;
-    }
-    return false;
+    return !leaks(p, white);
 }
 
-/// Does the structure leak to the king asked about, with the king `frozen` frozen (0: none)?
-fn leaks(p: Pieces, white: bool, frozen: Set) bool {
+/// Does the structure leak to the king asked about?
+fn leaks(p: Pieces, white: bool) bool {
     const wp, const bp, const wk, const bk = .{ p.white_pawns, p.black_pawns, p.white_king, p.black_king };
-    const frozen_white = (frozen & wk) != 0;
-    const frozen_black = !frozen_white and frozen != 0;
-    const near_frozen_black: Set = if (frozen_black) zone(bk) else 0;
-    const near_frozen_white: Set = if (frozen_white) zone(wk) else 0;
 
     // Quick: the pawns' paths against the first walls already show a promotion or a capture.
-    var w_cone = fillNorth(wp, ~((bp & ~wk) | frozen));
-    var b_cone = fillSouth(bp, ~((wp & ~bk) | frozen));
+    var w_cone = fillNorth(wp, ~(bp & ~wk));
+    var b_cone = fillSouth(bp, ~(wp & ~bk));
     if (((w_cone & rank_8) | (b_cone & rank_1) | (north(sideways(w_cone)) & b_cone)) != 0) return true;
 
     // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
     var w_fixed, var b_fixed = .{ wp, bp }; // pawns that can never move      (shrink)
     var w_king, var b_king = .{ wk, bk }; // squares each king may reach    (grow)
     var w_take, var b_take = .{ wk, bk }; // squares where a side may take an enemy pawn (grow)
-    var w_wall, var b_wall = .{ ~@as(Set, 0), ~@as(Set, 0) }; // pawns the other side can never take, and the frozen king
+    var w_wall, var b_wall = .{ ~@as(Set, 0), ~@as(Set, 0) }; // pawns the other side can never take
     while (true) {
         const last_w_wall, const last_b_wall = .{ w_wall, b_wall };
-        w_wall = (wp & ~b_take) | frozen;
-        b_wall = (bp & ~w_take) | frozen;
+        w_wall = wp & ~b_take;
+        b_wall = bp & ~w_take;
         const new_w_fixed = w_fixed & w_wall & south(b_wall | w_fixed);
         const new_b_fixed = b_fixed & b_wall & north(w_wall | b_fixed);
         if (w_wall == last_w_wall and b_wall == last_b_wall and new_w_fixed == w_fixed and new_b_fixed == b_fixed)
             break;
-        // Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-        // the frozen king.
-        const w_mask = ~(new_w_fixed | sideways(south(new_b_fixed)) | near_frozen_black);
-        const b_mask = ~(new_b_fixed | sideways(north(new_w_fixed)) | near_frozen_white);
+        // Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+        const w_mask = ~(new_w_fixed | sideways(south(new_b_fixed)));
+        const b_mask = ~(new_b_fixed | sideways(north(new_w_fixed)));
         var new_w_king, var new_b_king = .{ w_king, b_king };
         while (true) {
             const a = new_w_king | (zone(new_w_king) & w_mask);
@@ -185,8 +171,6 @@ fn leaks(p: Pieces, white: bool, frozen: Set) bool {
             new_w_king = a;
             new_b_king = d;
         }
-        if ((frozen_white and new_w_king != wk) or (frozen_black and new_b_king != bk))
-            return true; // the frozen king can move
         // A side may take a pawn where its king goes, and on any square a pawn may walk into.
         var t = b_take | new_b_king;
         const new_b_take = t | south(fillSouth(t & ~b_wall, ~b_wall));

@@ -35,36 +35,32 @@
   }
   const twinBishops = b => count(b & DARK) > 1 || count(b & not(DARK)) > 1;
 
-  /* One level of the certificate (fr: the frozen king's square, 0n for none), with its passes. */
-  function leaks(s, flagged, fr) {
+  /* The certificate, with its passes. */
+  function leaks(s, flagged) {
     const { wp, bp, wk, bk, wb, bb } = s;
-    const out = { frozen: fr === 0n ? 'none' : (fr & wk) ? 'white' : 'black', rounds: [], leak: null };
-    const frozenWhite = (fr & wk) !== 0n;
-    const frozenBlack = !frozenWhite && fr !== 0n;
-    const nearFrozenBlack = frozenBlack ? zone(bk) : 0n;
-    const nearFrozenWhite = frozenWhite ? zone(wk) : 0n;
+    const out = { rounds: [], leak: null };
     // Quick reject with the first walls (the capture squares are only the kings' squares yet).
-    const wc0 = fillNorth(wp, not((bp & not(wk)) | fr));
-    const bc0 = fillSouth(bp, not((wp & not(bk)) | fr));
+    const wc0 = fillNorth(wp, not(bp & not(wk)));
+    const bc0 = fillSouth(bp, not(wp & not(bk)));
     out.quick = { wCone: wc0, bCone: bc0 };
     if ((wc0 & RANK_8) | (bc0 & RANK_1)) { out.leak = 'quick: a pawn can promote'; return out; }
     if (north(sideways(wc0)) & bc0) { out.leak = 'quick: two pawns can meet'; return out; }
 
     let wFixed = wp, bFixed = bp, wKing = wk, bKing = bk, wTake = wk, bTake = bk;
-    let wWall = M, bWall = M, leak = false, done = false;
+    let wWall = M, bWall = M, done = false;
     out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, start: true });
     while (!done) {
       const pw = wWall, pb = bWall;
-      wWall = (wp & not(bTake)) | fr;
-      bWall = (bp & not(wTake)) | fr;
+      wWall = wp & not(bTake);
+      bWall = bp & not(wTake);
       const nwFixed = wFixed & wWall & south(bWall | wFixed);
       const nbFixed = bFixed & bWall & north(wWall | bFixed);
       if (wWall === pw && bWall === pb && nwFixed === wFixed && nbFixed === bFixed) {
         done = true;
         out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, stable: true });
       } else {
-        const mw = not(nwFixed | sideways(south(nbFixed)) | nearFrozenBlack);
-        const mb = not(nbFixed | sideways(north(nwFixed)) | nearFrozenWhite);
+        const mw = not(nwFixed | sideways(south(nbFixed)));
+        const mb = not(nbFixed | sideways(north(nwFixed)));
         let nwKing = wKing, nbKing = bKing, steps = 0;
         for (;;) {
           const a = nwKing | (zone(nwKing) & mw);
@@ -72,25 +68,18 @@
           if (a === nwKing && d === nbKing) break;
           nwKing = a; nbKing = d; steps++;
         }
-        if ((frozenWhite && nwKing !== wk) || (frozenBlack && nbKing !== bk)) {
-          leak = true; done = true;
-          out.rounds.push({ wWall, bWall, wFixed: nwFixed, bFixed: nbFixed, wKing: nwKing, bKing: nbKing,
-                            wTake, bTake, mw, mb, steps });
-        } else {
-          const tb = bTake | nbKing;
-          const nbTake = tb | south(fillSouth(tb & not(bWall), not(bWall)));
-          const tw = wTake | nwKing;
-          const nwTake = tw | north(fillNorth(tw & not(wWall), not(wWall)));
-          const changed = (nwFixed ^ wFixed) | (nbFixed ^ bFixed) | (nwKing ^ wKing) | (nbKing ^ bKing) |
-            (nbTake ^ bTake) | (nwTake ^ wTake);
-          wFixed = nwFixed; bFixed = nbFixed; wKing = nwKing; bKing = nbKing; wTake = nwTake; bTake = nbTake;
-          out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, mw, mb, steps });
-          if (changed === 0n) done = true;
-        }
+        const tb = bTake | nbKing;
+        const nbTake = tb | south(fillSouth(tb & not(bWall), not(bWall)));
+        const tw = wTake | nwKing;
+        const nwTake = tw | north(fillNorth(tw & not(wWall), not(wWall)));
+        const changed = (nwFixed ^ wFixed) | (nbFixed ^ bFixed) | (nwKing ^ wKing) | (nbKing ^ bKing) |
+          (nbTake ^ bTake) | (nwTake ^ wTake);
+        wFixed = nwFixed; bFixed = nbFixed; wKing = nwKing; bKing = nbKing; wTake = nwTake; bTake = nbTake;
+        out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, mw, mb, steps });
+        if (changed === 0n) done = true;
       }
     }
     out.final = { wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake };
-    if (leak) { out.leak = 'the frozen king can move'; return out; }
     // The pawns' cones (the squares they may still reach) and the bishops' reaches, once.
     const wCone = fillNorth(wp, not(bWall));
     const bCone = fillSouth(bp, not(wWall));
@@ -122,24 +111,15 @@
     return out;
   }
 
-  /* The whole detector: the gates, then up to three levels. s: { wp, bp, wk, bk, wb, bb, others, ep }
-     (others: any knight, rook or queen; ep: an en passant capture is possible). flagged: 'w' | 'b'. */
+  /* The whole detector: the gates, then the certificate. s: { wp, bp, wk, bk, wb, bb, others, ep }
+     (others: any knight, rook or queen; ep: an en passant capture is possible). flagged: 'w' | 'b'.
+     level: the certificate with its passes (null when a gate fails). */
   function trace(s, flagged) {
-    if (s.others) return { gate: 'a knight, rook or queen is on the board', levels: [], proved: false };
-    if (twinBishops(s.wb) || twinBishops(s.bb)) return { gate: 'two bishops of one side on one colour', levels: [], proved: false };
-    if (s.ep) return { gate: 'an en passant capture is possible', levels: [], proved: false };
-    const levels = [];
-    const first = leaks(s, flagged, 0n);
-    levels.push(first);
-    if (!first.leak) return { gate: null, levels, proved: true, level: first };
-    const held = s.wp | s.bp | sideways(north(s.wp) | south(s.bp));
-    for (const k of [s.wk, s.bk]) {
-      if (zone(k) & not(k) & not(held)) { levels.push({ frozen: k === s.wk ? 'white' : 'black', skipped: true, held }); continue; }
-      const lv = leaks(s, flagged, k);
-      levels.push(lv);
-      if (!lv.leak) return { gate: null, levels, proved: true, level: lv };
-    }
-    return { gate: null, levels, proved: false };
+    if (s.others) return { gate: 'a knight, rook or queen is on the board', level: null, proved: false };
+    if (twinBishops(s.wb) || twinBishops(s.bb)) return { gate: 'two bishops of one side on one colour', level: null, proved: false };
+    if (s.ep) return { gate: 'an en passant capture is possible', level: null, proved: false };
+    const level = leaks(s, flagged);
+    return { gate: null, level, proved: !level.leak };
   }
 
   /* The sets of a FEN's board field (no other parsing: the page asks mateless.js for the rest). */

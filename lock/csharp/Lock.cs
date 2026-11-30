@@ -8,10 +8,8 @@
 // square that a pawn which can never move attacks. The pawns that can never move are those
 // blocked by a wall: a pawn the other side can never take. The squares where a side may take a
 // pawn grow from its king's reach, and so on, until nothing changes. The structure leaks if a
-// pawn can promote or capture, a frozen king can move, a bishop can reach a pawn's path, or the
-// king of the side asked about can reach a square the other side attacks where it has no sure
-// flight. It is tried with both kings free, then with each king frozen on its square (a wall for
-// both sides) when every square around that king is held or attacked by a pawn.
+// pawn can promote or capture, a bishop can reach a pawn's path, or the king of the side asked
+// about can reach a square the other side attacks where it has no sure flight.
 //
 // A knight, rook or queen on the board, two bishops of one side on squares of one colour, or a
 // possible en passant capture fails it at once. Sound, not complete: a structure it passes can
@@ -113,47 +111,36 @@ public static class Lock
     {
         if (p.Others != 0 || p.EnPassant) return false;
         if (TwinBishops(p.WhiteBishops) || TwinBishops(p.BlackBishops)) return false;
-        if (!Leaks(p, white, 0)) return true;
-        // A king may be frozen only if every square around it is held or attacked by a pawn.
-        ulong held = p.WhitePawns | p.BlackPawns | Sideways(North(p.WhitePawns) | South(p.BlackPawns));
-        ulong[] kings = { p.WhiteKing, p.BlackKing };
-        foreach (ulong king in kings)
-            if ((Zone(king) & ~king & ~held) == 0 && !Leaks(p, white, king)) return true;
-        return false;
+        return !Leaks(p, white);
     }
 
-    // Does the structure leak to the king asked about, with the king `frozen` frozen (0: none)?
-    static bool Leaks(Pieces p, bool white, ulong frozen)
+    // Does the structure leak to the king asked about?
+    static bool Leaks(Pieces p, bool white)
     {
         ulong wp = p.WhitePawns, bp = p.BlackPawns, wk = p.WhiteKing, bk = p.BlackKing;
-        bool frozenWhite = (frozen & wk) != 0;
-        bool frozenBlack = !frozenWhite && frozen != 0;
-        ulong nearFrozenBlack = frozenBlack ? Zone(bk) : 0;
-        ulong nearFrozenWhite = frozenWhite ? Zone(wk) : 0;
 
         // Quick: the pawns' paths against the first walls already show a promotion or a capture.
-        ulong wCone = FillNorth(wp, ~((bp & ~wk) | frozen));
-        ulong bCone = FillSouth(bp, ~((wp & ~bk) | frozen));
+        ulong wCone = FillNorth(wp, ~(bp & ~wk));
+        ulong bCone = FillSouth(bp, ~(wp & ~bk));
         if (((wCone & Rank8) | (bCone & Rank1) | (North(Sideways(wCone)) & bCone)) != 0) return true;
 
         // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
         ulong wFixed = wp, bFixed = bp;     // pawns that can never move      (shrink)
         ulong wKing = wk, bKing = bk;       // squares each king may reach    (grow)
         ulong wTake = wk, bTake = bk;       // squares where a side may take an enemy pawn (grow)
-        ulong wWall = ~0UL, bWall = ~0UL;   // pawns the other side can never take, and the frozen king
+        ulong wWall = ~0UL, bWall = ~0UL;   // pawns the other side can never take
         while (true)
         {
             ulong lastWWall = wWall, lastBWall = bWall;
-            wWall = (wp & ~bTake) | frozen;
-            bWall = (bp & ~wTake) | frozen;
+            wWall = wp & ~bTake;
+            bWall = bp & ~wTake;
             ulong newWFixed = wFixed & wWall & South(bWall | wFixed);
             ulong newBFixed = bFixed & bWall & North(wWall | bFixed);
             if (wWall == lastWWall && bWall == lastBWall && newWFixed == wFixed && newBFixed == bFixed)
                 break;
-            // Both kings' reaches, flooded: never onto a fixed pawn, a square it attacks, or next to
-            // the frozen king.
-            ulong wMask = ~(newWFixed | Sideways(South(newBFixed)) | nearFrozenBlack);
-            ulong bMask = ~(newBFixed | Sideways(North(newWFixed)) | nearFrozenWhite);
+            // Both kings' reaches, flooded: never onto a fixed pawn or a square it attacks.
+            ulong wMask = ~(newWFixed | Sideways(South(newBFixed)));
+            ulong bMask = ~(newBFixed | Sideways(North(newWFixed)));
             ulong newWKing = wKing, newBKing = bKing;
             while (true)
             {
@@ -163,8 +150,6 @@ public static class Lock
                 newWKing = a;
                 newBKing = d;
             }
-            if ((frozenWhite && newWKing != wk) || (frozenBlack && newBKing != bk))
-                return true;   // the frozen king can move
             // A side may take a pawn where its king goes, and on any square a pawn may walk into.
             ulong t = bTake | newBKing;
             ulong newBTake = t | South(FillSouth(t & ~bWall, ~bWall));

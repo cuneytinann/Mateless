@@ -715,7 +715,6 @@ function stepsOf(t) {
   return out;
 }
 const CAT = { gates: 'gates', quick: 'quick', round: 'cycle', cones: 'cones', bishops: 'bishops', net: 'net' };
-const LINES = { gates: [59, 66], quick: [93, 96], round: [98, 147], cones: [150, 154], bishops: [155, 169], net: [170, 181], freeze: [72, 76], skip: [72, 76], verdict: [59, 76] };
 
 
 /* ───────────── state ───────────── */
@@ -859,6 +858,15 @@ function paint(stp) {
       else { const prev = st.steps.slice().reverse().find(x => x.fail); if (prev) { paint(prev); return; } }
       break; }
   }
+  /* pawns and kings only: the fixed pawns' threat circles on every step that has the fixed point, as on the cycle's */
+  const fin = threatFin(stp);
+  if (fin) O.appendChild(threats(fin, P));
+}
+/* the fixed point whose threat circles a step shows besides the cycle's own: none with a bishop on the board */
+function threatFin(stp) {
+  const s = st.P.s, lv = st.t.level;
+  if (stp.k === 'round' || (s.wb | s.bb) || !lv || !lv.final) return null;
+  return lv.final;
 }
 
 
@@ -1240,7 +1248,20 @@ function swatches() { if (SW) return SW;
     thB: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6" fill="none" stroke="#5ec8ff" stroke-width="2.6"/></svg>',
     thBoth: '<svg viewBox="0 0 18 18"><path d="M3 9A6 6 0 0 1 15 9" fill="none" stroke="#ffb454" stroke-width="2.6"/><path d="M15 9A6 6 0 0 1 3 9" fill="none" stroke="#5ec8ff" stroke-width="2.6"/></svg>' };
   return (SW = sw); }
+function threatLegend(stp) {
+  const fin = stp && threatFin(stp); if (!fin) return [];
+  const sw = swatches(), pawns = st.P.s.wp | st.P.s.bp;
+  const wT = V.sideways(V.north(fin.wFixed)) & ~pawns & V.M, bT = V.sideways(V.south(fin.bFixed)) & ~pawns & V.M;
+  const out = [];
+  if (wT & ~bT) out.push([sw.thW, 'legThW']);
+  if (bT & ~wT) out.push([sw.thB, 'legThB']);
+  if (wT & bT) out.push([sw.thBoth, 'legThBoth']);
+  return out;
+}
 function legendOf(stp, sl) {
+  return legendBase(stp, sl).concat(stp && stp.k === 'verdict' && !st.t.proved ? [] : threatLegend(stp));
+}
+function legendBase(stp, sl) {
   const sw = swatches(), out = [];
   if (sl.game && sl.game.move !== false) out.push(['<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="rgba(255,214,102,.5)"/></svg>', 'legMove']);
   if (!stp) return out;

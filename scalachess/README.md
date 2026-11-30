@@ -183,7 +183,9 @@ not recognise every dead position. There is no written proof yet; the evidence:
   (material, lock, Domino) with an independent search of the reachable positions: no mate in any;
   23,310 enumerated completely, 734 stopped at a cap of 1 million positions.
 - scalachess's own expectations: #916's branch CI, all green (`LockTest`'s 17 tests among
-  scalachess's): [run 44596451105](https://github.com/cuneytinann/scalachess/actions/runs/44596451105).
+  scalachess's): [run 46372682042](https://github.com/cuneytinann/scalachess/actions/runs/46372682042)
+  at the sixth commit (`e8bc505`); [run 44596451105](https://github.com/cuneytinann/scalachess/actions/runs/44596451105)
+  at the fifth.
 
 ## Testing on lichess.org and a local lila
 

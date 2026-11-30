@@ -1,11 +1,9 @@
-From fbce5bc9f8da412b28439eff8b8011196ce21701 Mon Sep 17 00:00:00 2001
+From e8bc5059a77d962a40bc268ddefa6d747447509e Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=BCneyt=20=C4=B0nan?= <cuneytinan37@gmail.com>
 Date: Mon, 30 Nov 2026 05:09:41 +0300
 Subject: [PATCH 6/6] Lock: tail recursion instead of var and while, and no
  frozen-king levels
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_018ZRVKQiaGWdKvpgsvGhMVn
 ---
  core/src/main/scala/mateless/Lock.scala | 253 +++++++++++-------------
  1 file changed, 110 insertions(+), 143 deletions(-)

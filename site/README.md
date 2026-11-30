@@ -12,8 +12,15 @@ shell.js                      the frame: which tab shows, the language, the addr
 arbiter/                      the arbiter: arbiter.html, arbiter.css, arbiter.js
 second/                       the full version (the second-version branch, 79208f4): mateless.js, for the arbiter;
                               mateless.d.ts, mateless-wasm.js, mateless.wasm and rust/src, for the Engine tab
-lock/                         the lock detector explained: lock.html, lock.css, lock.js, and
+lock/                         the lock detector: lock.html, lock.css, lock.js (the slides, the explorer,
+                              the download); slides.html, the slides at the head of the tab, which the
+                              build copies to lock-slides.html beside index.html; boards.js, the
+                              example positions and the boards the explorer and How it works share;
                               lockviz.js, a display copy of the detector (test/lockviz_check.js)
+how/                          How it works, the algorithm with the code: how.html, how.css (after the
+                              lock tab's lock.css), how.js (its figures). <!--rust FILE fn …--> in
+                              how.html is replaced, when the page is built, by those functions of
+                              rust/src/FILE as they are
 rules/                        the rules (FIDE 5.2.2, 6.9, 5.1.2): rules.html, rules.css
 scan/                         the Lichess scan: scan.html, scan.css, scan.js on the page;
                               scan-core.js and worker-glue.js in the workers; fzstd.js (MIT)
@@ -47,10 +54,10 @@ How the page is put together:
   Where the browser has no WebAssembly or `DecompressionStream`, or the module does not load, the
   page judges in JavaScript and says so.
 - **Tabs do not touch each other.** Each tab's style sheet is scoped to its container
-  (`#tab-arbiter`, `#tab-lock`, `#tab-rules`, `#tab-scan`, `#tab-chasolver`, `#tab-download`) when the page is
+  (`#tab-arbiter`, `#tab-lock`, `#tab-how`, `#tab-rules`, `#tab-scan`, `#tab-chasolver`, `#tab-download`) when the page is
   built; ids are unique across tabs (chasolver's start with `cha-`, the scan's with `scan-`, the
   rules' anchors with `r-`); each tab's script looks only inside its own container.
-- **The address.** `#arbiter` (the default), `#lock`, `#rules`, `#scan`, `#chasolver`, `#download`;
+- **The address.** `#arbiter` (the default), `#lock`, `#how`, `#rules`, `#scan`, `#chasolver`, `#download`;
   `#chasolver?fen=…&side=white|black` hands a position to chasolver; `#<id>` of anything inside
   a tab opens that tab and scrolls there.
 - **Two languages.** English unless the reader chooses Turkish (kept in the browser as

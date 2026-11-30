@@ -5,7 +5,7 @@ in 20 languages. Each version is about two hundred lines and uses its language's
 only. All of them are the same algorithm, line for line, and all give Mateless's answers on the
 36,406 positions of `positions.tsv`.
 
-[Türkçe](README.tr.md) · [How it works, with pictures](https://cuneytinann.github.io/Mateless/#lock)
+[Türkçe](README.tr.md) · [How it works, with pictures](https://cuneytinann.github.io/Mateless/#how)
 
 ## What it answers
 
@@ -104,8 +104,9 @@ leaks if any of these holds:
 
 It is tried with both kings free. It is then tried with each king frozen on its square (a wall for
 both sides), when every square around that king is held or attacked by a pawn. The
-[Lock detector tab](https://cuneytinann.github.io/Mateless/#lock) explains each step, with
-boards, and lets you step through any position.
+[How it works tab](https://cuneytinann.github.io/Mateless/#how) explains each step, with boards,
+and the [Lock detector tab](https://cuneytinann.github.io/Mateless/#explore) lets you step through
+any position.
 
 These versions are meant to be read and carried into other programs. The fast versions are
 Mateless's own: `src/lock.js` (JavaScript, on pairs of 32-bit words) and `rust/src/lock.rs`. For

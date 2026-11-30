@@ -5,7 +5,7 @@ Her sürüm iki yüz kadar satır ve yalnızca kendi dilinin standart kütüphan
 satır satır aynı algoritma ve hepsi `positions.tsv`'deki 36.406 pozisyonda Mateless'in cevaplarını
 veriyor.
 
-[English](README.md) · [Nasıl çalışıyor, resimlerle](https://cuneytinann.github.io/Mateless/#lock)
+[English](README.md) · [Nasıl çalışıyor, resimlerle](https://cuneytinann.github.io/Mateless/#how)
 
 ## Neyi cevaplıyor
 
@@ -106,8 +106,9 @@ ediyor. Şunlardan biri olursa yapı sızdırıyor:
 
 Önce iki şah serbestken deneniyor. Sonra, bir şahın çevresindeki her kare bir piyonun elinde ya
 da saldırısı altındaysa, o şah karesinde dondurularak (iki taraf için de bir duvar) deneniyor.
-[Kilit dedektörü sekmesi](https://cuneytinann.github.io/Mateless/#lock) her adımı tahtalarla
-anlatıyor ve herhangi bir pozisyonda adım adım ilerlemeni sağlıyor.
+[Nasıl çalışır sekmesi](https://cuneytinann.github.io/Mateless/#how) her adımı tahtalarla
+anlatıyor; [Kilit dedektörü sekmesi](https://cuneytinann.github.io/Mateless/#explore) herhangi bir
+pozisyonda adım adım ilerlemeni sağlıyor.
 
 Bu sürümler okunmak ve başka programlara taşınmak için. Hızlı sürümler Mateless'in kendisinde:
 `src/lock.js` (JavaScript, 32 bitlik kelime çiftleri üzerinde) ve `rust/src/lock.rs`. Lichess

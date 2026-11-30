@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lock detector, step by step · Mateless</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Chess pieces: Noto Sans Symbols 2, the twelve chess glyphs only. Copyright 2022 The Noto Project Authors
+   (github.com/notofonts/symbols), SIL Open Font License 1.1 (openfontlicense.org). */
+@font-face{font-family:"Mateless Chess";src:url(data:font/woff2;base64,d09GMgABAAAAAAsEAA8AAAAAFXAAAAqxAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcPAZgADQRCAqgOJokATYCJAMeCxwABCAFhCoHIBckGBwbPRGjom5xUgiCfyZkAlfHcsnsmKlFFr2sFlDmFuf0r39xOXnOW3y94Wmb/w76jtIJCBwl3Al2I8Y2ow6MGmKv7EUZy6AWbS3aWBY/ivrRLQ/wl3t/3PFhwgdSWzfPARpIJolkyxPP3zc1Y8Ln7jrkUqYuL8JluypXLHjdFADgfGu/6iyuGxFNFpKHQuJTKWXwnZ2y+9HBdT4ilpYklok8QjFLIlKKWIITS6IhXcsXr9Ry9uznWK5BcMpzLNIKPjsIgAAAQ8lAvUEhARgoAABzc/JgmnWSFNTJFJtVPUtAyLZlIMZgDz0ti9mrqW9Zc/MZYEFJKmjvLADpHqsAUNCMH5qLCdl6elkWzR+W5IP7+IQ3UsL/2w6A1CANsAACWFKDfIUFCqSglCGjAI6hzJBCwVAAJOKLc0EBZhm/CyC/EDSGI8JsyYjrlwLUJ7SvByENoePqigxUJMzUiIZSXW2hxImJOTvUtF1dlyUE4QEK0/hgqnAPnGHk+vXK9xzI00USmswY08P9+t0Hnh+sJFb/NS/+NF9PSH2IpxuP5UNwzjlnCIDBE1RxD3EPGHQThsGcxzXHJdAQbMBBwofk6vW+Att9MOgx3fNB+hC2l9xuAHZ4FtlnnyH+5Ak/aMYLm1tNvIj4giCbQ8MOSBPGnxY8Vk+BR4g5LBbB3oX03th3wCMBhhp70Xm1oXZcObmtrq4cvzgapm218VSzCaoObNCw4xx3lo+eBM8YkFuWW5Nbzgpb7DsQ38GvqbJPCI2GSsI6tijRaDL5Rd5EQOOeSSd81mCHlvwUkVxLXUsjvdeQJgUmCgMoDQbYEGUwP41ZIlEtZGwSAUIgTBEKc25/EWGfgE5IhZU3s0Rf5bjHcrXn03zGJIMVJAbHEHYnH8DHYDKxAyZDF7cG1Tt8rNfodks9BU8sJyY+VTIWMzqllpvBDTtmhbOQJthmYJu6Ah0/Nr3IPou4WhyH6AenaJaKz74GWNHRwUmm2eqT2O+Fnrs0lxLAlkm1JYHGjgLPwzYjMNqPSw5fEp6THz5+LvgwpIcEiFOJyCBAj3mA0+Mx9FMBaGL/SKI3z9VViHUQPBEA89YfQbBYJDmPOjIh0AEnEx08OIb4hMR+T2gozgrt54SIcrh42u37wHzYt9qkGcIbHsNJD2jdLhAo5xOIW/kYENgkhG1ccDyfP3oeESk+X4HX4At+I/Aq//IvJjj/Qk44jyUuYyuDhZAv0QjdukVnycANBg3geRuiRYUIVJJRN3+D+bZDAmjIjrgVsDhix8LohfTSZl73ALD9sWnmKZyrz4X4BTCofE3zxeMhqB3iyINq79cCO7ABC7A24m5Zbk1uOdWrX0Tcg0G2p0cd6HEAYe854cNtCZUJj1kkqBJxePBtmwaFXjJAqtx7giTBZEEAJpRxjYDRXsesX7poRFSJiLN38YA75/uRte4Q2hE+hNts8PZRAPhWwn4pWDB6PdA69pPmdtqgodAfM/kgcegYZ0tGr593eKEKgXy+1N2CX5QRCxjjDRL2C0t76zOzFiRnz5F16uAkbaAWC8IMOikYz/xBn0ygMkOjmtOy6PcDbVhW+2zqj0YliiobH2/zLuQkK8IEFVp9uwKzROKJLXWhdxLMePhAsGKlRi8o16oDCxiI6cAXj6XoKP30AnoeAw/OY/zB3KszN5XhefOKNaXIrGXDMTl3i/4Aju3PcXDk59sZyVUrUgzS0FY52o9KW6W8H32rnwawSeItKNreX2SzVGDKr/5PKzZTxNIBnD0gFVPMKWyy800C6eaJVBWKbhGTFOzIM8BbZvfSFlTeitIGFbUikgttaKid5eTyuHoeR8/l5U4r/OKtMZx5aiM7LoMXx82xv4POV2Wa/nFujStTBnb5MRh+XQpRp2Kf7nLu5z9+I/5GTHZZx+ImNY4fuJR6ia1Qrr9WV3dNucKIaDVVSBuoe6uAGVk/wG2xrjVYY0TsoKasublMvsWAhGorkS0H2468EasRDBuOq3S5Ni0nBNNH9RcJWblWmiY6KUqTrl0Zqh6BfCehOWm1yp5bqYnSLtFSUZc0Ubc+OcgU1CHBJRltiknJbL2lIp1Ka6wqFjiiTP/tV+0VDvB6aCE0LKga05RH6moHSsLuKYVAKATlPQRxqi5SUy6hMyxWzhsQ7lXt/88k6sy9Ffb112G3cjt191kASN+QBXgXW/IrCvUZxm69MltZ2Z2hJwoLrpYqSkuDSg366vqmVqNSmf6PcNS8Ebl8ZF51t/jqL8EwIvjlqkRyiixA4GDyKXzkwkvyS2qfxi822ZEt3CCXC7MdybF+Gp/6kvxdUBotLPt0NeXs3CQfFlLoF+L3U0yz5z7xBoqR42F5S77Yuk29inpz7ae37u5U8DIyA/UnaUnJHCZEU32g0uGvLast3+Vfy85h7y9h3o0fkmyMuF8y2FqwR8XVvkeBqaIH2yPgwDP/Zgild5qVzi3f0p+1fGAEW7d+Mn/wmSvAD055tBNykD9LGnYLaJGfkU6c23nvGK5mpJJ0WJtkQ0LF/k3fVm/w77AwlqduOyvsJ9ORAh7tQdkss4t940aXt5SVeH44Lp0AN7HiqOHq+kf60Nx4XdHD/CGh3BwRYZYL9ydczS6Kz9WHuqrrI4eLscSEf3XRXTXEJ3ixKrOuG5efVPI+l0g+5ylPyrvxusxiFe6qJaK7wpdTD8jnsiuu3hXWdSUN4/MZEc++eCxe23eBbcn5jAwmM4ORn9x26PVo5s690HjkRlzRruU7qQhTJH/My69IVTmlykJZXQzVH6NTAjB/aoy1Wp1C6lSlLveE+mSyqS8OSP7IZ2g189mkjHZdS2u0aLYC0Wj0TrPB7ZO3ViA7/C6qkqlHsWRZLLke9RNVDb9rKCB5n7vsBeR9GHkPgb9D4O+vyGXnXCX9pJR3ruOLTW77pC2slvG1/9RkDlWC6otvnQJFn7SH1DP/8h+dzKWikiEwKRRMUitFRzUwHLwpR6MlRdsWtctHLPXwPanF9VP9pONrpsxJVfZ/oqqIXxSofaKIoFDcWUmAMyfH+WmFmc83V5TVo00PLHT69Bsmkcj0xjT4aywPmiLtT9Cm7Oxi3gHVmrcaP1i/aX8CIdnQipF0jbvZN26wu5izZQ9ovAKETu4v9IYT6XGXQ/SJrAj5PbpGnDL5A+RdPqfI79K/Hj56jKNg7UP6+N9CBHFIRN1+71Feb+E/4NWSIuuX49ltjdy03xiR/CUAuH/McgAA+KjYE/6f939NM0cJBwDQkGYH/70J9Jqk8d+7wU3j3sckxSqN6UsvcHPZQSfcRE8HAYCdb3kOmiirYDKOpasBYmZK0yOALQR3xJaE46EtWZ7XbCkSgsCWigiFu6OJCifoLddllR4d2rTroxAjSkcxAhEjTIvjYsv1WU5K9UjUOYrNc4hOv0naLR9HvRhr1oIZ6oIkRaQW16aDqNivSQSzLFgq0rKVUauOlgHSK5KjVRTUlKIlqLN2d1LBRMa9oDE16MyK5Vq06ceGJj0kQpTmOEmqfCWJ+VJXDE2bS32IEd4eJ+hOkXFGGHQbuMO3roozYcXtoFY67pdcuwj0P+jmyIDoGShJZ+IcJwoXr3lkm2g9CCdr/Z07IsanBFUA+v+P8svyNPD3x1QXvx0HEaYI5pAGRUANYb7RJQUB) format("woff2");font-display:block}
+:root{--ground:#161a21;--raised:#1e232c;--sunk:#12151b;--line:#333a46;--ink:#ebe6da;--dim:#9ba2ae;--faint:#6f7682;
+  --w:#5ec8ff;--b:#ffb454;--ok:#5bb5a4;--bad:#ff5a5f;--focus:#8ab4f8;--hi:#ffd666;--mate:#c9a2ff;--s1:#9b82f2;--s2:#e36c62;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --bs:min(calc(100vh - 176px), 46vw)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);font:15px/1.5 var(--sans)}
+a{color:var(--focus)}
+button{font:inherit;color:inherit;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:disabled{opacity:.3;cursor:default}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font:.88em var(--mono);background:var(--sunk);padding:1px 5px;border-radius:4px}
+#deck{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;height:100vh}
+/* header: title, sections, language */
+.top{display:flex;align-items:center;gap:14px;padding:8px 18px;border-bottom:1px solid var(--line)}
+.brand{font:600 15px/1 var(--cond);white-space:nowrap;color:var(--dim)}
+.brand b{color:var(--ink)}
+#secs{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden}
+#secs button{font-size:12.5px;padding:3px 10px;border-radius:14px;white-space:nowrap}
+#secs button.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+#secs button.part{border-style:dashed}
+.lang{display:flex;gap:3px}
+.lang button{font-size:12.5px;padding:3px 9px}
+.lang button.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+/* the flow of the code */
+#flow{display:flex;align-items:center;gap:0;padding:7px 18px;border-bottom:1px solid var(--line);overflow:hidden;min-height:41px}
+#flow .who{font:600 12px/1 var(--cond);color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-right:8px;white-space:nowrap}
+.chip{font:500 12px/1 var(--cond);padding:5px 7px;border-radius:6px;border:1px solid var(--line);white-space:nowrap;display:flex;gap:4px;align-items:center;transition:opacity .25s}
+.chip .m{font:600 12px/1 var(--sans)}
+.chip.ok{border-color:rgba(91,181,164,.55);color:#cdeee7}.chip.ok .m{color:var(--ok)}
+.chip.bad{border-color:rgba(255,90,95,.75);color:#ffd0d1;background:rgba(255,90,95,.12)}.chip.bad .m{color:var(--bad)}
+.chip.end{border-color:rgba(138,180,248,.75);color:#d6e4ff;background:rgba(138,180,248,.12)}.chip.end .m{color:var(--focus)}
+.chip.skip{opacity:.6;border-style:dashed}
+.chip.off{opacity:.27}
+.chip.at{outline:2px solid var(--hi);outline-offset:1px}
+.arr{color:var(--faint);font-size:11px;margin:0 4px}
+/* the chain: links joined by small rings; a broken link tilts and the ring after it is cut */
+.chip.lk,.chip.calc,.chip.branch{border-radius:999px;border-width:2px;padding:4px 7px}
+.chip.calc{border-style:dotted;color:var(--dim)}
+.chip.branch{border-style:dashed;margin-left:4px}
+.chip.lk.bad{transform:rotate(-6deg)}
+.chip.lk.off,.chip.calc.off{transform:translateY(3px)}
+.jt{flex:none;width:10px;height:8px;margin:0 -2px;border:2px solid rgba(91,181,164,.6);border-radius:999px;position:relative;z-index:1;background:var(--ground)}
+.jt.off{opacity:.3;border-color:var(--dim);transform:translateY(3px)}
+.jt.br{margin-left:4px}
+.jt.cut{border-color:transparent;background:none;width:16px}
+.jt.cut::before,.jt.cut::after{content:'';position:absolute;top:-4px;width:2px;height:12px;background:var(--bad);border-radius:1px;transform:rotate(28deg)}
+.jt.cut::before{left:3px}.jt.cut::after{right:3px}
+.text ol{margin:0 0 6px;padding-left:22px}
+/* the slide */
+main{display:grid;grid-template-columns:var(--bs) minmax(0,1fr);gap:22px;padding:12px 18px 6px;min-height:0}
+.boardcol{display:flex;flex-direction:column;gap:5px;min-height:0}
+svg#bd{width:var(--bs);height:var(--bs);display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.cap{font:11.5px/1.35 var(--mono);color:var(--faint);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cap b{font-family:var(--sans);font-weight:600;color:var(--dim)}
+.side{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.head h2{font:600 25px/1.12 var(--cond);margin:0}
+.badge{font:600 11.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:12px;border:1px solid currentColor;white-space:nowrap}
+.badge.pass{color:var(--ok)}.badge.lock{color:var(--ok);background:rgba(91,181,164,.12)}.badge.dead{color:var(--ok);background:rgba(91,181,164,.18)}
+.badge.fail{color:var(--bad)}.badge.win{color:var(--mate);background:rgba(201,162,255,.1)}.badge.go{color:var(--b)}.badge.skip{color:var(--dim);border-style:dashed}.badge.l1{color:var(--b)}.badge.out{color:var(--focus);background:rgba(138,180,248,.1)}.badge.end{color:var(--focus)}.badge.drawn{color:var(--ok);background:rgba(91,181,164,.12)}.badge.info{color:var(--dim)}
+.text{font-size:15.5px;line-height:1.5}
+.text p{margin:0 0 7px}
+.text ul{margin:0 0 6px;padding-left:20px}
+.text li{margin:2px 0}
+.text .hint{color:var(--faint);font-size:13.5px}
+.num{font-size:13.5px;color:var(--dim);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{width:15px;height:15px;flex:none}
+table.ply{border-collapse:collapse;width:100%;font-size:13.5px}
+table.ply th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding:3px 7px;border-bottom:1px solid var(--line)}
+table.ply td{padding:4px 7px;border-bottom:1px solid var(--line)}
+table.ply tr[data-k]{cursor:pointer}
+table.ply tr[data-k]:hover td{background:var(--raised)}
+table.ply tr.cur td{background:#262c37}
+table.ply td.mv{font-family:var(--mono);white-space:nowrap}
+table.ply td.ck{font-family:var(--mono);text-align:center}
+.a-no{color:var(--faint)}.a-yes{font-weight:600}.r-ok{color:var(--ok);font-weight:600}.r-bad{color:#ffb3b5}.r-wait{color:var(--b)}.r-one{color:var(--focus)}
+/* the code */
+.code{flex:1 1 0;min-height:118px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:var(--sunk);overflow:hidden}
+.codehead{display:flex;align-items:center;gap:12px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--faint)}
+.codehead b{font:500 12.5px var(--mono);color:var(--dim)}
+.codehead .k{display:inline-flex;gap:4px;align-items:center}
+.codehead .k i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.src{flex:1;overflow:hidden;font:12.5px/1.5 var(--mono);padding:4px 0}
+.src .l{display:grid;grid-template-columns:36px 18px minmax(0,1fr);white-space:pre-wrap;padding-right:10px;transition:background .3s,opacity .3s}
+.src .l>b{color:var(--faint);text-align:right;padding-right:4px;font-weight:400}
+.src .l>s{text-decoration:none;text-align:center;font-family:var(--sans);font-weight:700}
+.src.has-hi .l{opacity:.5}
+.src .l.hi{opacity:1;background:rgba(255,214,102,.12);box-shadow:inset 3px 0 0 var(--hi)}
+.src .l.okl{opacity:1}.src .l.okl>s{color:var(--ok)}
+.src .l.badl{opacity:1;background:rgba(255,90,95,.2);box-shadow:inset 3px 0 0 var(--bad)}.src .l.badl>s{color:var(--bad)}
+.kw{color:#c9a2ff}.cm{color:#a3abb7;font-style:italic}.nu{color:#f2b98a}.ty{color:#8fd3ff}.st{color:#b8e0a0}
+/* the halfmove clock, large, above a game's plies */
+.clk{display:flex;align-items:center;gap:16px;padding:6px 8px 6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--raised);margin-bottom:8px}
+.clk-n{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.clk-l{font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.clk-v{font:600 30px/1 var(--mono);color:var(--faint);min-width:1.3em;text-align:center}
+.clk-v.on{color:var(--ok)}
+.clk-m{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;font-size:14px}
+.clk-mv{font:500 14px var(--mono);color:var(--ink)}
+.clk-b{margin-left:auto;padding:6px 9px;display:flex;align-items:center;color:var(--dim)}
+.clk-b:hover{color:var(--ink)}
+/* the code can be hidden (C), and a slide may have none */
+.side.nocode .code{display:none}
+.side.nocode .text{font-size:17px}
+/* a figure in place of the board */
+#fig{width:var(--bs);height:var(--bs);display:none;flex-direction:column;justify-content:center;gap:14px;padding:20px 22px;border-radius:6px;box-shadow:0 0 0 1px var(--line);background:var(--sunk);overflow:hidden;font-size:14px}
+main.hasfig svg#bd{display:none}
+main.hasfig #fig{display:flex}
+.fhead{font:600 12.5px/1.2 var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.fbars{display:flex;flex-direction:column;gap:9px}
+.fb{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) 58px;align-items:center;gap:12px}
+.fb .fl{color:var(--dim);font-size:13.5px;white-space:nowrap}
+.fb .ft{height:16px;background:var(--raised);border-radius:0 4px 4px 0;position:relative}
+.fb .ft i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:0 4px 4px 0}
+.fb .fv{font:600 15px var(--sans);text-align:right;font-variant-numeric:tabular-nums}
+table.rtab{border-collapse:collapse;width:100%;font-size:13px}
+table.rtab th{font-weight:600;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:bottom}
+table.rtab th:first-child,table.rtab td:first-child{text-align:left}
+table.rtab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+table.rtab tr.key td{color:var(--ink);font-weight:600;background:rgba(91,181,164,.09)}
+table.rtab tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
+.fnote{font-size:12px;color:var(--faint);margin:0}
+.flegend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.flegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg.months{width:100%;height:auto;display:block}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;justify-items:center}
+.minis figure{margin:0;display:flex;flex-direction:column;gap:5px;min-width:0;width:calc((var(--bs) - 104px) / 2)}
+.minis svg{width:100%;height:auto;display:block;border-radius:4px}
+.minis figcaption{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* navigation */
+.nav{display:flex;align-items:center;gap:12px;padding:6px 18px 10px}
+.nav button{font-size:18px;line-height:1;padding:6px 16px}
+#bar{flex:1;height:7px;background:var(--raised);border-radius:4px;position:relative;cursor:pointer;overflow:hidden}
+#bar i{position:absolute;left:0;top:0;bottom:0;background:var(--dim);border-radius:4px;transition:width .25s}
+#bar u{position:absolute;top:0;bottom:0;width:1px;background:var(--ground)}
+#count{font:500 13px var(--mono);color:var(--dim);min-width:64px;text-align:center}
+#codebtn{font:500 13px var(--mono);padding:6px 12px}
+#codebtn.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+/* the board's layers */
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pulse{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.fade,.draw,.pulse{animation:none;stroke-dashoffset:0}}
+/* short or narrow windows (the slides in the site's Lock detector tab, a small laptop): the same slide, tighter */
+@media (max-height:700px) and (min-width:901px){
+  main{padding:8px 18px 4px;gap:18px}
+  :root{--bs:min(calc(100vh - 150px), 46vw)}
+  #flow{min-height:36px;padding:5px 18px}
+  .top{padding:6px 18px}
+  .nav{padding:4px 18px 7px}
+  .side{gap:7px}
+  .head h2{font-size:21px}
+  .text{font-size:14.5px;line-height:1.45}
+  .text .hint{display:none}
+  .text li{margin:0}
+  .text ol,.text ul{margin-bottom:4px}
+  .legend{font-size:12px}
+  table.ply{font-size:12.5px}
+  table.ply td{padding:3px 7px}
+  table.ply th{padding:2px 7px}
+  .clk{padding:4px 8px 4px 12px;margin-bottom:6px}
+  .clk-v{font-size:24px}
+  .code{min-height:96px}
+  .src{font-size:11.5px}
+  #fig{padding:12px 16px;gap:10px}
+  table.rtab td{padding:3px 6px}
+}
+@media (max-width:1240px) and (min-width:901px){
+  .brand{font-size:0}
+  .brand b{font-size:15px}
+  .top{gap:10px}
+  #secs button{padding:3px 8px}
+  #flow .who .wl{display:none}
+  #flow .who{margin-right:6px}
+  .chip{font-size:11.5px;gap:3px}
+  .chip.lk,.chip.calc,.chip.branch{padding:3px 5px}
+  .chip.pre,.chip.result{padding:4px 5px}
+  .jt{width:8px}
+  .arr{margin:0 3px}
+}
+@media (max-width:1040px) and (min-width:901px){
+  .chip{font-size:11px}
+  .arr{margin:0 2px}
+  .chip.lk,.chip.calc,.chip.branch{padding:3px 4px}
+  .chip.pre,.chip.result{padding:4px 4px}
+  .jt{width:6px}
+  #flow{padding-left:12px;padding-right:12px}
+}
+/* narrow screens: one column, scrolling allowed */
+@media (max-width:900px){
+  html,body{overflow:auto;height:auto}
+  #deck{height:auto;min-height:100vh}
+  :root{--bs:calc(100vw - 36px)}
+  main{grid-template-columns:minmax(0,1fr)}
+  .side{overflow:visible}
+  .code{flex:none;height:280px}
+  #fig{height:auto;min-height:var(--bs);padding:14px 10px}
+  table.rtab{font-size:11.5px}
+  table.rtab th{font-size:9px}
+  table.rtab th,table.rtab td{padding:4px 3px}
+  .fb{grid-template-columns:auto minmax(0,1fr) 50px;gap:8px}
+  #flow{flex-wrap:wrap;row-gap:4px}
+  #secs{flex-wrap:wrap;row-gap:4px;flex-basis:100%;order:3}
+  .top{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+  <header class="top">
+    <div class="brand"><b>Mateless</b> · <span data-t="brand"></span></div>
+    <nav id="secs" aria-label="sections"></nav>
+    <div class="lang"><button data-lang="en">EN</button><button data-lang="tr">TR</button></div>
+  </header>
+  <div id="flow" aria-label="the flow of the code"></div>
+  <main>
+    <div class="boardcol">
+      <svg id="bd" viewBox="-28 -4 832 832" role="img" aria-label="board">
+        <defs>
+          <marker id="ahW" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5ec8ff"/></marker>
+          <marker id="ahB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffb454"/></marker>
+          <marker id="ahR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff5a5f"/></marker>
+          <marker id="ahG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5bb5a4"/></marker>
+          <pattern id="hatchN" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="rgba(22,26,33,.08)"/><line x1="0" y1="0" x2="0" y2="14" stroke="rgba(22,26,33,.55)" stroke-width="4"/></pattern>
+          <pattern id="hatchR" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="rgba(255,90,95,.16)"/><line x1="0" y1="0" x2="0" y2="14" stroke="rgba(255,90,95,.55)" stroke-width="5"/></pattern>
+        </defs>
+        <g id="sqs"></g><g id="hl"></g><g id="under"></g><g id="pcs"></g><g id="over"></g><g id="marks"></g><g id="coords"></g>
+      </svg>
+      <div id="fig"></div>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="side">
+      <div class="head"><h2 id="title"></h2><span class="badge" id="badge" hidden></span></div>
+      <div class="text" id="text"></div>
+      <div id="extra"></div>
+      <div class="legend" id="legend"></div>
+      <div class="code"><div class="codehead" id="codehead"></div><div class="src" id="src"></div></div>
+    </div>
+  </main>
+  <div class="nav">
+    <button id="prev" aria-label="previous">←</button>
+    <div id="bar" role="slider" aria-label="slides"><i></i></div>
+    <span id="count"></span>
+    <button id="next" aria-label="next">→</button>
+    <button id="codebtn" aria-pressed="true" title="C"></button>
+  </div>
+</div>
+
+<script type="text/plain" id="scala">
+package chess
+package mateless
+
+/** Mateless's lock detector: pawns, kings and bishops form a structure that no series of legal
+  * moves can open, so the flagged side can never be mated (FIDE 5.2.2, 6.9).
+  *
+  * It reads the bitboards only: it generates no move and searches nothing. Each king's reach (the
+  * squares it may ever stand on) is grown from its square, never onto a square that a pawn which
+  * can never move attacks; the pawns that can never move are those blocked by a wall, a pawn the
+  * other side can never take; the squares where a side may take a pawn grow from its king's reach;
+  * and so on to a fixed point. The structure leaks if a pawn can promote or capture, a frozen king
+  * can move, a bishop can reach a pawn's path, or the flagged king can reach a square the other
+  * side attacks where it has no guaranteed flight. It is tried with both kings free, then with each
+  * king frozen on its square (a wall for both sides) when no square around it is free.
+  *
+  * A knight, rook or queen on the board, two bishops of one side on squares of one colour, or an
+  * en passant square fails it at once. Sound, not complete: a structure it passes can never be
+  * opened; one it fails may still be dead.
+  *
+  * Squares as in scalachess (a1 = 0, h8 = 63): the sets are the raw Longs of chess.Bitboard.
+  */
+object Lock:
+
+  private inline val FileA = 0x0101010101010101L
+  private inline val FileH = 0x8080808080808080L
+  private inline val Rank1 = 0xffL
+  private inline val Rank8 = 0xff00000000000000L
+  private inline val Dark = 0xaa55aa55aa55aa55L
+
+  private inline def north(w: Long): Long = w << 8
+  private inline def south(w: Long): Long = w >>> 8
+  private inline def sideways(w: Long): Long = ((w << 1) & ~FileA) | ((w >>> 1) & ~FileH)
+  private inline def zone(w: Long): Long =
+    val v = w | (w << 8) | (w >>> 8)
+    v | sideways(v)
+  private inline def diagonal(w: Long): Long = sideways((w << 8) | (w >>> 8))
+  private inline def count(w: Long): Int = java.lang.Long.bitCount(w)
+
+  /** Every square reachable from g by steps north (south) through squares of p. */
+  private inline def fillNorth(g0: Long, p0: Long): Long =
+    var g = g0
+    var p = p0
+    g |= p & (g << 8)
+    p &= p << 8
+    g |= p & (g << 16)
+    p &= p << 16
+    g | (p & (g << 32))
+  private inline def fillSouth(g0: Long, p0: Long): Long =
+    var g = g0
+    var p = p0
+    g |= p & (g >>> 8)
+    p &= p >>> 8
+    g |= p & (g >>> 16)
+    p &= p >>> 16
+    g | (p & (g >>> 32))
+
+  private inline def twinBishops(b: Long): Boolean = count(b & Dark) > 1 || count(b & ~Dark) > 1
+
+  /** Can `flagged` never be mated, by the lock detector? */
+  def cannotBeMated(pos: Position, flagged: Color): Boolean =
+    val b = pos.board
+    if (b.knights.value | b.rooks.value | b.queens.value) != 0 then false
+    else
+      val wb = (b.bishops & b.white).value
+      val bb = (b.bishops & b.black).value
+      if twinBishops(wb) || twinBishops(bb) || pos.enPassantSquare.isDefined then false
+      else
+        val wp = (b.pawns & b.white).value
+        val bp = (b.pawns & b.black).value
+        val wk = (b.kings & b.white).value
+        val bk = (b.kings & b.black).value
+        !leaks(wp, bp, wk, bk, wb, bb, flagged, 0L) || {
+          val held = wp | bp | sideways(north(wp) | south(bp))
+          ((zone(wk) & ~wk & ~held) == 0 && !leaks(wp, bp, wk, bk, wb, bb, flagged, wk)) ||
+          ((zone(bk) & ~bk & ~held) == 0 && !leaks(wp, bp, wk, bk, wb, bb, flagged, bk))
+        }
+
+  /** Does the structure leak to the flagged king, with king `fr` frozen (0: none)? */
+  private def leaks(
+      wp: Long,
+      bp: Long,
+      wk: Long,
+      bk: Long,
+      wb: Long,
+      bb: Long,
+      flagged: Color,
+      fr: Long
+  ): Boolean =
+    val frozenWhite = (fr & wk) != 0
+    val frozenBlack = !frozenWhite && fr != 0
+    val nearFrozenBlack = if frozenBlack then zone(bk) else 0L
+    val nearFrozenWhite = if frozenWhite then zone(wk) else 0L
+    // Quick reject with the first walls (the capture squares are only the kings' squares yet).
+    val wc0 = fillNorth(wp, ~((bp & ~wk) | fr))
+    val bc0 = fillSouth(bp, ~((wp & ~bk) | fr))
+    if ((wc0 & Rank8) | (bc0 & Rank1)) != 0 || (north(sideways(wc0)) & bc0) != 0 then true
+    else
+      // The cycle: walls -> pawns that can never move -> king reaches -> capture squares -> walls.
+      var wFixed = wp
+      var bFixed = bp
+      var wKing = wk
+      var bKing = bk
+      var wTake = wk
+      var bTake = bk
+      var wWall = -1L
+      var bWall = -1L
+      var leak = false
+      var done = false
+      while !done do
+        val pw = wWall
+        val pb = bWall
+        wWall = (wp & ~bTake) | fr
+        bWall = (bp & ~wTake) | fr
+        val nwFixed = wFixed & wWall & south(bWall | wFixed)
+        val nbFixed = bFixed & bWall & north(wWall | bFixed)
+        if wWall == pw && bWall == pb && nwFixed == wFixed && nbFixed == bFixed then done = true
+        else
+          // Both kings' reaches, flooded against their masks.
+          val mw = ~(nwFixed | sideways(south(nbFixed)) | nearFrozenBlack)
+          val mb = ~(nbFixed | sideways(north(nwFixed)) | nearFrozenWhite)
+          var nwKing = wKing
+          var nbKing = bKing
+          var stable = false
+          while !stable do
+            val a = nwKing | (zone(nwKing) & mw)
+            val d = nbKing | (zone(nbKing) & mb)
+            if a == nwKing && d == nbKing then stable = true
+            else
+              nwKing = a
+              nbKing = d
+          if (frozenWhite && nwKing != wk) || (frozenBlack && nbKing != bk) then
+            leak = true // the frozen king can move
+            done = true
+          else
+            val tb = bTake | nbKing
+            val nbTake = tb | south(fillSouth(tb & ~bWall, ~bWall))
+            val tw = wTake | nwKing
+            val nwTake = tw | north(fillNorth(tw & ~wWall, ~wWall))
+            val changed = (nwFixed ^ wFixed) | (nbFixed ^ bFixed) | (nwKing ^ wKing) | (nbKing ^ bKing) |
+              (nbTake ^ bTake) | (nwTake ^ wTake)
+            wFixed = nwFixed
+            bFixed = nbFixed
+            wKing = nwKing
+            bKing = nbKing
+            wTake = nwTake
+            bTake = nbTake
+            if changed == 0 then done = true
+      if leak then true
+      else
+        // The pawns' cones (the squares they may still reach) and the bishops' reaches, once.
+        val wCone = fillNorth(wp, ~bWall)
+        val bCone = fillSouth(bp, ~wWall)
+        if ((wCone & Rank8) | (bCone & Rank1)) != 0 then true // a pawn can promote
+        else if (north(sideways(wCone)) & bCone) != 0 then true // a pawn can capture
+        else
+          var wBish = wb
+          var bBish = bb
+          if (wBish | bBish) != 0 then
+            val m = ~(wFixed | bFixed)
+            var stable = false
+            while !stable do
+              val a = wBish | (diagonal(wBish) & m)
+              val d = bBish | (diagonal(bBish) & m)
+              if a == wBish && d == bBish then stable = true
+              else
+                wBish = a
+                bBish = d
+          if (diagonal(wBish) & bCone) != 0 || (diagonal(bBish) & wCone) != 0 then
+            true // a bishop meets a pawn's path
+          else
+            // The mating net: can the flagged king be caught by the other side's pawns and bishops?
+            val attack =
+              if flagged.white then diagonal(bBish) | sideways(south(bCone))
+              else diagonal(wBish) | sideways(north(wCone))
+            val reach = if flagged.white then wKing else bKing
+            val free =
+              if flagged.white then ~(wCone | zone(bKing) | attack) else ~(bCone | zone(wKing) | attack)
+            val spare = free & ~(if flagged.white then wBish else bBish)
+            val flight =
+              sideways(spare) | north(spare) | south(spare) | ((north(free) | south(free)) & sideways(free))
+            (attack & reach & ~flight) != 0
+</script>
+<script type="text/plain" id="pos">
+80
+  inline def end: Boolean = checkMate || staleMate || autoDraw || variantEnd
+
+  inline def checkMate: Boolean = variant.checkmate(this)
+
+  inline def staleMate: Boolean = variant.staleMate(this)
+
+  inline def autoDraw: Boolean = variant.autoDraw(this) || variant.specialDraw(this) || lockedOut
+
+  /** Dead position (FIDE 5.2.2): pawns, kings and bishops locked so that neither side can ever mate.
+    * A lock can only appear right after a capture or a pawn move, or one move later.
+    */
+  def lockedOut: Boolean =
+    history.halfMoveClock.value < 2 && lockedFor(Color.White) && lockedFor(Color.Black)
+
+  // With no rook on the board there is no castling: in Chess960 a lock is the same as in Standard.
+  private inline def lockable: Boolean = variant.standard || variant.chess960 || variant.fromPosition
+
+  /** `flagged` can never be mated: pawns, kings and bishops lock its opponent out of any mate. */
+  private def lockedFor(flagged: Color): Boolean =
+    lockable && mateless.Lock.cannotBeMated(this, flagged)
+
+  def opponentHasInsufficientMaterial: Boolean =
+    variant.opponentHasInsufficientMaterial(this) ||
+      (lockedFor(color) && legalMoves.nonEmpty) ||
+      (
+        legalMoves.nonEmpty &&
+          drops.forall(_.isEmpty) &&
+          legalMoves.sortBy(_.captures).forall { move =>
+            val newPos = move.after
+            val winner = newPos.winner
+            winner =!= Some(!color) && (
+              winner === Some(color) ||
+                newPos.playerHasInsufficientMaterial ||
+                newPos.staleMate
+            )
+          }
+      )
+
+  def playerHasInsufficientMaterial: Boolean =
+    variant.playerHasInsufficientMaterial(this) || lockedFor(!color)
+</script>
+<script type="application/json" id="scen">[{"id":"pawn","name":["A pawn move closes it","Bir piyon hamlesi kapatıyor"],"pgn":"[FEN \"8/8/3k4/3p2p1/1p1P1pP1/1P6/5P2/2K5 w - - 1 90\"]\n[Result \"1/2-1/2\"]\n\n90. Kd1 Ke6 91. f3 1/2-1/2","plies":[{"san":"","fen":"8/8/3k4/3p2p1/1p1P1pP1/1P6/5P2/2K5 w - - 1 90","clock":1,"black":false},{"san":"Kd1","fen":"8/8/3k4/3p2p1/1p1P1pP1/1P6/5P2/3K4 b - - 2 90","clock":2,"black":false,"num":90,"from":"c1","to":"d1"},{"san":"Ke6","fen":"8/8/4k3/3p2p1/1p1P1pP1/1P6/5P2/3K4 w - - 3 91","clock":3,"black":true,"num":90,"from":"d6","to":"e6"},{"san":"f3","fen":"8/8/4k3/3p2p1/1p1P1pP1/1P3P2/8/3K4 b - - 0 91","clock":0,"black":false,"num":91,"from":"f2","to":"f3"}]},{"id":"capture","name":["A capture closes it","Bir alış kapatıyor"],"pgn":"[FEN \"4r3/5k2/8/3p2p1/1p1P1pP1/1P3P2/8/3KR3 w - - 5 60\"]\n[Result \"1/2-1/2\"]\n\n60. Rxe8 Kxe8 1/2-1/2","plies":[{"san":"","fen":"4r3/5k2/8/3p2p1/1p1P1pP1/1P3P2/8/3KR3 w - - 5 60","clock":5,"black":false},{"san":"Rxe8","fen":"4R3/5k2/8/3p2p1/1p1P1pP1/1P3P2/8/3K4 b - - 0 60","clock":0,"black":false,"num":60,"from":"e1","to":"e8"},{"san":"Kxe8","fen":"4k3/8/8/3p2p1/1p1P1pP1/1P3P2/8/3K4 w - - 0 61","clock":0,"black":true,"num":60,"from":"f7","to":"e8"}]},{"id":"ep","name":["En passant: one move later","Geçerken alma: bir hamle sonra"],"pgn":"[FEN \"8/8/1k6/p2p2p1/P2P3p/2K4P/6P1/8 w - - 3 48\"]\n[Result \"1/2-1/2\"]\n\n48. g4 Kc7 1/2-1/2","plies":[{"san":"","fen":"8/8/1k6/p2p2p1/P2P3p/2K4P/6P1/8 w - - 3 48","clock":3,"black":false},{"san":"g4","fen":"8/8/1k6/p2p2p1/P2P2Pp/2K4P/8/8 b - g3 0 48","clock":0,"black":false,"num":48,"from":"g2","to":"g4"},{"san":"Kc7","fen":"8/2k5/8/p2p2p1/P2P2Pp/2K4P/8/8 w - - 1 49","clock":1,"black":true,"num":48,"from":"b6","to":"c7"}]},{"id":"check","name":["A king steps out of check","Şah, şahtan çıkıyor"],"pgn":"[FEN \"8/8/pk6/3p2p1/PK1P2Pp/7P/8/8 b - - 6 48\"]\n[Result \"1/2-1/2\"]\n\n48... a5+ 49. Kc3 1/2-1/2","plies":[{"san":"","fen":"8/8/pk6/3p2p1/PK1P2Pp/7P/8/8 b - - 6 48","clock":6,"black":true},{"san":"a5+","fen":"8/8/1k6/p2p2p1/PK1P2Pp/7P/8/8 w - - 0 49","clock":0,"black":true,"num":48,"from":"a6","to":"a5"},{"san":"Kc3","fen":"8/8/1k6/p2p2p1/P2P2Pp/2K4P/8/8 b - - 1 49","clock":1,"black":false,"num":49,"from":"b4","to":"c3"}]},{"id":"one","name":["One side locked, then a flag falls","Tek taraf kilitli, sonra bayrak düşüyor"],"pgn":"[FEN \"4k3/5b1p/p1pBp1p1/P1P1P1PP/8/3K4/8/8 w - - 3 60\"]\n[Result \"1/2-1/2\"]\n[Termination \"Time forfeit\"]\n\n60. h6 Bg8 61. Kc2 {White’s flag falls} 1/2-1/2","plies":[{"san":"","fen":"4k3/5b1p/p1pBp1p1/P1P1P1PP/8/3K4/8/8 w - - 3 60","clock":3,"black":false},{"san":"h6","fen":"4k3/5b1p/p1pBp1pP/P1P1P1P1/8/3K4/8/8 b - - 0 60","clock":0,"black":false,"num":60,"from":"h5","to":"h6"},{"san":"Bg8","fen":"4k1b1/7p/p1pBp1pP/P1P1P1P1/8/3K4/8/8 w - - 1 61","clock":1,"black":true,"num":60,"from":"f7","to":"g8"},{"san":"Kc2","fen":"4k1b1/7p/p1pBp1pP/P1P1P1P1/8/8/2K5/8 b - - 2 61","clock":2,"black":false,"num":61,"from":"d3","to":"c2"},{"flag":"w","fen":"4k1b1/7p/p1pBp1pP/P1P1P1P1/8/8/2K5/8 b - - 2 61","clock":2}]}]</script>
+<script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.LockViz = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const M = (1n << 64n) - 1n;
+  const FILE_A = 0x0101010101010101n, FILE_H = 0x8080808080808080n;
+  const RANK_1 = 0xffn, RANK_8 = 0xff00000000000000n, DARK = 0xaa55aa55aa55aa55n;
+
+  const not = w => M ^ w;
+  const north = w => (w << 8n) & M;
+  const south = w => w >> 8n;
+  const sideways = w => ((w << 1n) & M & not(FILE_A)) | ((w >> 1n) & not(FILE_H));
+  const zone = w => { const v = w | north(w) | south(w); return v | sideways(v); };
+  const diagonal = w => sideways(north(w) | south(w));
+  const count = w => { let n = 0; while (w) { w &= w - 1n; n++; } return n; };
+
+  /* Every square reachable from g by steps north (south) through squares of p: Kogge-Stone. */
+  function fillNorth(g, p) {
+    g |= p & north(g);
+    p &= north(p);
+    g |= p & ((g << 16n) & M);
+    p &= (p << 16n) & M;
+    return g | (p & ((g << 32n) & M));
+  }
+  function fillSouth(g, p) {
+    g |= p & south(g);
+    p &= south(p);
+    g |= p & (g >> 16n);
+    p &= p >> 16n;
+    return g | (p & (g >> 32n));
+  }
+  const twinBishops = b => count(b & DARK) > 1 || count(b & not(DARK)) > 1;
+
+  /* One level of the certificate (fr: the frozen king's square, 0n for none), with its passes. */
+  function leaks(s, flagged, fr, quick) {
+    const { wp, bp, wk, bk, wb, bb } = s;
+    const out = { frozen: fr === 0n ? 'none' : (fr & wk) ? 'white' : 'black', rounds: [], leak: null };
+    const frozenWhite = (fr & wk) !== 0n;
+    const frozenBlack = !frozenWhite && fr !== 0n;
+    const nearFrozenBlack = frozenBlack ? zone(bk) : 0n;
+    const nearFrozenWhite = frozenWhite ? zone(wk) : 0n;
+    // Quick reject with the first walls (the capture squares are only the kings' squares yet). A shortcut that never
+    // changes an answer: the deck leaves it out until its Speed section, whose slides turn it on.
+    if (quick) {
+      const wc0 = fillNorth(wp, not((bp & not(wk)) | fr));
+      const bc0 = fillSouth(bp, not((wp & not(bk)) | fr));
+      out.quick = { wCone: wc0, bCone: bc0 };
+      if ((wc0 & RANK_8) | (bc0 & RANK_1)) { out.leak = 'quick: a pawn can promote'; return out; }
+      if (north(sideways(wc0)) & bc0) { out.leak = 'quick: two pawns can meet'; return out; }
+    }
+
+    let wFixed = wp, bFixed = bp, wKing = wk, bKing = bk, wTake = wk, bTake = bk;
+    let wWall = M, bWall = M, leak = false, done = false;
+    out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, start: true });
+    while (!done) {
+      const pw = wWall, pb = bWall;
+      wWall = (wp & not(bTake)) | fr;
+      bWall = (bp & not(wTake)) | fr;
+      const nwFixed = wFixed & wWall & south(bWall | wFixed);
+      const nbFixed = bFixed & bWall & north(wWall | bFixed);
+      if (wWall === pw && bWall === pb && nwFixed === wFixed && nbFixed === bFixed) {
+        done = true;
+        out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, stable: true });
+      } else {
+        const mw = not(nwFixed | sideways(south(nbFixed)) | nearFrozenBlack);
+        const mb = not(nbFixed | sideways(north(nwFixed)) | nearFrozenWhite);
+        let nwKing = wKing, nbKing = bKing, steps = 0;
+        for (;;) {
+          const a = nwKing | (zone(nwKing) & mw);
+          const d = nbKing | (zone(nbKing) & mb);
+          if (a === nwKing && d === nbKing) break;
+          nwKing = a; nbKing = d; steps++;
+        }
+        if ((frozenWhite && nwKing !== wk) || (frozenBlack && nbKing !== bk)) {
+          leak = true; done = true;
+          out.rounds.push({ wWall, bWall, wFixed: nwFixed, bFixed: nbFixed, wKing: nwKing, bKing: nbKing,
+                            wTake, bTake, mw, mb, steps });
+        } else {
+          const tb = bTake | nbKing;
+          const nbTake = tb | south(fillSouth(tb & not(bWall), not(bWall)));
+          const tw = wTake | nwKing;
+          const nwTake = tw | north(fillNorth(tw & not(wWall), not(wWall)));
+          const changed = (nwFixed ^ wFixed) | (nbFixed ^ bFixed) | (nwKing ^ wKing) | (nbKing ^ bKing) |
+            (nbTake ^ bTake) | (nwTake ^ wTake);
+          wFixed = nwFixed; bFixed = nbFixed; wKing = nwKing; bKing = nbKing; wTake = nwTake; bTake = nbTake;
+          out.rounds.push({ wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake, mw, mb, steps });
+          if (changed === 0n) done = true;
+        }
+      }
+    }
+    out.final = { wWall, bWall, wFixed, bFixed, wKing, bKing, wTake, bTake };
+    if (leak) { out.leak = 'the frozen king can move'; return out; }
+    // The pawns' cones (the squares they may still reach) and the bishops' reaches, once.
+    const wCone = fillNorth(wp, not(bWall));
+    const bCone = fillSouth(bp, not(wWall));
+    out.cones = { wCone, bCone };
+    if ((wCone & RANK_8) | (bCone & RANK_1)) { out.leak = 'a pawn can promote'; return out; }
+    if (north(sideways(wCone)) & bCone) { out.leak = 'two pawns can meet (a capture)'; return out; }
+    let wBish = wb, bBish = bb;
+    if (wBish | bBish) {
+      const m = not(wFixed | bFixed);
+      for (;;) {
+        const a = wBish | (diagonal(wBish) & m);
+        const d = bBish | (diagonal(bBish) & m);
+        if (a === wBish && d === bBish) break;
+        wBish = a; bBish = d;
+      }
+    }
+    out.bishops = { wBish, bBish };
+    if ((diagonal(wBish) & bCone) || (diagonal(bBish) & wCone)) { out.leak = 'a bishop meets a pawn\'s path'; return out; }
+    // The mating net: can the flagged king be caught by the other side's pawns and bishops?
+    const white = flagged === 'w';
+    const attack = white ? diagonal(bBish) | sideways(south(bCone)) : diagonal(wBish) | sideways(north(wCone));
+    const reach = white ? wKing : bKing;
+    const free = white ? not(wCone | zone(bKing) | attack) : not(bCone | zone(wKing) | attack);
+    const spare = free & not(white ? wBish : bBish);
+    const flight = sideways(spare) | north(spare) | south(spare) | ((north(free) | south(free)) & sideways(free));
+    const caught = attack & reach & not(flight);
+    out.net = { attack, reach, free, spare, flight, caught };
+    if (caught) out.leak = 'the flagged king may be mated';
+    return out;
+  }
+
+  /* The whole detector: the gates, then up to three levels. s: { wp, bp, wk, bk, wb, bb, others, ep }
+     (others: any knight, rook or queen; ep: an en passant capture is possible). flagged: 'w' | 'b'. */
+  function trace(s, flagged, quick) {
+    if (s.others) return { gate: 'a knight, rook or queen is on the board', levels: [], proved: false };
+    if (twinBishops(s.wb) || twinBishops(s.bb)) return { gate: 'two bishops of one side on one colour', levels: [], proved: false };
+    if (s.ep) return { gate: 'an en passant capture is possible', levels: [], proved: false };
+    const levels = [];
+    const first = leaks(s, flagged, 0n, quick);
+    levels.push(first);
+    if (!first.leak) return { gate: null, levels, proved: true, level: first };
+    const held = s.wp | s.bp | sideways(north(s.wp) | south(s.bp));
+    for (const k of [s.wk, s.bk]) {
+      if (zone(k) & not(k) & not(held)) { levels.push({ frozen: k === s.wk ? 'white' : 'black', skipped: true, held }); continue; }
+      const lv = leaks(s, flagged, k, quick);
+      levels.push(lv);
+      if (!lv.leak) return { gate: null, levels, proved: true, level: lv };
+    }
+    return { gate: null, levels, proved: false };
+  }
+
+  /* The sets of a FEN's board field (no other parsing: the page asks mateless.js for the rest). */
+  function setsOfBoard(boardField) {
+    const s = { wp: 0n, bp: 0n, wk: 0n, bk: 0n, wb: 0n, bb: 0n, others: false, ep: false };
+    const ranks = boardField.split('/');
+    for (let r = 0; r < 8; r++) {
+      let f = 0;
+      for (const ch of ranks[r]) {
+        if (ch >= '1' && ch <= '8') { f += +ch; continue; }
+        const bit = 1n << BigInt((7 - r) * 8 + f);
+        switch (ch) {
+          case 'P': s.wp |= bit; break; case 'p': s.bp |= bit; break;
+          case 'K': s.wk |= bit; break; case 'k': s.bk |= bit; break;
+          case 'B': s.wb |= bit; break; case 'b': s.bb |= bit; break;
+          default: s.others = true;
+        }
+        f++;
+      }
+    }
+    return s;
+  }
+
+  const squares = w => { const out = []; for (let i = 0; i < 64; i++) if ((w >> BigInt(i)) & 1n) out.push(i); return out; };
+  const name = i => 'abcdefgh'[i % 8] + (1 + (i >> 3));
+  const hex = w => '0x' + w.toString(16).padStart(16, '0');
+
+  return { M, north, south, sideways, zone, diagonal, fillNorth, fillSouth, count, not,
+           trace, leaks, setsOfBoard, squares, name, hex, FILE_A, FILE_H, RANK_1, RANK_8, DARK };
+});
+</script>
+<script>
+(function () {
+'use strict';
+const V = LockViz, $ = id => document.getElementById(id);
+const bit = i => 1n << BigInt(i), has = (w, i) => ((w >> BigInt(i)) & 1n) === 1n, sqs = V.squares, nm = V.name;
+const FILE = f => V.FILE_A << BigInt(f);
+const S = 100, X = i => (i & 7) * S, Y = i => (7 - (i >> 3)) * S;
+const sqOf = n => (n.charCodeAt(0) - 97) + 8 * (+n[1] - 1);
+let lang = 'en';
+try { const s = localStorage.getItem('mateless-lang'); lang = s === 'tr' ? 'tr' : s ? 'en' : (/^tr/i.test(navigator.language) ? 'tr' : 'en'); } catch (e) {}
+
+/* ───────────── interface texts ───────────── */
+const TX = {
+ en: {
+  brand: 'the lock detector, step by step', white: 'White', black: 'Black', askedFor: 'asked for', yes: 'yes', no: 'no', start: 'start',
+  inPlay: 'In play', atEnd: 'Flag · resign',
+  n_auto: 'existing rules', n_clock: 'clock < 2', n_variant: 'variant', n_nrq: 'N·R·Q', n_twin: 'twins', n_ep: 'e.p.',
+  n_quick: 'quick', n_cycle: 'sets', n_cones: 'pawns', n_bish: 'bishops', n_net: 'net', n_lv: 'frozen king', n_other: 'other side', n_end: 'draw', n_flag: 'flag · resign',
+  b_pass: 'passes', b_fail: 'stops: no lock', b_out: 'dead · outside the scope', b_lock: 'lock', b_dead: 'dead: drawn', b_drawn: 'drawn', b_end: 'drawn by another rule', b_one: 'one side locked', b_go: 'the game goes on', b_win: 'mate possible', b_skip: 'not asked', b_l1: 'level 1: no',
+  c_this: 'this step', c_ok: 'passed', c_bad: 'stops here', thMove: 'move', thClock: 'clock', thAsked: 'asked?', thAns: 'answer',
+  r_skip: 'not asked', r_dead: 'lock, both sides: drawn', r_wait: 'en passant: waits', r_one: 'lock for {0} only', r_no: 'no lock: {0}',
+  why: { 'quick: a pawn can promote': 'a pawn can promote', 'a pawn can promote': 'a pawn can promote', 'quick: two pawns can meet': 'a pawn can take', 'two pawns can meet (a capture)': 'a pawn can take', 'the frozen king can move': 'the frozen king moves', "a bishop meets a pawn's path": 'a bishop reaches a pawn', 'the flagged king may be mated': 'mate possible', 'a knight, rook or queen is on the board': 'a piece on the board', 'two bishops of one side on one colour': 'twin bishops', 'an en passant capture is possible': 'en passant' },
+  nRound: 'Fixed pawns: White {0}, Black {1} · king reach: White {2}, Black {3} squares', nStable: 'Nothing changed in this pass: the fixed point.',
+  nProm: '{0} can reach {1}.', nMeet: '{0} and {1} touch on a diagonal.', nBish: 'The {0} bishop on {1} reaches {2}.', nNetOk: '{0} attacked squares in reach, each with a flight.', nNetNone: 'Nothing can ever attack a square of this king’s reach.', nNetBad: 'Caught: {0}.',
+  legKW: 'white king’s reach', legKB: 'black king’s reach', legCW: 'white pawn’s cone', legCB: 'black pawn’s cone', legFix: 'fixed pawn', legTake: 'pawn the other side could take', legBish: 'bishop’s reach', legAtt: 'attacked square', legFl: 'free square around the king', legSpare: 'free; own bishop never there', legFree: 'free; own bishop could be there', legFlNet: 'attacked, with a sure flight', legCaught: 'attacked, no sure flight', legBad: 'what breaks it', legFr: 'frozen king', legThW: 'white pawn attacks: no black king', legThB: 'black pawn attacks: no white king', legThBoth: 'both attack', legHeld: 'held square', legMove: 'last move', legBishW: 'white bishop’s reach', legBishB: 'black bishop’s reach', codeBtn: 'Code', clockL: 'halfmove clock', isAsked: 'asked', replay: 'Play again', pause: 'Pause',
+  f_kind: 'Kind', f_games: 'Games', f_today: 'Lichess today', f_play: '#916 in play', f_flag: '#916 + flag', f_rows: ['Insufficient material', 'Lock', 'Forced lines', 'Not proven by Mateless'], f_total: 'Total',
+  f_right: 'Scored right, of 204,484', f_src: 'chasolver’s list, January 2013 – October 2026 · today: the rules of scalachess 18.1.0',
+  f_months: ['August', 'September', 'October'], f_s1: 'drawn late, after a lock', f_s2: 'lost on time in a lock', f_ratio: '{0} : 1', f_mhead: 'Rated Lichess games, 2026', f_month: 'Month',
+  errFen: 'Not a position I can read: {0}', eKings: 'each side needs exactly one king', eRanks: 'eight ranks of eight squares', eChar: 'unknown piece “{0}”'
+ },
+ tr: {
+  brand: 'kilit dedektörü, adım adım', white: 'Beyaz', black: 'Siyah', askedFor: 'sorulan', yes: 'evet', no: 'hayır', start: 'başlangıç',
+  inPlay: 'Oyun içi', atEnd: 'Bayrak · terk',
+  n_auto: 'mevcut kurallar', n_clock: 'sayaç < 2', n_variant: 'varyant', n_nrq: 'A·K·V', n_twin: 'ikiz fil', n_ep: 'g. alma',
+  n_quick: 'ön eleme', n_cycle: 'kümeler', n_cones: 'piyonlar', n_bish: 'filler', n_net: 'mat ağı', n_lv: 'donmuş şah', n_other: 'öbür taraf', n_end: 'berabere', n_flag: 'bayrak · terk',
+  b_pass: 'geçer', b_fail: 'durur: kilit yok', b_out: 'ölü · kapsam dışı', b_lock: 'kilit', b_dead: 'ölü: berabere', b_drawn: 'berabere', b_end: 'başka kuralla berabere', b_one: 'tek taraf kilitli', b_go: 'oyun sürer', b_win: 'mat mümkün', b_skip: 'sorulmaz', b_l1: '1. seviye: hayır',
+  c_this: 'bu adım', c_ok: 'geçti', c_bad: 'burada durur', thMove: 'hamle', thClock: 'sayaç', thAsked: 'soruluyor mu?', thAns: 'cevap',
+  r_skip: 'sorulmuyor', r_dead: 'iki taraf kilit: berabere', r_wait: 'geçerken alma: bekler', r_one: 'yalnız {0} için kilit', r_no: 'kilit yok: {0}',
+  why: { 'quick: a pawn can promote': 'bir piyon terfi edebilir', 'a pawn can promote': 'bir piyon terfi edebilir', 'quick: two pawns can meet': 'bir piyon alabilir', 'two pawns can meet (a capture)': 'bir piyon alabilir', 'the frozen king can move': 'donmuş şah hareket ediyor', "a bishop meets a pawn's path": 'fil bir piyona ulaşıyor', 'the flagged king may be mated': 'mat mümkün', 'a knight, rook or queen is on the board': 'tahtada taş var', 'two bishops of one side on one colour': 'ikiz fil', 'an en passant capture is possible': 'geçerken alma' },
+  nRound: 'Hareketsiz piyonlar: Beyaz {0}, Siyah {1} · şah erişimi: Beyaz {2}, Siyah {3} kare', nStable: 'Bu geçişte hiçbir şey değişmedi: sabit nokta.',
+  nProm: '{0}, {1} karesine ulaşabilir.', nMeet: '{0} ile {1} çaprazda değiyor.', nBish: '{1} karesindeki {0} fil {2} karesine ulaşıyor.', nNetOk: 'Erişimde {0} saldırı karesi, hepsinin kaçışı var.', nNetNone: 'Bu şahın erişimindeki hiçbir kareye asla saldırılamaz.', nNetBad: 'Yakalanan: {0}.',
+  legKW: 'beyaz şahın erişimi', legKB: 'siyah şahın erişimi', legCW: 'beyaz piyonun konisi', legCB: 'siyah piyonun konisi', legFix: 'hareketsiz piyon', legTake: 'rakibin alabileceği piyon', legBish: 'filin erişimi', legAtt: 'saldırı altındaki kare', legFl: 'şahın çevresinde serbest kare', legSpare: 'serbest; kendi fili asla gelemez', legFree: 'serbest; kendi fili gelebilir', legFlNet: 'saldırı altında, kaçışı güvenceli', legCaught: 'saldırı altında, güvenceli kaçış yok', legBad: 'kıran şey', legFr: 'donmuş şah', legThW: 'beyaz piyon saldırır: siyah şah giremez', legThB: 'siyah piyon saldırır: beyaz şah giremez', legThBoth: 'ikisi de saldırır', legHeld: 'tutulmuş kare', legMove: 'son hamle', legBishW: 'beyaz filin erişimi', legBishB: 'siyah filin erişimi', codeBtn: 'Kod', clockL: 'yarım hamle sayacı', isAsked: 'soruluyor', replay: 'Baştan oynat', pause: 'Durdur',
+  f_kind: 'Sınıf', f_games: 'Oyun', f_today: 'Lichess bugün', f_play: '#916 oyun içi', f_flag: '#916 + bayrak', f_rows: ['Yetersiz malzeme', 'Kilit', 'Zorunlu diziler', 'Mateless’in ispatlamadığı'], f_total: 'Toplam',
+  f_right: 'Doğru sonuçlanan, 204.484 içinde', f_src: 'chasolver’ın listesi, Ocak 2013 – Ekim 2026 · bugün: scalachess 18.1.0’ın kuralları',
+  f_months: ['Ağustos', 'Eylül', 'Ekim'], f_s1: 'kilitten sonra, geç berabere', f_s2: 'kilitte süreden kayıp', f_ratio: '{0} : 1', f_mhead: 'Puanlı Lichess oyunları, 2026', f_month: 'Ay',
+  errFen: 'Okuyabildiğim bir pozisyon değil: {0}', eKings: 'her tarafın tam bir şahı olmalı', eRanks: 'sekizer karelik sekiz sıra', eChar: 'bilinmeyen taş “{0}”'
+ }
+};
+const T = k => (TX[lang][k] !== undefined ? TX[lang][k] : TX.en[k]);
+const F = (k, ...a) => T(k).replace(/\{(\d)\}/g, (_, i) => a[+i]);
+const side = c => T(c === 'w' ? 'white' : 'black');
+const L = x => (Array.isArray(x) ? x[lang === 'tr' ? 1 : 0] : x);
+
+/* ───────────── reading a position ───────────── */
+function readFen(fen) {
+  const f = String(fen).trim().split(/\s+/), rows = (f[0] || '').split('/');
+  if (rows.length !== 8) return { err: T('eRanks') };
+  const board = new Array(64).fill('');
+  for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (const ch of rows[r]) {
+      if (/[1-8]/.test(ch)) { c += +ch; continue; }
+      if (!/[kqrbnpKQRBNP]/.test(ch)) return { err: F('eChar', ch) };
+      if (c > 7) return { err: T('eRanks') };
+      board[(7 - r) * 8 + c++] = ch;
+    }
+    if (c !== 8) return { err: T('eRanks') };
+  }
+  if (board.filter(x => x === 'K').length !== 1 || board.filter(x => x === 'k').length !== 1) return { err: T('eKings') };
+  const s = V.setsOfBoard(f[0]), stm = f[1] === 'b' ? 'b' : 'w';
+  /* en passant, as Lock.scala's scalachess sees it: the square behind a pawn of the side not to move that
+     has just advanced two squares, with a pawn of the side to move ready to take onto it */
+  let ep = -1, takers = [];
+  if (/^[a-h][36]$/.test(f[3] || '')) {
+    const t = (f[3].charCodeAt(0) - 97) + 8 * (+f[3][1] - 1), up = stm === 'w' ? 8 : -8, mine = stm === 'w' ? 'P' : 'p', theirs = stm === 'w' ? 'p' : 'P';
+    if ((t >> 3) === (stm === 'w' ? 5 : 2) && !board[t] && !board[t + up] && board[t - up] === theirs) {
+      for (const d of [-1, 1]) { const fl = (t & 7) + d, q = t - up + d; if (fl >= 0 && fl <= 7 && board[q] === mine) takers.push(q); }
+      if (takers.length) ep = t;
+    }
+  }
+  s.ep = ep >= 0;
+  return { board, s, stm, ep, takers };
+}
+
+/* ───────────── the steps ───────────── */
+function stepsOf(t) {
+  const out = [{ k: 'gates', fail: !!t.gate, li: 0 }];
+  if (t.gate) { out.push({ k: 'verdict' }); return out; }
+  t.levels.forEach((lv, n) => {
+    if (lv.skipped) { out.push({ k: 'skip', lv, n }); return; }
+    if (n > 0) out.push({ k: 'freeze', lv, n });
+    /* lockviz.js's leak, read exactly: which question failed */
+    const lk = lv.leak || '', quick = lk.startsWith('quick:'), frozen = lk === 'the frozen king can move',
+          cone = lk === 'a pawn can promote' || lk === 'two pawns can meet (a capture)', bish = lk === "a bishop meets a pawn's path", net = lk === 'the flagged king may be mated';
+    if (lv.quick) { out.push({ k: 'quick', lv, n, fail: quick }); if (quick) return; }
+    const rs = lv.rounds.filter(r => !r.start);
+    rs.forEach((r, j) => out.push({ k: 'round', lv, n, r, j: j + 1, of: rs.length, fail: frozen && j === rs.length - 1 }));
+    if (frozen) return;
+    out.push({ k: 'cones', lv, n, fail: cone });
+    if (cone) return;
+    out.push({ k: 'bishops', lv, n, fail: bish });
+    if (bish) return;
+    out.push({ k: 'net', lv, n, fail: net });
+  });
+  out.push({ k: 'verdict' });
+  return out;
+}
+const CAT = { gates: 'gates', quick: 'quick', round: 'cycle', cones: 'cones', bishops: 'bishops', net: 'net' };
+const LINES = { gates: [59, 66], quick: [93, 96], round: [98, 147], cones: [150, 154], bishops: [155, 169], net: [170, 181], freeze: [72, 76], skip: [72, 76], verdict: [59, 76] };
+
+
+/* ───────────── state ───────────── */
+const st = { ex: null, fen: '', P: null, f: 'w', t: null, steps: [], i: 0, timer: 0 };
+
+/* ───────────── svg helpers ───────────── */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, at, kids) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (kids || []).forEach(c => e.appendChild(c)); return e; }
+const cx = i => X(i) + S / 2, cy = i => Y(i) + S / 2;
+const COL = { w: '#5ec8ff', b: '#ffb454', bad: '#ff5a5f', ok: '#5bb5a4', ink: '#ebe6da' };
+function region(set, color, fill, inset, cls) {
+  const g = el('g', { class: cls || 'fade' }), d = [];
+  for (const i of sqs(set)) {
+    g.appendChild(el('rect', { x: X(i), y: Y(i), width: S, height: S, fill }));
+    const x = X(i), y = Y(i), f = i & 7, r = i >> 3, k = inset;
+    if (r === 7 || !has(set, i + 8)) d.push(`M${x} ${y + k}H${x + S}`);
+    if (r === 0 || !has(set, i - 8)) d.push(`M${x} ${y + S - k}H${x + S}`);
+    if (f === 0 || !has(set, i - 1)) d.push(`M${x + k} ${y}V${y + S}`);
+    if (f === 7 || !has(set, i + 1)) d.push(`M${x + S - k} ${y}V${y + S}`);
+  }
+  if (d.length) g.appendChild(el('path', { d: d.join(''), stroke: color, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'square' }));
+  return g;
+}
+function line(a, b, color, marker, width, dash) {
+  const at = { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, 'stroke-width': width || 7, 'stroke-linecap': 'round', pathLength: 1, class: 'draw' };
+  if (marker) at['marker-end'] = 'url(#' + marker + ')';
+  if (dash) { at['stroke-dasharray'] = dash; delete at.pathLength; at.class = 'fade'; }
+  return el('line', at);
+}
+function ring(i, color, w, dash, r) { return el('circle', Object.assign({ cx: cx(i), cy: cy(i), r: r || 44, fill: 'none', stroke: color, 'stroke-width': w || 5, class: 'fade' }, dash ? { 'stroke-dasharray': dash } : {})); }
+/* the squares fixed pawns attack, in the colour of the king they keep out (that king's reach and its own fixed pawns
+   are drawn in the same colour): amber where a white pawn attacks (the black king's no-go), blue where a black pawn
+   does, the upper arc amber and the lower blue where both do */
+function threats(r, P) {
+  const g = el('g', { class: 'fade' }), wT = V.sideways(V.north(r.wFixed)), bT = V.sideways(V.south(r.bFixed)), pawns = P.s.wp | P.s.bp, R = 27;
+  for (const i of sqs((wT | bT) & ~pawns & V.M)) {
+    const x = cx(i), y = cy(i), a = has(wT, i), b = has(bT, i);
+    if (a && b) {
+      g.appendChild(el('path', { d: `M${x - R} ${y}A${R} ${R} 0 0 1 ${x + R} ${y}`, fill: 'none', stroke: COL.b, 'stroke-width': 6 }));
+      g.appendChild(el('path', { d: `M${x + R} ${y}A${R} ${R} 0 0 1 ${x - R} ${y}`, fill: 'none', stroke: COL.w, 'stroke-width': 6 }));
+    } else g.appendChild(el('circle', { cx: x, cy: y, r: R, fill: 'none', stroke: a ? COL.b : COL.w, 'stroke-width': 6 }));
+  }
+  return g;
+}
+function badSq(i) { return el('rect', { x: X(i) + 4, y: Y(i) + 4, width: S - 8, height: S - 8, rx: 6, fill: 'rgba(255,90,95,.18)', stroke: COL.bad, 'stroke-width': 6, class: 'pulse' }); }
+function dot(i, color, r, dx, dy) { return el('circle', { cx: cx(i) + (dx || 0), cy: cy(i) + (dy || 0), r: r || 9, fill: color, class: 'fade' }); }
+function diamond(i, color) { const x = cx(i), y = cy(i) + 30; return el('path', { d: `M${x} ${y - 11}L${x + 11} ${y}L${x} ${y + 11}L${x - 11} ${y}z`, fill: color, opacity: .9, class: 'fade' }); }
+function label(i, text, color) { return el('text', { x: X(i) + S - 8, y: Y(i) + 22, 'text-anchor': 'end', fill: color, 'font-size': 20, 'font-weight': 700, 'font-family': 'IBM Plex Sans, system-ui', class: 'fade' }, [document.createTextNode(text)]); }
+
+/* a pawn's cone as a lane from the pawn to the farthest square it may reach. The code's cone runs on through
+   the pawn's own fixed pawns (harmless for the proof); the lane stops in front of them, where the pawn really stops. */
+function cones(P, wc, bc, fx) {
+  const g = el('g', {});
+  const pawn = (i, white) => {
+    const cone = (white ? wc : bc) & FILE(i & 7);
+    const step = white ? 8 : -8, own = white ? 'P' : 'p';
+    let far = i; for (let q = i + step; q >= 0 && q < 64 && has(cone, q); q += step) { if (fx && has(fx, q) && P.board[q] === own) break; far = q; }
+    const color = white ? COL.w : COL.b, x = cx(i);
+    if (far === i) { const y = white ? Y(i) + 8 : Y(i) + S - 8; g.appendChild(el('line', { x1: x - 26, y1: y, x2: x + 26, y2: y, stroke: color, 'stroke-width': 7, 'stroke-linecap': 'round', class: 'fade' })); return; }
+    const y0 = white ? Y(i) + 18 : Y(i) + S - 18, y1 = white ? Y(far) + 26 : Y(far) + S - 26;
+    g.appendChild(el('rect', { x: x - 15, y: Math.min(y0, y1), width: 30, height: Math.abs(y1 - y0), rx: 15, fill: color, opacity: .22, class: 'fade' }));
+    g.appendChild(line([x, y0], [x, y1], color, white ? 'ahW' : 'ahB', 7));
+  };
+  for (const i of sqs(P.s.wp)) pawn(i, true);
+  for (const i of sqs(P.s.bp)) pawn(i, false);
+  return g;
+}
+/* what breaks a structure, on the board */
+function promoteAt(wc, bc) { return (wc & V.RANK_8) | (bc & V.RANK_1); }
+function meetAt(wc, bc) {     // [white square, black square] pairs of cones touching on a diagonal
+  const out = [];
+  for (const b of sqs(V.north(V.sideways(wc)) & bc)) for (const d of [-7, -9]) { const w = b + d; if (w >= 0 && Math.abs((w & 7) - (b & 7)) === 1 && has(wc, w)) out.push([w, b]); }
+  return out;
+}
+
+/* ───────────── drawing ───────────── */
+const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+const PIECE_DY = 26;
+const PFONT = 'font-family:"Mateless Chess","Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif';
+/* a piece as text, with U+FE0E so that no system draws it as an emoji */
+function pieceEl(i, ch, op) { const white = ch === ch.toUpperCase();
+  return el('text', Object.assign({ x: cx(i), y: cy(i) + PIECE_DY, 'text-anchor': 'middle', 'font-size': 78, fill: white ? '#fbfbf8' : '#16191f', stroke: white ? '#1a1d24' : '#e1e5ec', 'stroke-width': white ? 2.2 : 1.4, 'paint-order': 'stroke', style: PFONT }, op ? { opacity: op } : {}), [document.createTextNode(GLYPH[ch.toLowerCase()] + '\uFE0E')]); }
+function drawBoard(P, g) {
+  const q = $(g ? g + 'sqs' : 'sqs'), p = $(g ? g + 'pcs' : 'pcs'), c = $(g ? g + 'coords' : 'coords');
+  q.textContent = ''; p.textContent = ''; c.textContent = '';
+  for (let i = 0; i < 64; i++) q.appendChild(el('rect', { x: X(i), y: Y(i), width: S, height: S, fill: ((i & 7) + (i >> 3)) % 2 ? '#aeb6c2' : '#7f8a9b' }));
+  for (let i = 0; i < 64; i++) { const ch = P.board[i]; if (ch) p.appendChild(pieceEl(i, ch)); }
+  for (let f = 0; f < 8; f++) c.appendChild(el('text', { x: f * S + S / 2, y: 826, 'text-anchor': 'middle', 'font-size': 20, fill: '#6f7682' }, [document.createTextNode('abcdefgh'[f])]));
+  for (let r = 0; r < 8; r++) c.appendChild(el('text', { x: -14, y: (7 - r) * S + S / 2 + 7, 'text-anchor': 'middle', 'font-size': 20, fill: '#6f7682' }, [document.createTextNode(String(r + 1))]));
+}
+/* the bishops that stand on one colour with another bishop of their side */
+function twinSet(s) { let out = 0n; for (const b of [s.wb, s.bb]) for (const c of [b & V.DARK, b & ~V.DARK & V.M]) if (V.count(c) > 1) out |= c; return out; }
+function frozenSq(lv, P) { return lv.frozen === 'white' ? sqs(P.s.wk)[0] : lv.frozen === 'black' ? sqs(P.s.bk)[0] : -1; }
+function paint(stp) {
+  const P = st.P, U = $('under'), O = $('over'), s = P.s;
+  U.textContent = ''; O.textContent = '';
+  const lv = stp.lv || (stp.k === 'verdict' && st.t.proved ? st.t.level : null), fz = lv ? frozenSq(lv, P) : -1;   /* a proof at a frozen level shows its frozen king */
+  if (fz >= 0) { O.appendChild(ring(fz, COL.ink, 4, '6 7', 46)); O.appendChild(label(fz, '❄', COL.ink)); }
+  const kingRegions = r => { U.appendChild(region(r.wKing, COL.w, 'rgba(94,200,255,.20)', 3)); U.appendChild(region(r.bKing, COL.b, 'rgba(255,180,84,.18)', 9)); };
+  const fixedRings = r => { for (const i of sqs(r.wFixed)) O.appendChild(ring(i, COL.w, 6)); for (const i of sqs(r.bFixed)) O.appendChild(ring(i, COL.b, 6)); };
+  switch (stp.k) {
+    case 'gates': {
+      if (!stp.fail) break;
+      for (let i = 0; i < 64; i++) if (/[nrqNRQ]/.test(P.board[i])) { O.appendChild(badSq(i)); }
+      for (const i of sqs(twinSet(s))) O.appendChild(badSq(i));
+      if (P.ep >= 0) { O.appendChild(badSq(P.ep)); for (const q of P.takers) O.appendChild(line([cx(q), cy(q)], [cx(P.ep), cy(P.ep)], COL.bad, 'ahR', 8)); }
+      break; }
+    case 'quick': case 'cones': {
+      const c = stp.k === 'quick' ? lv.quick : lv.cones, fin = stp.k === 'cones' ? lv.final : null;
+      if (fin) { U.appendChild(region(fin.wKing, COL.w, 'rgba(94,200,255,.08)', 3, 'fade')); U.appendChild(region(fin.bKing, COL.b, 'rgba(255,180,84,.07)', 9, 'fade')); fixedRings(fin);
+        for (const i of sqs((s.wp & ~fin.wWall | s.bp & ~fin.bWall) & V.M)) O.appendChild(ring(i, COL.bad, 4, '7 6', 38)); }
+      U.appendChild(cones(P, c.wCone, c.bCone, fin ? fin.wFixed | fin.bFixed : 0n));
+      for (const i of sqs(promoteAt(c.wCone, c.bCone))) { O.appendChild(badSq(i)); O.appendChild(label(i, '♛', COL.bad)); }
+      for (const [w, b] of meetAt(c.wCone, c.bCone)) { O.appendChild(badSq(w)); O.appendChild(badSq(b)); O.appendChild(line([cx(w), cy(w)], [cx(b), cy(b)], COL.bad, 'ahR', 8)); }
+      break; }
+    case 'round': {
+      const r = stp.r;
+      kingRegions(r); fixedRings(r); O.appendChild(threats(r, P));
+      for (const i of sqs(s.wp & ~r.wWall & V.M)) O.appendChild(ring(i, COL.bad, 4, '7 6', 38));
+      for (const i of sqs(s.bp & ~r.bWall & V.M)) O.appendChild(ring(i, COL.bad, 4, '7 6', 38));
+      if (stp.fail && fz >= 0) for (const i of sqs((lv.frozen === 'white' ? r.wKing : r.bKing) & ~bit(fz) & V.M)) O.appendChild(badSq(i));
+      break; }
+    case 'bishops': {
+      const fin = lv.final, b = lv.bishops;
+      U.appendChild(region(fin.wKing, COL.w, 'rgba(94,200,255,.06)', 3)); U.appendChild(region(fin.bKing, COL.b, 'rgba(255,180,84,.05)', 9));
+      U.appendChild(cones(P, lv.cones.wCone, lv.cones.bCone, fin.wFixed | fin.bFixed));
+      fixedRings(fin);
+      for (const i of sqs(b.wBish)) O.appendChild(diamond(i, COL.w));
+      for (const i of sqs(b.bBish)) O.appendChild(diamond(i, COL.b));
+      if (stp.fail) for (const [mine, cone] of [[b.wBish, lv.cones.bCone], [b.bBish, lv.cones.wCone]])
+        for (const t of sqs(V.diagonal(mine) & cone)) { O.appendChild(badSq(t)); for (const q of sqs(mine & V.diagonal(bit(t)))) O.appendChild(line([cx(q), cy(q)], [cx(t), cy(t)], COL.bad, 'ahR', 7)); }
+      break; }
+    case 'net': {
+      const n = lv.net, white = st.f === 'w', hot = n.attack & n.reach & V.M;
+      U.appendChild(region(n.reach, white ? COL.w : COL.b, white ? 'rgba(94,200,255,.16)' : 'rgba(255,180,84,.15)', 3));
+      for (const i of sqs(hot)) U.appendChild(el('rect', { x: X(i), y: Y(i), width: S, height: S, fill: 'url(#hatchN)', class: 'fade' }));
+      for (const i of sqs((V.sideways(hot) | V.north(hot) | V.south(hot)) & n.free & V.M))
+        O.appendChild(el('rect', Object.assign({ x: X(i) + 9, y: Y(i) + 9, width: S - 18, height: S - 18, rx: 8, fill: 'none', stroke: COL.ok, 'stroke-width': 4, class: 'fade' }, has(n.spare, i) ? {} : { 'stroke-dasharray': '10 7' })));
+      for (const i of sqs(n.caught)) O.appendChild(badSq(i));
+      break; }
+    case 'freeze': case 'skip': {
+      const k = lv.frozen === 'white' ? sqs(s.wk)[0] : sqs(s.bk)[0];
+      if (stp.k === 'skip') { const held = lv.held, around = V.zone(bit(k)) & ~bit(k) & ~held & V.M; O.appendChild(ring(k, COL.ink, 4, '6 7', 46)); for (const i of sqs(around)) O.appendChild(dot(i, COL.ok, 14)); }
+      else { O.appendChild(ring(k, COL.ink, 5, '6 7', 46)); O.appendChild(label(k, '❄', COL.ink));
+        const held = s.wp | s.bp | V.sideways(V.north(s.wp) | V.south(s.bp));
+        for (const i of sqs(V.zone(bit(k)) & ~bit(k) & held & V.M)) U.appendChild(el('rect', { x: X(i) + 6, y: Y(i) + 6, width: S - 12, height: S - 12, rx: 8, fill: 'none', stroke: COL.ink, 'stroke-width': 3, 'stroke-dasharray': '8 6', class: 'fade' })); }
+      break; }
+    case 'verdict': {
+      const t = st.t;
+      if (t.proved) { const L = t.level; kingRegions(L.final); fixedRings(L.final); U.appendChild(cones(P, L.cones.wCone, L.cones.bCone, L.final.wFixed | L.final.bFixed)); }
+      else { const prev = st.steps.slice().reverse().find(x => x.fail); if (prev) { paint(prev); return; } }
+      break; }
+  }
+}
+
+
+/* ───────────── the slides ───────────── */
+const SECS = [
+  { id: 'prob', name: ['The problem', 'Sorun'] },
+  { id: 'idea', name: ['The idea', 'Fikir'] },
+  { id: 'trig', name: ['Trigger', 'Tetik'] },
+  { id: 'scope', name: ['Scope', 'Kapsam'] },
+  { id: 'struct', name: ['Structure', 'Yapı'] },
+  { id: 'frozen', name: ['Frozen kings', 'Donmuş şahlar'] },
+  { id: 'answer', name: ['Answer', 'Cevap'] },
+  { id: 'end', name: ['Flag · resign', 'Bayrak · terk'] },
+  { id: 'speed', name: ['Speed', 'Hız'] },
+  { id: 'res', name: ['Results', 'Sonuçlar'] },
+];
+const FEN = {
+  JW: '8/8/1p2k2p/1Pp2p1P/p1P2P2/P7/8/7K b - - 76 86',
+  moving: '8/1p6/4k3/3p2p1/1p1P2P1/1P1K4/8/8 w - - 0 46',
+  S0: '8/2k5/6p1/p2p1pP1/P2P1P2/8/2K5/8 w - - 0 1',
+  S0clock2: '8/2k5/6p1/p2p1pP1/P2P1P2/8/2K5/8 w - - 2 2',
+  S0ep: '8/2k5/6p1/p2p1pP1/P2P1P2/8/2K5/8 w - f6 0 1',
+  S0lapse: '8/2k5/6p1/p2p1pP1/P2P1P2/3K4/8/8 b - - 1 1',
+  S0N: '8/2k5/6p1/p2p1pP1/P2P1P2/8/2K2N2/8 w - - 0 1',
+  S0R: '8/2k3r1/6p1/p2p1pP1/P2P1P2/8/2K5/8 w - - 0 1',
+  S0Q: '8/2k5/6p1/p2p1pP1/P2P1P2/8/2K1Q3/8 w - - 0 1',
+  h2: '8/2k5/6p1/p2p1pP1/P2P1P2/8/2K4P/8 w - - 0 1',
+  take: '8/2k5/6p1/p1pp1pP1/P1PP1P2/8/2K5/8 w - - 0 1',
+  gap: '8/2k5/6p1/3p1pP1/3P1P2/8/2K5/8 w - - 0 1',
+  ins: '8/2k5/8/8/8/8/2KB4/8 w - - 0 1',
+  boxN: '1n6/2Bp4/p1pPp1k1/PpP1Pp1p/1P3P1P/2K5/8/8 w - - 7 53',
+  boxR: 'rb2k3/p1p1p1p1/P1P1P1P1/8/8/1K6/8/8 w - - 0 1',
+  boxQ: 'QN1k4/PPpPp1p1/P1P1P1P1/8/5b2/8/2K5/8 w - - 0 1',
+  bish2: '4k3/5b2/p1pBp1p1/P1P1P1P1/8/3K4/8/8 w - - 0 60',
+  bishmate: '4k3/5b1p/p1pBp1pP/P1P1P1P1/8/3K4/8/8 w - - 0 60',
+  twin: '4k3/3b1b2/p1pBp1p1/P1P1P1P1/8/3K4/8/8 w - - 0 60',
+  twinDead: '4k3/2B2b2/p1pBp1p1/P1P1P1P1/8/3K4/8/8 w - - 0 60',
+  bishop: '8/3bk3/2p1p3/1pPpPp1p/pP1P1PpP/P5P1/3K4/8 w - - 0 1',
+  bishbr: '3k4/8/p1p1p1p1/P1P1P1P1/1b1K4/8/8/8 w - - 0 70',
+  wall: '8/1p6/4k3/1P1p2p1/1p1P2P1/1P1K4/8/8 w - - 0 46',
+  frozen: '8/8/8/4k3/8/1B4p1/6Pp/7K w - - 0 1',
+  oneW: '4k1b1/7p/p1pBp1pP/P1P1P1P1/8/3K4/8/8 w - - 1 61',
+  oneB: '4k1b1/7p/p1pBp1pP/P1P1P1P1/8/8/2K5/8 b - - 2 61',
+  look: '8/8/6R1/1p1p1k2/1P1Pp3/4P1p1/6P1/6K1 b - - 2 42',
+  lookAfter: '8/8/6k1/1p1p4/1P1Pp3/4P1p1/6P1/6K1 w - - 0 43',
+};
+const POS = 'pos';
+const DECK = [
+/* ── the problem ── */
+{ sec: 'prob', path: 'flag', fen: FEN.JW, f: 'b', show: { k: 'auto' }, at: 'end', code: { f: POS, hi: [[101, 103]] }, badge: 'dead', cap: ['Lichess JWwQFgmD · 10+0 · 8 September 2026', 'Lichess JWwQFgmD · 10+0 · 8 Eylül 2026'],
+  title: ['Lost on time in a dead position', 'Ölü pozisyonda süreden kayıp'],
+  text: ['<p>A rated rapid game, 10+0. For its last 38 moves only the kings moved: the pawns are locked, none of them can ever move or be taken again, and neither side can ever mate. Then Black’s clock ran out, and Lichess scored the game as a win for White.</p><p>Under FIDE’s rules the position was dead as soon as it locked (5.2.2), and a flag fall in it is a draw (6.9). scalachess already draws insufficient material, but not a lock.</p>',
+         '<p>Puanlı bir hızlı oyun, 10+0. Son 38 hamlesinde yalnız şahlar oynadı: piyonlar kilitli, hiçbiri bir daha oynayamaz ya da alınamaz ve iki taraf da asla mat edemez. Sonra Siyahın süresi bitti ve Lichess oyunu Beyazın galibiyeti saydı.</p><p>FIDE kurallarına göre pozisyon kilitlendiği anda ölüydü (5.2.2) ve orada bayrak düşmesi beraberliktir (6.9). scalachess yetersiz malzemeyi zaten berabere sayıyor, kilidi saymıyor.</p>'] },
+{ sec: 'prob', fig: 'table', noflow: true, code: null,
+  title: ['Today, and with #916', 'Bugün ve #916 ile'],
+  text: ['<p>chasolver’s list holds 204,484 rated Lichess games lost on time from January 2013 to October 2026 although the winner could never mate. With today’s rules (scalachess 18.1.0), 146,711 of them would be scored right; with #916, 199,163 in play and 199,419 with the flag check.</p><p>The lock is the gap: today only 141 of its 52,609 games come out right. Insufficient material has long been drawn, and #821’s one-half-move look-ahead covers most forced lines. From 7 September to 31 October 2026, with #821 live, 1,054 games were still lost on time wrongly; 981 of them (93%) in a lock.</p>',
+         '<p>chasolver’ın listesinde Ocak 2013 – Ekim 2026 arasında, kazanan asla mat edemeyecekken süreden kaybedilmiş 204.484 puanlı Lichess oyunu var. Bugünkü kurallarla (scalachess 18.1.0) bunların 146.711’i doğru sonuçlanır; #916 ile oyun içinde 199.163, bayrak denetimiyle 199.419.</p><p>Açık kilitte: bugün 52.609 oyunun yalnız 141’i doğru sonuçlanıyor. Yetersiz malzeme çoktan berabere sayılıyor; zorunlu dizilerin çoğunu #821’in bir yarım hamlelik ileri bakışı kapsıyor. #821 devredeyken, 7 Eylül – 31 Ekim 2026 arasında hâlâ 1.054 oyun yanlışlıkla süreden kaybedildi; 981’i (%93) kilitte.</p>'] },
+{ sec: 'prob', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 99]] }, badge: 'dead',
+  title: ['How Mateless’s lock detector works', 'Mateless’in kilit dedektörü nasıl çalışır'],
+  text: ['<p>Mateless has two versions; this is the fast one: <code>Lock.scala</code>, 181 lines, as proposed in scalachess #916. It reads the pieces only: no move is generated, nothing is searched. If every question holds, one side can never be mated; if both sides are locked, the position is dead.</p><p class="hint">← → to move, C to show or hide the code. The chain above follows the code: every link must hold, and a single ✗ breaks it; the outlined link is this slide’s.</p>',
+         '<p>Mateless’in iki sürümü var; bu hızlı olanı: scalachess #916’da önerilen 181 satırlık <code>Lock.scala</code>. Yalnız taşlara bakar: hamle üretmez, arama yapmaz. Bütün sorular tutarsa bir taraf asla mat edilemez; iki taraf da kilitliyse pozisyon ölüdür.</p><p class="hint">← → ile ilerle, C ile kodu göster ya da gizle. Üstteki zincir kodu izler: her halka tutmalı, tek bir ✗ zinciri kırar; çerçeveli halka bu slaytınki.</p>'] },
+{ sec: 'prob', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 92], [101, 103], [118, 119]] }, badge: 'dead',
+  title: ['Two places in scalachess', 'scalachess’te iki yer'],
+  text: ['<p><b>In play</b>, after every move, <code>autoDraw</code> asks <code>lockedOut</code>: a lock for both sides ends the game at once, drawn (FIDE 5.2.2): see <i>Trigger</i>.</p><p><b>At the end</b>, when a flag falls or a player resigns, <code>opponentHasInsufficientMaterial</code> and <code>playerHasInsufficientMaterial</code> ask it: a side that can never be mated cannot lose (FIDE 6.9). With #821’s look-ahead this also covers a lock that is still one half-move away: see <i>Flag · resign</i>.</p>',
+         '<p><b>Oyun içinde</b>, her hamleden sonra <code>autoDraw</code>, <code>lockedOut</code>’u sorar: iki taraf için kilit oyunu o anda berabere bitirir (FIDE 5.2.2): <i>Tetik</i> bölümü.</p><p><b>Oyun biterken</b>, bayrak düştüğünde ya da bir oyuncu terk ettiğinde onu <code>opponentHasInsufficientMaterial</code> ve <code>playerHasInsufficientMaterial</code> sorar: asla mat edilemeyecek taraf kaybedemez (FIDE 6.9). #821’in ileri bakışıyla bir yarım hamle sonra kurulacak kilit de kapsanır: <i>Bayrak · terk</i> bölümü.</p>'] },
+
+/* ── the idea ── */
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[1, 22]] }, badge: 'dead',
+  title: ['A certificate, not a search', 'Arama değil, sertifika'],
+  text: ['<p>Instead of trying moves, the detector builds sets of squares: the walls, the pawns that stay put for good (rings), where each king can ever stand (shaded), where each pawn can ever go (cones). Together they are a certificate for this position.</p>',
+         '<p>Dedektör hamle denemek yerine kare kümeleri kurar: duvarlar, yerinden hiç ayrılmayacak piyonlar (halkalar), her şahın durabileceği her yer (gölgeli), her piyonun gidebileceği her yer (koniler). Bunlar birlikte bu pozisyonun sertifikasıdır.</p>'] },
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[98, 98], [109, 116]] }, badge: 'dead',
+  title: ['Induction: true now, true after every move', 'Tümevarım: şimdi doğru, her hamleden sonra doğru'],
+  text: ['<p>The sets hold now. Every legal move keeps them: a pawn stays in its cone, a king in its reach, a bishop on its diagonals, and a wall stays a wall because nothing can ever reach it to take it. So they hold after any series of moves: by induction, forever.</p>',
+         '<p>Kümeler şimdi tutuyor. Her yasal hamle onları korur: piyon konisinde, şah erişiminde, fil çaprazlarında kalır; duvar duvar olarak kalır, çünkü onu almak için hiçbir şey ona ulaşamaz. Demek ki her hamle dizisinden sonra da tutarlar: tümevarımla, sonsuza kadar.</p>'] },
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[170, 181]] }, badge: 'dead',
+  title: ['Deduction: from the rules to “no mate”', 'Tümden gelim: kurallardan “mat yok”a'],
+  text: ['<p>Each set follows from the rules: pawns never go back, a king never steps onto an attacked square, a blocked pawn stays blocked while its blocker stays. From the sets follows the answer: every square where the king could be checked keeps a flight. Sound: it never calls an open position locked.</p>',
+         '<p>Her küme kurallardan çıkar: piyon geri gitmez, şah saldırılan kareye basmaz, önü kapalı piyon önündeki durdukça kapalı kalır. Kümelerden de cevap çıkar: şahın şah çekilebileceği her karenin bir kaçışı var. Sağlam: açık bir pozisyona asla kilit demez.</p>'] },
+{ sec: 'idea', fen: FEN.S0, show: { k: 'auto' }, num: false, code: { hi: [[22, 57]] },
+  title: ['Bitboards: the building blocks', 'Bitboard’lar: yapı taşları'],
+  text: ['<p>A set of squares is one 64-bit number, a1 = 0 to h8 = 63, as in scalachess. <code>north</code> and <code>south</code> shift by a rank; <code>sideways</code> by a file, masking the edges; <code>zone</code> is a square and its eight neighbours; <code>diagonal</code> its four diagonal neighbours. <code>fillNorth</code> and <code>fillSouth</code> give everything straight ahead through allowed squares: the cones on the board. <code>Dark</code> splits the colours for <code>twinBishops</code>.</p>',
+         '<p>Bir kare kümesi tek bir 64 bitlik sayıdır; scalachess’teki gibi a1 = 0’dan h8 = 63’e. <code>north</code> ve <code>south</code> bir sıra kaydırır; <code>sideways</code> kenarları maskeleyerek bir dikey; <code>zone</code> bir kare ve sekiz komşusu; <code>diagonal</code> dört çapraz komşusu. <code>fillNorth</code> ve <code>fillSouth</code> izin verilen karelerden dümdüz ilerideki her şeyi verir: tahtadaki koniler. <code>Dark</code>, <code>twinBishops</code> için renkleri ayırır.</p>'] },
+
+/* ── in play: the trigger (lockedOut, clock < 2) ── */
+{ sec: 'trig', fen: FEN.ins, show: { k: 'plain' }, flow: { auto: 'end' }, at: 'auto', code: { f: POS, hi: [[80, 86]], marks: [[86, 'ok']] }, badge: 'end',
+  title: ['Existing draws come first', 'Önce mevcut beraberlikler'],
+  text: ['<p>A game ends by mate, stalemate, <code>autoDraw</code> or the variant’s own end. <code>autoDraw</code> asks the variant’s rules first: insufficient material, as with king and bishop against king here. Only when they say no does it go on to <code>lockedOut</code>. The lock is an addition: it changes none of today’s answers.</p>',
+         '<p>Oyun mat, pat, <code>autoDraw</code> ya da varyantın kendi sonuyla biter. <code>autoDraw</code> önce varyantın kurallarını sorar: burada olduğu gibi şah ve fil şaha karşı, yetersiz malzeme. Ancak onlar hayır derse <code>lockedOut</code>’a geçer. Kilit bir eklemedir: bugünkü cevapların hiçbirini değiştirmez.</p>'] },
+{ sec: 'trig', game: { id: 'pawn', k: 3 }, show: { k: 'auto' }, at: 'clock', code: { f: POS, hi: [[88, 92]] }, badge: 'dead',
+  title: ['Clock 0: right after a pawn move', 'Sayaç 0: piyon hamlesinden hemen sonra'],
+  text: ['<p>Only a capture or a pawn move changes the walls and the pawns, so only they can make a lock, and both set the halfmove clock to 0. 91. f3 closes the f-file: the clock is 0, it is asked, and both sides are locked. The king moves before it were not asked.</p><p class="hint">The moves play by themselves, one every two seconds; click a row to stop on it.</p>',
+         '<p>Duvarları ve piyonları yalnız alış ya da piyon hamlesi değiştirir; kilidi de yalnız bunlar kurabilir ve ikisi de yarım hamle sayacını 0 yapar. 91. f3 f dikeyini kapatıyor: sayaç 0, soruluyor ve iki taraf da kilitli. Ondan önceki şah hamleleri sorulmadı.</p><p class="hint">Hamleler iki saniyede bir kendiliğinden oynanır; bir satıra tıklayınca orada durur.</p>'] },
+{ sec: 'trig', game: { id: 'capture', k: 2 }, show: { k: 'auto' }, at: 'clock', code: { f: POS, hi: [[91, 92]] }, badge: 'dead',
+  title: ['Clock 0: right after a capture', 'Sayaç 0: alıştan hemen sonra'],
+  text: ['<p>60. Rxe8 is a capture, so it is asked, but a rook still stands on e8 and the first gate stops the detector. 60... Kxe8 takes the last rook: clock 0 again, asked again, and now both sides are locked.</p>',
+         '<p>60. Kxe8 bir alış, soruluyor; ama e8’de hâlâ bir kale var ve ilk kapı dedektörü durduruyor. 60... Şxe8 son kaleyi alıyor: sayaç yine 0, yeniden soruluyor ve artık iki taraf da kilitli.</p>'] },
+{ sec: 'trig', game: { id: 'ep', k: 2 }, show: { k: 'auto' }, at: 'clock', code: { f: POS, hi: [[88, 92]] }, badge: 'dead',
+  title: ['Clock 1: an en passant right lapses', 'Sayaç 1: geçerken alma hakkı düşer'],
+  text: ['<p>48. g4 is a pawn move, but it gives Black h4xg3 en passant, and the en passant gate stops the detector. Black plays 48... Kc7 instead; the right is gone, the clock is 1, it is asked again: a lock.</p>',
+         '<p>48. g4 bir piyon hamlesi, ama Siyaha h4xg3 geçerken almasını veriyor ve geçerken alma kapısı dedektörü durduruyor. Siyah bunun yerine 48... Şc7 oynuyor; hak düştü, sayaç 1, yeniden soruluyor: kilit.</p>'] },
+{ sec: 'trig', game: { id: 'check', k: 2 }, show: { k: 'auto' }, at: 'clock', code: { f: POS, hi: [[88, 92]] }, badge: 'dead',
+  title: ['Clock 1: a king steps out of a pawn’s check', 'Sayaç 1: şah, piyonun şahından çıkar'],
+  text: ['<p>48... a5+ checks from a pawn that can never move: the white king stands on a square that pawn attacks, its reach floods past the fence, and no lock is seen yet. White must step out: after 49. Kc3 the clock is 1, it is asked again, and it is a lock.</p>',
+         '<p>48... a5+ hiç hareket edemeyecek bir piyondan şah: beyaz şah o piyonun saldırdığı karede duruyor, erişimi çitin ötesine taşıyor ve henüz kilit görünmüyor. Beyaz şahtan çıkmak zorunda: 49. Şc3’ten sonra sayaç 1, yeniden soruluyor ve kilit.</p>'] },
+{ sec: 'trig', fen: FEN.S0clock2, show: { k: 'round', j: 'last' }, at: 'clock', code: { f: POS, hi: [[91, 92]] }, badge: 'skip', num: false,
+  title: ['Clock 2 or more: not asked', 'Sayaç 2 ve üstü: sorulmaz'],
+  text: ['<p>The detector reads regions, not squares: a king or bishop moving inside its region (shaded) changes no answer. So a lock is always seen at clock 0 or 1, and most moves of a game cost one comparison. A locked position at clock 2 or more can only be set up from a FEN; when a flag falls, the flag check still sees it (<i>Flag · resign</i>).</p>',
+         '<p>Dedektör tek tek kareleri değil bölgeleri okur: bölgesinde (gölgeli) dolaşan bir şah ya da fil hiçbir cevabı değiştirmez. Bu yüzden kilit hep sayaç 0 ya da 1’de görülür ve bir oyunun hamlelerinin çoğu tek bir karşılaştırmaya mal olur. Sayaç 2 ya da üstünde kilitli bir pozisyon ancak FEN’le kurulabilir; bayrak düşünce bayrak denetimi onu yine görür (<i>Bayrak · terk</i>).</p>'] },
+
+/* ── in play: the scope, a chain of links (lockable, Lock.scala 59–66) ── */
+{ sec: 'scope', fen: FEN.S0, show: { k: 'auto' }, code: null, badge: 'dead',
+  title: ['The chain: every link must hold', 'Zincir: her halka tutmalı'],
+  text: ['<p>After a move, if the existing rules have not ended the game, the detector is a chain of yes-or-no questions. A single no breaks it, and the game goes on.</p><ol><li><b>Clock below 2</b>: right after a capture or a pawn move, or one move later.</li><li><b>Variant</b>: Standard, Chess960 or From Position.</li><li><b>No knight, rook or queen</b> on the board.</li><li><b>No twin bishops</b>: no side has two or more bishops on squares of one colour.</li><li><b>No en passant</b> capture possible right now.</li><li><b>Pawns</b>: none can ever promote or take.</li><li><b>Bishops</b>: none can ever reach an enemy pawn’s path.</li><li><b>Mating net</b>: the king is never caught without a flight.</li></ol><p>The chain is built for White, then for Black: if both hold, the position is dead, drawn. Links 6 to 8 have a second branch, a frozen king. When a flag falls, the chain, without the clock, is built for that side alone.</p>',
+         '<p>Bir hamleden sonra, mevcut kurallar oyunu bitirmediyse, dedektör evet/hayır sorularından oluşan bir zincirdir. Tek bir hayır zinciri kırar ve oyun sürer.</p><ol><li><b>Sayaç 2’nin altında</b>: alış ya da piyon hamlesinden hemen sonra, ya da bir hamle sonra.</li><li><b>Varyant</b>: Standart, Chess960 ya da From Position.</li><li><b>At, kale, vezir yok</b>.</li><li><b>İkiz fil yok</b>: hiçbir tarafın aynı renk karelerde iki ya da daha fazla fili yok.</li><li><b>Geçerken alma yok</b>: şu an mümkün değil.</li><li><b>Piyonlar</b>: hiçbiri asla terfi edemez ya da alamaz.</li><li><b>Filler</b>: hiçbiri asla bir rakip piyonun yoluna ulaşamaz.</li><li><b>Mat ağı</b>: şah asla kaçışsız yakalanmaz.</li></ol><p>Zincir önce Beyaz, sonra Siyah için kurulur; ikisi de tutarsa pozisyon ölü, oyun berabere. 6–8. halkaların ikinci kolu donmuş şah. Bayrak düşünce aynı zincir, sayaçsız, yalnız o taraf için kurulur.</p>'] },
+{ sec: 'scope', fen: FEN.S0, show: { k: 'auto' }, at: 'variant', code: { f: POS, hi: [[94, 99]] }, badge: 'pass',
+  title: ['Variant: Standard, Chess960, From Position', 'Varyant: Standart, Chess960, From Position'],
+  text: ['<p><code>lockable</code> lets the detector run in these three only. A lock has no rook, so it has no castling either: in Chess960 a lock is exactly the same as in Standard, and the same code answers both.</p>',
+         '<p><code>lockable</code> dedektörü yalnız bu üçünde çalıştırır. Kilitte kale yoktur, dolayısıyla rok da yoktur: Chess960’ta kilit Standarttakiyle tamamen aynıdır ve ikisini aynı kod cevaplar.</p>'] },
+{ sec: 'scope', fen: FEN.S0, show: { k: 'plain' }, flow: { variant: 'bad' }, at: 'variant', code: { f: POS, hi: [[94, 99]] }, badge: 'skip', marks: [['ghost', 'e6', 'N', 'w']], cap: ['Crazyhouse · a knight in White’s hand', 'Crazyhouse · Beyazın elinde bir at'],
+  title: ['Other variants: not asked', 'Öbür varyantlar: sorulmaz'],
+  text: ['<p>The same pawns in Crazyhouse, with a knight in White’s hand: it can be dropped on any empty square, and the structure is no lock. Other variants change the pieces, the board or the way a game is won, so the detector is not asked there at all.</p>',
+         '<p>Aynı piyonlar Crazyhouse’ta, Beyazın elinde bir atla: at boş herhangi bir kareye bırakılabilir, yapı kilit değildir. Öbür varyantlar taşları, tahtayı ya da kazanma yolunu değiştirir; dedektör onlarda hiç sorulmaz.</p>'] },
+{ sec: 'scope', fen: FEN.S0, show: { k: 'gates' }, at: 'nrq', code: { hi: [[59, 63]] }, badge: 'pass',
+  title: ['Gate 1: no knight, rook or queen', 'Kapı 1: at, kale, vezir yok'],
+  text: ['<p>Line 62 is one OR of three bitboards: the cheapest test, so it comes first, and most positions of a game stop right here. This board has none of them: on to the next gate.</p>',
+         '<p>62. satır üç bitboard’un tek bir VEYA’sı: en ucuz test, bu yüzden en başta; bir oyunun pozisyonlarının çoğu tam burada durur. Bu tahtada hiçbiri yok: sıradaki kapıya.</p>'] },
+{ sec: 'scope', fen: FEN.S0N, show: { k: 'gates' }, at: 'nrq', code: { hi: [[59, 62]] }, badge: 'fail', marks: [['arrow', 'f2', 'd3', 'w'], ['arrow', 'd3', 'c5', 'w']],
+  title: ['A free knight, rook or queen: alive', 'Serbest at, kale ya da vezir: canlı'],
+  text: ['<p>The knight jumps over the walls (f2–d3–c5…) and can reach the black pawns: the game is alive. A rook or a queen gets through the same way, along an open file or a diagonal. No step of the detector follows such a piece, so it stops at line 62 and proves nothing.</p>',
+         '<p>At duvarların üstünden atlar (f2–d3–c5…) ve siyah piyonlara ulaşabilir: oyun canlı. Kale ya da vezir de açık bir dikeyden ya da çaprazdan aynı şekilde geçer. Dedektörün hiçbir adımı böyle bir taşı izlemez; 62. satırda durur ve hiçbir şey ispatlamaz.</p>'] },
+{ sec: 'scope', fen: FEN.bish2, f: 'b', show: { k: 'auto' }, at: 'twin', code: { hi: [[57, 57], [64, 66]] }, badge: 'pass',
+  title: ['Gate 2: no twin bishops', 'Kapı 2: ikiz fil yok'],
+  text: ['<p>Line 66: no side has two or more bishops on squares of one colour. Here each side has one bishop, on different colours; White’s stands across the wall, among the black pieces. On to the next gate, and in the end this position is dead.</p>',
+         '<p>66. satır: hiçbir tarafın aynı renk karelerde iki ya da daha fazla fili yok. Burada her tarafın bir fili var, farklı renklerde; Beyazınki duvarın öbür yanında, siyah taşların arasında. Sıradaki kapıya; sonunda bu pozisyon ölü çıkıyor.</p>'] },
+{ sec: 'scope', fen: FEN.twin, f: 'b', show: { k: 'gates' }, at: 'twin', code: { hi: [[57, 57], [64, 66]] }, badge: 'win', marks: [['ring', 'h8', 'bad'], ['dash', 'g8', 'b'], ['dash', 'h7', 'b'], ['dash', 'f6', 'w']],
+  title: ['Twin bishops: the gate is right', 'İkiz filler: kapı haklı'],
+  text: ['<p>A second light bishop for Black, and mate becomes possible: Kh8, bishops on g8 and h7, and Bf6 is mate. The mating net counts on one bishop per colour, which can block only one of two flights; twins can block both. So line 66 stops here. In a game, twins come only from a promotion.</p>',
+         '<p>Siyaha ikinci bir açık renkli fil, ve mat mümkün oluyor: Şh8, filler g8 ve h7’de, ve Ff6 mat. Mat ağı her renkte bir fil varsayar; o fil iki kaçıştan yalnız birini kapatabilir, ikizler ikisini birden kapatır. Bu yüzden 66. satır burada durur. Oyunda ikizler ancak terfiyle olur.</p>'] },
+{ sec: 'scope', fen: FEN.S0ep, show: { k: 'gates' }, at: 'ep', code: { hi: [[64, 66]] }, badge: 'fail', marks: [['arrow', 'f7', 'f5', 'b']],
+  title: ['Gate 3: en passant', 'Kapı 3: geçerken alma'],
+  text: ['<p>Black has just played f7-f5: g5xf6 en passant is possible right now, and it would open the structure. The detector reads no moves, so line 66 stops it. Once the right lapses, one move later, the trigger asks again: see <i>Trigger</i>.</p>',
+         '<p>Siyah az önce f7-f5 oynadı: g5xf6 geçerken alma şu an mümkün ve yapıyı açar. Dedektör hamle okumaz; 66. satır onu durdurur. Hak bir hamle sonra düşünce tetik yeniden sorar: <i>Tetik</i> bölümü.</p>'] },
+
+/* ── the structure, step by step (no quick reject yet) ── */
+{ sec: 'struct', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[67, 71], [78, 92]] },
+  title: ['One level of the test', 'Testin bir seviyesi'],
+  text: ['<p><code>leaks</code> takes the six sets and the flagged side, and answers whether the structure leaks to that king. Its last argument, <code>fr</code>, is a king that may be frozen in place: 0 for now, and the frozen kings come after the mating net. The steps follow, in the order of the code.</p>',
+         '<p><code>leaks</code> altı kümeyi ve bayrağı düşen tarafı alır ve yapının o şaha sızıp sızmadığını cevaplar. Son argümanı <code>fr</code>, yerinde donmuş olabilecek bir şahtır: şimdilik 0; donmuş şahlar mat ağından sonra geliyor. Adımlar kodun sırasıyla geliyor.</p>'] },
+{ sec: 'struct', fen: FEN.S0, show: { k: 'round', j: 1 }, at: 'cycle', code: { hi: [[97, 147]] },
+  title: ['The cycle, pass 1', 'Döngü, 1. geçiş'],
+  text: ['<p>A <b>wall</b> is a pawn the other side can never take. A pawn is <b>fixed</b> when it stays on its square for good: it is a wall itself, and the square in front holds an enemy wall or one of its own fixed pawns. Each king floods out from its square, never onto one of its own fixed pawns or a square a fixed enemy pawn attacks. So every amber ring is a square the black king can never stand on, and every blue ring one the white king can never stand on.</p>',
+         '<p><b>Duvar</b>, rakibin asla alamayacağı piyondur. Piyon, karesinde temelli kalıyorsa <b>hareketsiz</b>dir: kendisi bir duvardır ve önündeki karede bir rakip duvar ya da kendi hareketsiz piyonlarından biri vardır. Her şah kendi karesinden yayılır; kendi hareketsiz piyonlarına ve hareketsiz bir rakip piyonun saldırdığı karelere asla basmaz. Yani her turuncu halka siyah şahın, her mavi halka beyaz şahın asla duramayacağı bir kare.</p>'] },
+{ sec: 'struct', fen: FEN.S0, show: { k: 'round', j: 2 }, at: 'cycle', badge: 'pass',
+  title: ['The cycle, pass 2: a fixed point', 'Döngü, 2. geçiş: sabit nokta'],
+  text: ['<p>Wherever a king can reach, it could take an enemy pawn: those squares grow, walls may fall, fixed pawns may move again, and the kings flood once more. Round it goes until nothing changes. Here the second pass changes nothing: every pawn is fixed and no king reaches an enemy pawn.</p>',
+         '<p>Şahın ulaşabildiği her yerde bir rakip piyonu alabilir: bu kareler büyür, duvarlar düşebilir, hareketsiz piyonlar yeniden hareket edebilir ve şahlar bir kez daha yayılır. Hiçbir şey değişmeyene kadar sürer. Burada ikinci geçiş hiçbir şeyi değiştirmiyor: her piyon hareketsiz, hiçbir şah bir rakip piyona ulaşmıyor.</p>'] },
+{ sec: 'struct', fen: FEN.gap, show: { k: 'round', j: 'last' }, at: 'cycle',
+  title: ['An open fence: the kings flood', 'Açık çit: şahlar yayılıyor'],
+  text: ['<p>Without the a-pawns the fence has a gap. Both kings flood round it, every pawn can be taken some day, so no pawn is a wall and none stays fixed.</p>',
+         '<p>a piyonları olmayınca çitte bir boşluk açılıyor. İki şah da onun etrafından yayılıyor, her piyon bir gün alınabilir; hiçbir piyon duvar değil, hiçbiri hareketsiz kalmıyor.</p>'] },
+{ sec: 'struct', fen: FEN.S0, show: { k: 'cones' }, at: 'cones', code: { hi: [[148, 154]] }, badge: 'pass',
+  title: ['The cones', 'Koniler'],
+  text: ['<p>Each pawn’s cone: every square it may still reach, up to the first wall. No cone reaches the last rank, and no two enemy cones touch on a diagonal: no promotion, no capture.</p>',
+         '<p>Her piyonun konisi: ilk duvara kadar ulaşabileceği her kare. Hiçbir koni son sıraya varmıyor, hiçbir iki rakip koni çaprazda değmiyor: terfi yok, alış yok.</p>'] },
+{ sec: 'struct', fen: FEN.moving, show: { k: 'cones' }, at: 'cones', badge: 'pass', cap: ['Lichess 3KkCirHD, without its pawn on b5', 'Lichess 3KkCirHD, b5’teki piyonu olmadan'],
+  title: ['A pawn that can still move', 'Hâlâ oynayabilen bir piyon'],
+  text: ['<p>A lock does not need every pawn to be stuck. The black pawn on b7 can still advance to b6 and b5, and no further: b4 is its own pawn, which can never move. So it can never promote or take anything. It is not fixed, so the detector does not count it as a barrier for a king; the fixed pawns on b3, b4, d4, d5, g4 and g5 shut both kings in all the same.</p>',
+         '<p>Kilit için her piyonun sıkışmış olması gerekmez. b7’deki siyah piyon hâlâ b6’ya ve b5’e ilerleyebilir, daha ötesine geçemez: b4 hiç oynayamayacak kendi piyonu. Yani asla terfi edemez, hiçbir şeyi alamaz. Hareketsiz olmadığı için dedektör onu şaha engel saymaz; iki şahı yine de b3, b4, d4, d5, g4 ve g5’teki hareketsiz piyonlar kapatıyor.</p>'] },
+{ sec: 'struct', fen: FEN.gap, show: { k: 'cones' }, at: 'cones', badge: 'fail',
+  title: ['The cones: a pawn can promote', 'Koniler: bir piyon terfi edebilir'],
+  text: ['<p>With no walls left, the cones run to the last rank: a pawn can promote. No lock.</p>',
+         '<p>Duvar kalmayınca koniler son sıraya kadar uzanıyor: bir piyon terfi edebilir. Kilit yok.</p>'] },
+{ sec: 'struct', fen: FEN.take, show: { k: 'cones' }, at: 'cones', badge: 'fail',
+  title: ['The cones: a pawn can take', 'Koniler: bir piyon alabilir'],
+  text: ['<p>c4 and d5, c5 and d4 face each other on diagonals: the cones touch, one pawn can take another, and the structure opens. No lock.</p>',
+         '<p>c4 ile d5, c5 ile d4 çaprazda karşı karşıya: koniler değiyor, bir piyon öbürünü alabilir ve yapı açılır. Kilit yok.</p>'] },
+{ sec: 'struct', fen: FEN.bishop, show: { k: 'bishops' }, at: 'bish', badge: 'pass',
+  title: ['The bishops', 'Filler'],
+  text: ['<p>A bishop floods along diagonals over every square no fixed pawn holds. If it could attack a square of an enemy pawn’s cone, it could take that pawn. This one stays on the light squares behind its own wall, and every white pawn stands on a dark square.</p>',
+         '<p>Fil, hareketsiz bir piyonun tutmadığı her karede çaprazlar boyunca yayılır. Bir rakip piyonun konisindeki bir kareye saldırabiliyorsa o piyonu alabilir. Bu fil kendi duvarının arkasında açık karelerde kalıyor ve beyaz piyonların hepsi koyu karelerde.</p>'] },
+{ sec: 'struct', fen: FEN.bishbr, show: { k: 'bishops' }, at: 'bish', badge: 'fail',
+  title: ['The bishops: one reaches a pawn', 'Filler: biri bir piyona ulaşıyor'],
+  text: ['<p>The structure of Lichess uxkgEMs4 with the bishop on the other colour: it reaches the white pawns and could take them. No lock.</p>',
+         '<p>Lichess uxkgEMs4’ün yapısı, fil öbür renkte: beyaz piyonlara ulaşıyor ve onları alabilir. Kilit yok.</p>'] },
+{ sec: 'struct', fen: FEN.bish2, f: 'b', show: { k: 'net' }, at: 'net', badge: 'pass',
+  title: ['The mating net', 'Mat ağı'],
+  text: ['<p>Could the flagged king still be mated where it can go? Only the other side’s pawns and bishops can check it (hatched). Each such square needs a flight that never closes: a free square beside it on the rank or file that its own bishop can never reach (solid green), or two, one on the rank and one on the file (dashed): one bishop blocks only one.</p>',
+         '<p>Bayrağı düşen şah gidebildiği bir yerde yine de mat olabilir mi? Onu yalnız rakibin piyonları ve filleri çekebilir (taralı). Böyle her karenin hiç kapanmayan bir kaçışı olmalı: yatayında ya da dikeyinde, kendi filinin asla gelemeyeceği serbest bir kare (düz yeşil) ya da biri yatayda biri dikeyde iki kare (kesikli): tek fil yalnız birini kapatır.</p>'] },
+{ sec: 'struct', fen: FEN.bishmate, f: 'b', show: { k: 'net' }, at: 'net', badge: 'win',
+  title: ['The mating net: caught on h8', 'Mat ağı: h8’de yakalandı'],
+  text: ['<p>One more pawn pair on the h-file: beside h8 only g8 is free, and Black’s own bishop can stand there. Kh8, Bg8 and Bf6 is mate: no lock for Black. (White is still locked; what a lock for one side means comes in <i>Flag · resign</i>.)</p>',
+         '<p>h dikeyinde bir piyon çifti daha: h8’in yanında yalnız g8 serbest ve Siyahın kendi fili oraya gelebilir. Şh8, Fg8 ve Ff6 mat: Siyah için kilit yok. (Beyaz hâlâ kilitli; tek taraflı kilidin ne anlama geldiği <i>Bayrak · terk</i> bölümünde.)</p>'] },
+
+/* ── frozen kings: the second branch ── */
+{ sec: 'frozen', fen: FEN.frozen, show: { k: 'cones' }, at: 'cones', badge: 'l1',
+  title: ['Level 1 fails', '1. seviye tutmuyor'],
+  text: ['<p>With both kings free, the white king might one day step off h1, and then h2 could promote: the pawns’ link breaks. But can that king ever step off?</p>',
+         '<p>İki şah serbestken beyaz şah bir gün h1’den çıkabilir ve h2 terfi edebilir: piyonlar halkası kırılıyor. Ama o şah hiç çıkabilir mi?</p>'] },
+{ sec: 'frozen', fen: FEN.frozen, show: { k: 'freeze', n: 1 }, at: 'lv', code: { hi: [[72, 76]] },
+  title: ['Level 2: the white king frozen', '2. seviye: beyaz şah donmuş'],
+  text: ['<p>A lock need not cut the board in two with a wall of pawns. It can also shut one king into a corner and leave the rest of the board to the other king: that is the second branch.</p><p>Every square around the white king is held: a pawn stands there or a pawn attacks it. Such a king can never move, so the whole chain is built again with it as a wall for both sides. Line 74 tries this only for a king with no free square around it.</p>',
+         '<p>Kilit tahtayı bir piyon duvarıyla ikiye bölmek zorunda değil. Bir şahı köşeye kapatıp tahtanın geri kalanını öbür şaha da bırakabilir: ikinci kol bu.</p><p>Beyaz şahın çevresindeki her kare tutulmuş: orada bir piyon var ya da bir piyon saldırıyor. Böyle bir şah asla hareket edemez; bütün zincir onu iki taraf için de duvar sayarak yeniden kurulur. 74. satır bunu yalnız çevresinde serbest kare olmayan şah için dener.</p>'] },
+{ sec: 'frozen', fen: FEN.frozen, show: { k: 'auto' }, at: 'lv', code: { hi: [[72, 76]] }, badge: 'dead',
+  title: ['…and with it, a lock', '…ve onunla kilit'],
+  text: ['<p>Frozen on h1, the king is the wall in front of h2: the cycle, the cones and the net all hold, and neither side can ever mate. Both sides are locked: the position is dead.</p><p>The bishop on b3 is why the frozen king matters. Without it, White would have no legal move at all, and the game would already be over by stalemate, a rule checked before the lock. With it, White can move for ever, and only the frozen king shows that the position is dead.</p>',
+         '<p>h1’de donmuş şah, h2’nin önündeki duvar: döngü, koniler ve mat ağı tutuyor; iki taraf da asla mat edemez. İki taraf kilitli: pozisyon ölü.</p><p>Donmuş şahı önemli kılan b3’teki fil. O olmasa Beyazın hiç yasal hamlesi kalmazdı ve oyun, kilitten önce bakılan pat kuralıyla zaten bitmiş olurdu. Fille Beyaz sonsuza kadar oynayabilir ve pozisyonun ölü olduğunu ancak donmuş şah gösterir.</p>'] },
+{ sec: 'frozen', fen: FEN.gap, show: { k: 'skip', n: 1 }, at: 'lv', code: { hi: [[72, 76]] }, badge: 'fail',
+  title: ['No frozen king: no second try', 'Donmuş şah yok: ikinci deneme yok'],
+  text: ['<p>Back to the open fence: level 1 failed, and both kings have free squares around them (green). Levels 2 and 3 are skipped, and the answer is no.</p>',
+         '<p>Açık çite dönelim: 1. seviye tutmadı ve iki şahın da çevresinde serbest kare var (yeşil). 2. ve 3. seviye atlanıyor, cevap hayır.</p>'] },
+
+/* ── the answer in play ── */
+{ sec: 'answer', fen: FEN.S0, show: { k: 'auto' }, at: 'other', code: { f: POS, hi: [[86, 92]] }, badge: 'dead',
+  title: ['Both sides locked: dead', 'İki taraf da kilitli: ölü'],
+  text: ['<p><code>lockedOut</code> asks White, then Black; thanks to <code>&amp;&amp;</code>, Black only if White holds. Both locked: neither side can ever mate, the position is dead (FIDE 5.2.2), and <code>autoDraw</code> ends the game at once, drawn. Today such games are played on until a repetition or an agreement: about 4,450 a month on Lichess (August–October 2026).</p>',
+         '<p><code>lockedOut</code> önce Beyazı, sonra Siyahı sorar; <code>&amp;&amp;</code> sayesinde Siyahı ancak Beyaz tutarsa. İkisi de kilitli: hiçbir taraf asla mat edemez, pozisyon ölü (FIDE 5.2.2) ve <code>autoDraw</code> oyunu o anda berabere bitirir. Bugün bu oyunlar bir tekrara ya da anlaşmaya kadar oynanıyor: Lichess’te ayda yaklaşık 4.450 (Ağustos–Ekim 2026).</p>'] },
+
+/* ── flag and resignation: the one-sided lock first ── */
+{ sec: 'end', fen: FEN.oneW, show: { k: 'auto' }, at: 'other', code: { f: POS, hi: [[86, 92]] }, badge: 'go',
+  title: ['One side locked: the game goes on', 'Tek taraf kilitli: oyun sürer'],
+  text: ['<p>White can never be mated here, but Black can: Kh8, Bg8 and Bf6 is mate. Mate is possible, so the position is not dead and the game goes on. The lock only decides what happens if a player resigns or runs out of time:</p><ul><li><b>White</b> resigns or runs out of time: <b>drawn</b>, since White can never be mated.</li><li><b>Black</b> resigns or runs out of time: <b>Black loses</b>, since White can still mate.</li></ul>',
+         '<p>Burada Beyaz asla mat edilemez ama Siyah edilebilir: Şh8, Fg8 ve Ff6 mat. Mat mümkün; pozisyon ölü değil ve oyun sürer. Kilit yalnız bir oyuncu terk ederse ya da süresi biterse ne olacağını belirler:</p><ul><li><b>Beyaz</b> terk ederse ya da süresi biterse: <b>berabere</b>, çünkü Beyaz asla mat edilemez.</li><li><b>Siyah</b> terk ederse ya da süresi biterse: <b>Siyah kaybeder</b>, çünkü Beyaz hâlâ mat edebilir.</li></ul>'] },
+{ sec: 'end', path: 'flag', fen: FEN.oneW, show: { k: 'auto' }, at: 'flag', code: { f: POS, hi: [[97, 103]] }, badge: 'drawn',
+  title: ['White’s flag falls: drawn', 'Beyazın bayrağı düşer: berabere'],
+  text: ['<p>When a flag falls, lila asks <code>opponentHasInsufficientMaterial</code> for that side, and the new line 103 asks the detector for that side alone, at any clock. White can never be mated, so White cannot lose on time: the game is drawn (FIDE 6.9), although Black is not locked.</p>',
+         '<p>Bayrak düştüğünde lila o taraf için <code>opponentHasInsufficientMaterial</code>’ı sorar; yeni 103. satır dedektörü yalnız o taraf için, sayaç ne olursa olsun sorar. Beyaz asla mat edilemez, bu yüzden süreden kaybedemez: oyun berabere (FIDE 6.9), Siyah kilitli olmasa da.</p>'] },
+{ sec: 'end', path: 'flag', fen: FEN.oneW, show: { k: 'auto' }, at: 'flag', code: { f: POS, hi: [[101, 103], [118, 119]] }, badge: 'drawn',
+  title: ['White resigns: drawn', 'Beyaz terk eder: berabere'],
+  text: ['<p>lila asks the same functions when a player resigns or offers a draw (<code>RoundGame.cannotLose</code>). White can never be mated, so if White resigns, the game ends drawn, shown as “Insufficient material”. FIDE 5.1.2 has asked for this since 2023: a resignation is a draw when the opponent could not mate by any series of legal moves.</p>',
+         '<p>Bir oyuncu terk ettiğinde ya da beraberlik teklif ettiğinde lila aynı fonksiyonları sorar (<code>RoundGame.cannotLose</code>). Beyaz asla mat edilemez; Beyaz terk ederse oyun berabere biter, “Insufficient material” olarak görünür. FIDE 5.1.2 de 2023’ten beri bunu ister: rakip hiçbir yasal hamle dizisiyle mat edemiyorsa terk beraberliktir.</p>'] },
+{ sec: 'end', path: 'flag', fen: FEN.oneB, f: 'b', show: { k: 'net' }, at: 'net', code: { f: POS, hi: [[97, 103]] }, badge: 'win',
+  title: ['Black runs out of time or resigns: a loss', 'Siyahın süresi biter ya da terk eder: kayıp'],
+  text: ['<p>For Black the answer is no: the black king can be caught on h8 (Kh8, Bg8, Bf6#), so White can still mate. If Black’s flag falls, White wins on time; if Black resigns, the resignation stands. Nothing changes from today.</p>',
+         '<p>Siyah için cevap hayır: siyah şah h8’de yakalanabilir (Şh8, Fg8, Ff6#), yani Beyaz hâlâ mat edebilir. Siyahın bayrağı düşerse Beyaz süreden kazanır; Siyah terk ederse terk geçerlidir. Bugünküne göre hiçbir şey değişmez.</p>'] },
+{ sec: 'end', path: 'flag', fen: FEN.look, f: 'b', show: { k: 'gates' }, at: 'nrq', flow: { set: { end: 'ok' } }, code: { f: POS, hi: [[104, 119]], marks: [[112, 'ok'], [119, 'ok']] }, badge: 'dead', marks: [['arrow', 'f5', 'g6', 'b']],
+  title: ['One half-move ahead: #821', 'Bir yarım hamle ileri: #821'],
+  text: ['<p>Black is to move, and Black’s flag falls with a white rook still on the board, so the detector stops at the rook. But scalachess #821, on lichess.org since September 2026, looks one half-move ahead: when a flag falls or a player resigns, it tries every legal move of that side, and if each one leads to a position the opponent cannot win, the game is drawn. Here Black has a single move, Kxg6, and it takes the rook.</p><p>With #916, <code>playerHasInsufficientMaterial</code> asks the detector too, on the position after each move (line 119): next slide.</p>',
+         '<p>Sıra Siyahta ve Siyahın bayrağı tahtada hâlâ bir beyaz kale varken düşüyor; dedektör kalede duruyor. Ama Eylül 2026’dan beri lichess.org’da olan scalachess #821 bir yarım hamle ileri bakar: bayrak düştüğünde ya da oyuncu terk ettiğinde o tarafın her yasal hamlesini dener; her biri rakibin kazanamayacağı bir pozisyona varıyorsa oyun berabere biter. Burada Siyahın tek hamlesi var, Şxg6, ve kaleyi alıyor.</p><p>#916 ile <code>playerHasInsufficientMaterial</code> her hamleden sonraki pozisyonda dedektörü de sorar (119. satır): sonraki slayt.</p>'] },
+{ sec: 'end', path: 'flag', fen: FEN.lookAfter, f: 'b', show: { k: 'auto' }, at: 'end', code: { f: POS, hi: [[107, 119]], marks: [[103, 'bad'], [112, 'ok'], [119, 'ok']] }, badge: 'dead',
+  title: ['…after Kxg6: drawn', '…Şxg6’dan sonra: berabere'],
+  text: ['<p>After Kxg6 Black can never be mated, and line 119 sees it. So every move Black has (here the only one) leads to a position White cannot win, and Black does not lose on time: the game is drawn. A resignation here would be drawn the same way.</p><p>So when a lock is forced within one half-move, nothing is lost even if the flag falls, or the player resigns, before it appears. In play nothing is missed either: Kxg6 is a capture, so the trigger asks right after it.</p><p class="hint">Here the lock holds for both sides: had Black’s clock not run out, Kxg6 itself would have ended the game drawn.</p>',
+         '<p>Şxg6’dan sonra Siyah asla mat edilemez ve 119. satır bunu görür. Yani Siyahın her hamlesi (burada tek hamlesi) Beyazın kazanamayacağı bir pozisyona varıyor; Siyah süreden kaybetmez: oyun berabere. Burada terk de aynı şekilde berabere olurdu.</p><p>Demek ki kilit bir yarım hamlede zorunlu olarak kurulacaksa, kilit kurulmadan önce bayrak düşse ya da oyuncu terk etse bile bir şey kaybedilmez. Oyun içinde de kaçmaz: Şxg6 bir alış, tetik hemen ardından sorar.</p><p class="hint">Burada kilit iki taraf için: Siyahın süresi bitmeseydi, Şxg6’nın kendisi oyunu berabere bitirirdi.</p>'] },
+{ sec: 'end', path: 'flag', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 86], [101, 103], [118, 119]] },
+  title: ['No change in lila', 'lila’da değişiklik yok'],
+  text: ['<ul><li>A flag falls (<code>Finisher.outOfTime</code>): drawn if the flagged side is locked, or if every move it has leads to a lock (#821’s look-ahead).</li><li>A resignation or a draw offer (<code>RoundGame.cannotLose</code>): a locked side ends it drawn.</li><li>A win claim after the opponent left (<code>ResignForce</code>): drawn if the opponent is locked.</li><li>A dead position ends at once, after the move, as a plain “Draw”.</li></ul>',
+         '<ul><li>Bayrak düşer (<code>Finisher.outOfTime</code>): bayrağı düşen kilitliyse ya da her hamlesi bir kilide varıyorsa (#821’in ileri bakışı) berabere.</li><li>Terk ya da beraberlik teklifi (<code>RoundGame.cannotLose</code>): kilitli taraf için berabere biter.</li><li>Rakip ayrıldıktan sonra kazanç talebi (<code>ResignForce</code>): rakip kilitliyse berabere.</li><li>Ölü pozisyon hamleden hemen sonra, düz bir “Draw” olarak biter.</li></ul>'] },
+
+/* ── speed, and the quick reject ── */
+{ sec: 'speed', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[91, 92]] },
+  title: ['Fast before it starts', 'Başlamadan hızlı'],
+  text: ['<ul><li><b>The clock:</b> most moves are never asked; each costs one comparison.</li><li><b>The cheapest gate first:</b> one OR of three bitboards ends most positions of a game.</li><li><b><code>&amp;&amp;</code>:</b> Black is asked only if White is locked.</li><li><b>No search:</b> no move is generated and nothing is allocated; only the position’s lazy en passant square is read.</li></ul>',
+         '<ul><li><b>Sayaç:</b> hamlelerin çoğu hiç sorulmaz; her biri tek bir karşılaştırma.</li><li><b>En ucuz kapı önce:</b> üç bitboard’un tek VEYA’sı bir oyunun pozisyonlarının çoğunu bitirir.</li><li><b><code>&amp;&amp;</code>:</b> Siyah ancak Beyaz kilitliyse sorulur.</li><li><b>Arama yok:</b> hamle üretilmez, bellek ayrılmaz; yalnız pozisyonun tembel geçerken alma karesi okunur.</li></ul>'] },
+{ sec: 'speed', fen: FEN.h2, quick: true, show: { k: 'quick' }, at: 'cones', badge: 'fail',
+  title: ['A shortcut: the quick reject', 'Bir kısayol: ön eleme'],
+  text: ['<p>One step of the code was left out so far: lines 93–96. Before the cycle, a quick reject draws the narrowest cones, with every enemy pawn counted as a wall. Later the walls only shrink and the cones only grow, so if even these cones promote or touch, the full answer is no as well. It never changes an answer; it only ends most open positions before the cycle starts. Here nothing stands in front of h2: even its narrowest cone reaches h8.</p>',
+         '<p>Kodun bir adımını şimdiye kadar atladık: 93–96. satırlar. Döngüden önce ön eleme en dar konileri çizer; her rakip piyon duvar sayılır. Sonradan duvarlar yalnız azalır, koniler yalnız büyür; bu koniler bile terfi ediyor ya da değiyorsa tam cevap da hayırdır. Hiçbir cevabı değiştirmez; yalnız açık pozisyonların çoğunu döngü başlamadan bitirir. Burada h2’nin önünde hiçbir şey yok: en dar konisi bile h8’e ulaşıyor.</p>'] },
+{ sec: 'speed', quick: true, fen: FEN.S0, show: { k: 'quick' }, num: false, code: { hi: [[39, 55], [93, 96]] },
+  title: ['Fast inside', 'İçeride hızlı'],
+  text: ['<ul><li><b>Quick reject</b> before the cycle: most open positions end there.</li><li><b>Kogge–Stone fills:</b> a pawn’s whole file in three shifts instead of seven.</li><li>Both kings flood in <b>one loop</b>; bishops only if there are any; frozen levels only for a king with no free square.</li><li>A full lock, the slowest case, takes about <b>150–190 ns on the JVM</b>. Per call of <code>autoDraw</code>, the median went from 10.1 to 16.9 ns on positions from openings and from 13.8 to 23.9 ns on endgame positions (JVM 21).</li></ul>',
+         '<ul><li>Döngüden önce <b>ön eleme</b>: açık pozisyonların çoğu orada biter.</li><li><b>Kogge–Stone dolgusu:</b> bir piyonun bütün dikeyi yedi yerine üç kaydırmada.</li><li>İki şah <b>tek döngüde</b> yayılır; filler yalnız varsa; donmuş seviyeler yalnız çevresinde serbest kare olmayan şah için.</li><li>En yavaş durum olan tam bir kilit <b>JVM’de yaklaşık 150–190 ns</b> sürer. <code>autoDraw</code> çağrısı başına ortanca, açılış pozisyonlarında 10,1’den 16,9 ns’ye, oyun sonu pozisyonlarında 13,8’den 23,9 ns’ye çıktı (JVM 21).</li></ul>'] },
+
+/* ── results ── */
+{ sec: 'res', fig: 'months', noflow: true, code: { f: POS, hi: [[86, 92]] },
+  title: ['Right results, played on', 'Doğru sonuç, ama geç'],
+  text: ['<p>Many more games end correctly, but late: with no rule for a lock, the players have to agree a draw, repeat moves or reach the 50-move rule. From August to October 2026, 13,352 rated games ended drawn after their position had locked for both sides: about 4,450 a month, eight for every game lost on time in a lock (1,639 in those months). They went on for a median of 14–15 plies; in August and September alone, about 41 hours of clock. With the trigger, each would have ended at the move that locked it.</p>',
+         '<p>Çok daha fazla oyun doğru ama geç bitiyor: kilit için kural olmadığından oyuncular beraberlikte anlaşmak, hamle tekrarlamak ya da 50 hamle kuralına varmak zorunda kalıyor. Ağustos–Ekim 2026’da 13.352 puanlı oyun, pozisyonu iki taraf için kilitlendikten sonra berabere bitti: ayda yaklaşık 4.450, kilitte süreden kaybedilen her oyuna karşı sekiz (o aylarda 1.639). Ortanca 14–15 yarım hamle daha oynandı; yalnız Ağustos ve Eylül’de yaklaşık 41 saatlik saat süresi. Tetikle her biri kilidi kuran hamlede biterdi.</p>'] },
+{ sec: 'res', path: 'flag', fen: FEN.JW, f: 'b', show: { k: 'auto' }, at: 'end', code: { hi: [[4, 18]] }, badge: 'dead', cap: ['Lichess JWwQFgmD, the game we began with', 'Lichess JWwQFgmD, başladığımız oyun'],
+  title: ['Fast in play, full for analysis', 'Oyunda hızlı, analizde tam'],
+  text: ['<p>With #916, the game we began with ends drawn when Black’s flag falls, if not before.</p><p>The fast version is the layer for a game server: sound, small, asked only after a capture or a pawn move, a few hundred nanoseconds at most. The full version keeps growing (boxed pieces, twin bishops, a short search) and belongs to looking back at finished games.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Try your own position</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>',
+         '<p>#916 ile başladığımız oyun, daha önce değilse Siyahın bayrağı düştüğünde berabere biter.</p><p>Hızlı sürüm bir oyun sunucusunun katmanı: sağlam, küçük, yalnız alış ya da piyon hamlesinden sonra sorulur, en çok birkaç yüz nanosaniye. Tam sürüm büyümeye devam ediyor (kutulu taşlar, ikiz filler, kısa bir arama) ve bitmiş oyunlara geriye dönük bakışın aracı.</p><p><a href="https://cuneytinann.github.io/Mateless/#explore" target="_top">Kendi pozisyonunu dene</a> · <a href="https://github.com/cuneytinann/Mateless" target="_blank" rel="noopener">Mateless</a> · <a href="https://github.com/lichess-org/scalachess/pull/916" target="_blank" rel="noopener">scalachess #916</a></p>'] },
+];
+
+/* ───────────── the flow: which questions this position passes, in the order of the code ───────────── */
+const GAME = ['auto', 'clock', 'variant', 'nrq', 'twin', 'ep', 'cycle', 'cones', 'bish', 'net', 'lv', 'other', 'end'];
+const FLAG = ['flag', 'variant', 'nrq', 'twin', 'ep', 'cycle', 'cones', 'bish', 'net', 'lv', 'end'];
+function flowOf(sl, fen) {
+  const path = sl.path || 'game', pre = sl.flow || {}, t = st.t, res = {};
+  if (sl.noflow) return res;
+  let stop = false;
+  const set = (n, v) => { res[n] = stop ? 'off' : v; if (!stop && (v === 'bad' || v === 'end')) stop = true; };
+  if (path === 'game') {
+    set('auto', pre.auto || 'ok');
+    const clock = +((fen.split(/\s+/)[4]) || 0);
+    set('clock', pre.clock || (clock < 2 ? 'ok' : 'bad'));
+    set('variant', pre.variant || 'ok');
+  } else { set('flag', 'ok'); set('variant', pre.variant || 'ok'); }
+  const g = t.gate || '';
+  set('nrq', /knight/.test(g) ? 'bad' : 'ok'); set('twin', /two bishops/.test(g) ? 'bad' : 'ok'); set('ep', /en passant/.test(g) ? 'bad' : 'ok');
+  if (!stop) {
+    const lk = t.levels[0].leak || '';
+    const at = lk.startsWith('quick') ? 'cones' : lk === 'the frozen king can move' ? 'cycle' : (lk === 'a pawn can promote' || lk === 'two pawns can meet (a capture)') ? 'cones' : lk === "a bishop meets a pawn's path" ? 'bish' : lk === 'the flagged king may be mated' ? 'net' : '';
+    let past = false;
+    for (const n of ['cycle', 'cones', 'bish', 'net']) { res[n] = past ? 'off' : n === at ? 'bad' : 'ok'; if (n === at) past = true; }
+    if (!lk) res.lv = 'skip';
+    else { const later = t.levels.slice(1), ok = later.some(l => !l.skipped && !l.leak);
+      res.lv = ok ? 'ok' : later.every(l => l.skipped) ? 'skip' : 'bad'; if (!ok) stop = true; }
+  } else for (const n of ['cycle', 'cones', 'bish', 'net', 'lv']) res[n] = 'off';
+  if (path === 'game') {
+    const other = V.trace(st.P.s, st.f === 'w' ? 'b' : 'w', !!sl.quick);
+    if (res.auto === 'end') { res.other = 'off'; res.end = 'ok'; }
+    else if (stop) { res.other = 'off'; res.end = 'bad'; }
+    else { res.other = other.proved ? 'ok' : 'bad'; res.end = other.proved ? 'ok' : 'bad'; }
+  } else res.end = stop ? 'bad' : 'ok';
+  Object.assign(res, pre.set || {});
+  return res;
+}
+const MARK = { ok: '✓', bad: '✗', end: '■', skip: '–', off: '·' };
+function drawFlow(sl, res) {
+  if (sl.noflow) { $('flow').innerHTML = ''; return; }   /* a figure: no position to follow */
+  const path = sl.path || 'game', list = path === 'game' ? GAME : FLAG;
+  /* a chain: each yes-or-no question is a link, and one broken link breaks it. Before it, the trigger; the sets are
+     computed, not asked; the frozen king is a second branch; after it, the result */
+  const s = n => res[n] || 'off', at = n => sl.at === n ? ' at' : '';
+  let out = `<span class="who"><span class="wl">${path === 'game' ? T('inPlay') : T('atEnd')} · </span>${side(st.f)}</span>`, prev = null;
+  for (const n of list) {
+    const v = s(n);
+    if (n === 'auto' || n === 'flag') { out += `<span class="chip pre ${v}${at(n)}"><span class="m">${MARK[v]}</span>${T('n_' + n)}</span><span class="arr">›</span>`; continue; }
+    if (n === 'end') { out += `<span class="arr">→</span><span class="chip result ${v}${at(n)}"><span class="m">${MARK[v]}</span>${T('n_end')}</span>`; continue; }
+    if (prev) { const a = s(prev); out += `<span class="jt ${a === 'bad' ? 'cut' : a === 'off' || v === 'off' ? 'off' : 'ok'}${n === 'lv' ? ' br' : ''}"></span>`; }
+    const kind = n === 'cycle' ? 'calc' : n === 'lv' ? 'branch' : 'lk', mark = n === 'cycle' && v === 'ok' ? '⟳' : MARK[v];
+    out += `<span class="chip ${kind} ${v}${at(n)}"><span class="m">${n === 'lv' ? '↳ ' + mark : mark}</span>${T('n_' + n)}</span>`;
+    prev = n;
+  }
+  $('flow').innerHTML = out;
+}
+
+/* ───────────── the code: a Scala highlighter, the step's lines and the marks of the flow ───────────── */
+const KW = /\b(package|object|private|inline|val|var|def|if|then|else|while|do|true|false|lazy|case|class|import|override)\b/g;
+function hlLine(src, state) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const code = s => esc(s).replace(/(`[^`]*`)/g, '<span class="st">$1</span>').replace(KW, '<span class="kw">$1</span>')
+    .replace(/\b(0x[0-9a-fA-F]+L?|\d+L?)\b/g, '<span class="nu">$1</span>').replace(/\b(Long|Boolean|Int|Color|Position|Lock)\b/g, '<span class="ty">$1</span>');
+  let out = '', rest = src;
+  while (rest.length) {
+    if (state.doc) { const e = rest.indexOf('*/'); if (e < 0) { out += `<span class="cm">${esc(rest)}</span>`; rest = ''; } else { out += `<span class="cm">${esc(rest.slice(0, e + 2))}</span>`; rest = rest.slice(e + 2); state.doc = false; } continue; }
+    const d = rest.indexOf('/*'), c = rest.indexOf('//');
+    if (c >= 0 && (d < 0 || c < d)) { out += code(rest.slice(0, c)) + `<span class="cm">${esc(rest.slice(c))}</span>`; rest = ''; }
+    else if (d >= 0) { out += code(rest.slice(0, d)); rest = rest.slice(d); state.doc = true; }
+    else { out += code(rest); rest = ''; }
+  }
+  return out;
+}
+const FILES = {};
+function fileLines(id) {
+  if (FILES[id]) return FILES[id];
+  const raw = $(id === 'lock' ? 'scala' : 'pos').textContent.replace(/^\n/, '').replace(/\n$/, '').split('\n');
+  const first = id === 'pos' ? +raw.shift() : 1, state = { doc: false };
+  return (FILES[id] = raw.map((s, k) => ({ n: first + k, html: hlLine(s, state) })));
+}
+const LOCKMARK = { nrq: [62], twin: [66], ep: [66], cycle: [116], cones: [153, 154], bish: [168], net: [181] };
+const POSMARK = { auto: [86], clock: [92], variant: [99], other: [92] };
+const STEPLINES = { gates: [[59, 66]], quick: [[93, 96]], round: [[109, 147]], cones: [[150, 154]], bishops: [[155, 169]], net: [[170, 181]], freeze: [[72, 76]], skip: [[72, 76]], verdict: [[72, 76]] };
+function drawCode(sl, stp, res) {
+  const c = sl.code || {}, file = c.f || 'lock', lines = fileLines(file);
+  const hi = c.hi || (stp ? STEPLINES[stp.k] : null) || [], marks = {};
+  const put = (n, v) => { if (v === 'ok' && marks[n] === 'bad') return; marks[n] = v; };
+  if (sl.noflow) { /* a figure: no position, so no marks */ }
+  else if (file === 'lock') {
+    for (const [node, ls] of Object.entries(LOCKMARK)) { const v = res[node]; if (v !== 'ok' && v !== 'bad') continue;
+      let l = ls; if (node === 'cones' && v === 'bad') l = /^quick/.test(st.t.levels[0].leak || '') ? [96] : [st.t.levels[0].leak === 'a pawn can promote' ? 153 : 154];
+      if (node === 'cycle' && v === 'bad') l = [131];
+      l.forEach(n => put(n, v)); }
+    if (!st.t.gate) { const L0 = st.t.levels[0]; put(72, L0.leak ? 'bad' : 'ok');
+      st.t.levels.slice(1).forEach(lv => { const n = lv.frozen === 'white' ? 74 : 75; if (!lv.skipped) put(n, lv.leak ? 'bad' : 'ok'); }); }
+  } else if ((sl.path || 'game') === 'flag') put(103, st.t.proved ? 'ok' : 'bad');
+  else for (const [node, ls] of Object.entries(POSMARK)) { const v = res[node]; if (v === 'ok' || v === 'bad') ls.forEach(n => put(n, node === 'other' && res.clock === 'bad' ? 'bad' : v)); }
+  (c.marks || []).forEach(([n, v]) => { marks[n] = v; });
+  const inHi = n => hi.some(([a, b]) => n >= a && n <= b);
+  const src = $('src');
+  src.classList.toggle('has-hi', hi.length > 0);
+  src.innerHTML = lines.map(l => { const m = marks[l.n], cls = [inHi(l.n) ? 'hi' : '', m === 'ok' ? 'okl' : m === 'bad' ? 'badl' : ''].join(' ');
+    return `<div class="l ${cls}" data-n="${l.n}"><b>${l.n}</b><s>${m === 'ok' ? '✓' : m === 'bad' ? '✗' : ''}</s><span>${l.html || ' '}</span></div>`; }).join('');
+  const rng = hi.length ? `${hi[0][0]}–${hi[hi.length - 1][1]}` : '';
+  $('codehead').innerHTML = `<b>${file === 'lock' ? 'mateless/Lock.scala' : 'Position.scala'}</b><span>${rng}</span><span style="flex:1"></span>` +
+    `<span class="k"><i style="background:rgba(255,214,102,.5)"></i>${T('c_this')}</span><span class="k" style="color:var(--ok)">✓ ${T('c_ok')}</span><span class="k" style="color:var(--bad)">✗ ${T('c_bad')}</span>`;
+  const target = src.querySelector('.l.hi') || src.querySelector('.l.badl') || src.querySelector('.l.okl');
+  if (target) { const last = [...src.querySelectorAll('.l.hi')].pop() || target, span = last.offsetTop + last.offsetHeight - target.offsetTop;
+    /* a range that fits is centred; a longer one shows its end, where the decision is */
+    const want = span <= src.clientHeight - 16 ? (target.offsetTop + last.offsetTop + last.offsetHeight) / 2 - src.clientHeight / 2 : last.offsetTop + last.offsetHeight - src.clientHeight + 10;
+    const top = Math.max(0, Math.min(src.scrollHeight - src.clientHeight, want - src.offsetTop));
+    src.scrollTo({ top, behavior: drawCode.ready ? 'smooth' : 'auto' }); }
+  drawCode.ready = true;
+}
+
+/* ───────────── the legend and the short numbers under the text ───────────── */
+let SW = null;
+function swatches() { if (SW) return SW;
+  const sw = { kw: '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="rgba(94,200,255,.25)" stroke="#5ec8ff" stroke-width="2.5"/></svg>',
+    kb: '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="rgba(255,180,84,.22)" stroke="#ffb454" stroke-width="2.5"/></svg>',
+    cw: '<svg viewBox="0 0 18 18"><rect x="5" y="1" width="8" height="16" rx="4" fill="#5ec8ff" opacity=".5"/></svg>',
+    cb: '<svg viewBox="0 0 18 18"><rect x="5" y="1" width="8" height="16" rx="4" fill="#ffb454" opacity=".5"/></svg>',
+    fix: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ebe6da" stroke-width="2.5"/></svg>',
+    take: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ff5a5f" stroke-width="2" stroke-dasharray="3 2.5"/></svg>',
+    bish: '<svg viewBox="0 0 18 18"><path d="M9 2L16 9L9 16L2 9z" fill="#ebe6da"/></svg>',
+    bishW: '<svg viewBox="0 0 18 18"><path d="M9 2L16 9L9 16L2 9z" fill="#5ec8ff"/></svg>',
+    bishB: '<svg viewBox="0 0 18 18"><path d="M9 2L16 9L9 16L2 9z" fill="#ffb454"/></svg>',
+    att: '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="#aeb6c2"/><rect x="1" y="1" width="16" height="16" fill="url(#lh)"/><defs><pattern id="lh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(22,26,33,.7)" stroke-width="2"/></pattern></defs></svg>',
+    fl: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="#5bb5a4"/></svg>',
+    spare: '<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="none" stroke="#5bb5a4" stroke-width="2.4"/></svg>',
+    free: '<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="none" stroke="#5bb5a4" stroke-width="2.4" stroke-dasharray="4 3"/></svg>',
+    bad: '<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="rgba(255,90,95,.2)" stroke="#ff5a5f" stroke-width="2.5"/></svg>',
+    fr: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#ebe6da" stroke-width="2" stroke-dasharray="3 3"/></svg>',
+    thW: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6" fill="none" stroke="#ffb454" stroke-width="2.6"/></svg>',
+    thB: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6" fill="none" stroke="#5ec8ff" stroke-width="2.6"/></svg>',
+    thBoth: '<svg viewBox="0 0 18 18"><path d="M3 9A6 6 0 0 1 15 9" fill="none" stroke="#ffb454" stroke-width="2.6"/><path d="M15 9A6 6 0 0 1 3 9" fill="none" stroke="#5ec8ff" stroke-width="2.6"/></svg>' };
+  return (SW = sw); }
+function legendOf(stp, sl) {
+  const sw = swatches(), out = [];
+  if (sl.game && sl.game.move !== false) out.push(['<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="rgba(255,214,102,.5)"/></svg>', 'legMove']);
+  if (!stp) return out;
+  const fw = st.f === 'w';
+  switch (stp.k) {
+    case 'gates': if (stp.fail) out.push([sw.bad, 'legBad']); break;
+    case 'quick': case 'cones': out.push([sw.cw, 'legCW'], [sw.cb, 'legCB']); if (stp.k === 'cones') { const f = stp.lv.final; out.push([sw.fix, 'legFix']); if ((st.P.s.wp & ~f.wWall | st.P.s.bp & ~f.bWall) & V.M) out.push([sw.take, 'legTake']); } if (stp.fail) out.push([sw.bad, 'legBad']); break;
+    case 'round': out.push([sw.kw, 'legKW'], [sw.kb, 'legKB'], [sw.fix, 'legFix'], [sw.take, 'legTake'], [sw.thW, 'legThW'], [sw.thB, 'legThB'], [sw.thBoth, 'legThBoth']); if (stp.lv.frozen !== 'none') out.push([sw.fr, 'legFr']); break;
+    case 'bishops': { const b = stp.lv.bishops; if (b.wBish) out.push([sw.bishW, 'legBishW']); if (b.bBish) out.push([sw.bishB, 'legBishB']); out.push([sw.cw, 'legCW'], [sw.cb, 'legCB']); if (stp.fail) out.push([sw.bad, 'legBad']); break; }
+    case 'net': out.push([fw ? sw.kw : sw.kb, fw ? 'legKW' : 'legKB'], [sw.att, 'legAtt'], [sw.spare, 'legSpare'], [sw.free, 'legFree'], [sw.bad, 'legCaught']); break;
+    case 'freeze': out.push([sw.fr, 'legFr'], ['<svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="none" stroke="#ebe6da" stroke-width="2" stroke-dasharray="4 3"/></svg>', 'legHeld']); break;
+    case 'skip': out.push([sw.fl, 'legFl']); break;
+    case 'verdict': if (st.t.proved) out.push([sw.kw, 'legKW'], [sw.kb, 'legKB'], [sw.fix, 'legFix'], [sw.cw, 'legCW'], [sw.cb, 'legCB']); else { const f = st.steps.slice().reverse().find(x => x.fail); if (f) return out.concat(legendOf(f, {})); } break;
+  }
+  return out;
+}
+function numOf(stp) {
+  const s = st.P.s, lv = stp.lv;
+  switch (stp.k) {
+    case 'round': return stp.r.stable ? T('nStable') : F('nRound', V.count(stp.r.wFixed), V.count(stp.r.bFixed), V.count(stp.r.wKing), V.count(stp.r.bKing));
+    case 'quick': case 'cones': { if (!stp.fail) return ''; const c = stp.k === 'quick' ? lv.quick : lv.cones, pr = sqs(promoteAt(c.wCone, c.bCone));
+      if (pr.length) { const t = pr[0], src = sqs((has(c.wCone, t) ? s.wp : s.bp) & FILE(t & 7))[0]; return F('nProm', nm(src), nm(t)); }
+      const [w, b] = meetAt(c.wCone, c.bCone)[0]; return F('nMeet', nm(w), nm(b)); }
+    case 'bishops': { if (!stp.fail) return ''; const b = lv.bishops;
+      for (const [mine, cone, c] of [[b.wBish, lv.cones.bCone, 'w'], [b.bBish, lv.cones.wCone, 'b']]) { const t = sqs(V.diagonal(mine) & cone)[0]; if (t === undefined) continue;
+        return F('nBish', side(c).toLowerCase(), nm(sqs((c === 'w' ? s.wb : s.bb))[0]), nm(t)); } return ''; }
+    case 'net': { const n = lv.net, hot = n.attack & n.reach & V.M; if (stp.fail) return F('nNetBad', sqs(n.caught).map(nm).join(', ')); return hot ? F('nNetOk', V.count(hot)) : T('nNetNone'); }
+  }
+  return '';
+}
+
+/* ───────────── the games of the trigger ───────────── */
+const SCEN = JSON.parse($('scen').textContent);
+const PIECE_TR = { K: 'Ş', Q: 'V', R: 'K', B: 'F', N: 'A' };
+const san = m => lang === 'tr' ? m.replace(/^[KQRBN]/, c => PIECE_TR[c]) : m;
+function answer(ply) {
+  if (ply.clock >= 2) return { ask: false, cls: '', txt: T('r_skip') };
+  const P = readFen(ply.fen), tw = V.trace(P.s, 'w'), tb = V.trace(P.s, 'b');
+  if (tw.proved && tb.proved) return { ask: true, cls: 'r-ok', txt: T('r_dead') };
+  const t = !tw.proved ? tw : tb;
+  if (t.gate === 'an en passant capture is possible') return { ask: true, cls: 'r-wait', txt: T('r_wait') };
+  if (tw.proved || tb.proved) return { ask: true, cls: 'r-one', txt: F('r_one', side(tw.proved ? 'w' : 'b')) };
+  const why = t.gate || (t.levels[0] && t.levels[0].leak) || '—';
+  return { ask: true, cls: 'r-bad', txt: F('r_no', T('why')[why] || why) };
+}
+const gameK = {};
+const plyLabel = (p, j) => j ? (p.black ? `${p.num}… ${san(p.san)}` : `${p.num}. ${san(p.san)}`) : T('start');
+/* the games play themselves, one ply every two seconds, from the start to their last ply */
+const PLY_MS = 2000, auto = { timer: 0, slide: -1 };
+const plyCount = sl => SCEN.find(x => x.id === sl.game.id).plies.filter(p => !p.flag).length;
+function stopAuto() { clearTimeout(auto.timer); auto.timer = 0; }
+function tick() {
+  auto.timer = setTimeout(() => {
+    auto.timer = 0;
+    if (auto.slide !== cur || !DECK[cur].game) return;
+    const last = plyCount(DECK[cur]) - 1;
+    gameK[cur] = Math.min((gameK[cur] || 0) + 1, last);
+    if (gameK[cur] < last) tick();
+    render();
+  }, PLY_MS);
+}
+function playFromStart() { stopAuto(); auto.slide = cur; gameK[cur] = 0; tick(); }
+const ICON_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>';
+const ICON_AGAIN = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.2 8.6A5.2 5.2 0 1 1 8 2.8h1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.6 0.6L11.6 2.8L8.6 5z" fill="currentColor"/></svg>';
+/* the halfmove clock of the ply on the board, large: is the detector asked, and what does it answer */
+function clockTile(p, label, game) {
+  const a = answer(p), play = game && auto.timer, tip = T(play ? 'pause' : 'replay');
+  return `<div class="clk"><div class="clk-n"><span class="clk-l">${T('clockL')}</span><b class="clk-v${p.clock < 2 ? ' on' : ''}">${p.clock}</b></div>` +
+    `<div class="clk-m">${label ? `<span class="clk-mv">${label}</span>` : ''}<span class="${a.ask ? a.cls : 'a-no'}">${a.ask ? T('isAsked') + ' → ' + a.txt : a.txt}</span></div>` +
+    (game ? `<button class="clk-b" title="${tip}" aria-label="${tip}">${play ? ICON_PAUSE : ICON_AGAIN}</button>` : '') + '</div>';
+}
+function plyTable(sc, k) {
+  return `<table class="ply"><tr><th>${T('thMove')}</th><th>${T('thClock')}</th><th>${T('thAsked')}</th><th>${T('thAns')}</th></tr>` +
+    sc.plies.filter(p => !p.flag).map((p, j) => { const a = answer(p), mv = plyLabel(p, j);
+      return `<tr data-k="${j}"${j === k ? ' class="cur"' : ''}><td class="mv">${mv}</td><td class="ck">${p.clock}</td><td class="${a.ask ? 'a-yes' : 'a-no'}">${T(a.ask ? 'yes' : 'no')}</td><td class="${a.cls}">${a.txt}</td></tr>`; }).join('') + '</table>';
+}
+
+/* ───────────── figures in place of the board ───────────── */
+const fmt = n => n.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US');
+const pct = x => lang === 'tr' ? '%' + x.toFixed(1).replace('.', ',') : x.toFixed(1) + '%';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+/* chasolver's list of 2026-11-19: rows (insufficient material, lock, forced lines, not proven) × (games, Lichess today, #916 in play, #916 + flag) */
+const RES = { total: 204484, rows: [[8139, 8139, 8139, 8139], [52609, 141, 52593, 52609], [143080, 137999, 137999, 138239], [656, 432, 432, 432]], sums: [146711, 199163, 199419] };
+/* August–October 2026: [drawn late after a lock for both sides, lost on time in a lock] */
+const MONTHS = [[4407, 547], [4311, 533], [4634, 559]];
+const C1 = '#9b82f2', C2 = '#e36c62';
+function figTable() {
+  const heads = [T('f_today'), T('f_play'), T('f_flag')];
+  const bars = RES.sums.map((v, j) => { const p = v / RES.total * 100;
+    return `<div class="fb"><span class="fl">${heads[j]}</span><span class="ft" title="${esc(fmt(v) + ' / ' + fmt(RES.total))}"><i style="width:${p.toFixed(2)}%"></i></span><span class="fv">${pct(p)}</span></div>`; }).join('');
+  const rows = RES.rows.map((r, j) => `<tr${j === 1 ? ' class="key"' : ''}><td>${T('f_rows')[j]}</td>${r.map(v => `<td>${fmt(v)}</td>`).join('')}</tr>`).join('');
+  return `<div class="fhead">${T('f_right')}</div><div class="fbars">${bars}</div>` +
+    `<table class="rtab"><tr><th>${T('f_kind')}</th><th>${T('f_games')}</th>${heads.map(x => `<th>${x}</th>`).join('')}</tr>${rows}` +
+    `<tr class="tot"><td>${T('f_total')}</td><td>${fmt(RES.total)}</td>${RES.sums.map(v => `<td>${fmt(v)}</td>`).join('')}</tr></table><p class="fnote">${T('f_src')}</p>`;
+}
+function figMonths() {
+  const W = 560, H = 330, ml = 54, mr = 8, mt = 30, mb = 30, pw = W - ml - mr, ph = H - mt - mb, top = 5000, base = mt + ph;
+  const y = v => base - v / top * ph, gw = pw / 3, bw = Math.min(66, gw * .32), mon = T('f_months');
+  let s = `<svg class="months" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('f_mhead'))}">`;
+  for (let v = 0; v <= top; v += 1000) s += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#262c37' : '#3a4250'}" stroke-width="1"/><text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#9ba2ae">${fmt(v)}</text>`;
+  const bar = (x, v, color, tip) => { const t = y(v), r = Math.min(4, base - t);
+    return `<path d="M${x} ${base}V${t + r}Q${x} ${t} ${x + r} ${t}H${x + bw - r}Q${x + bw} ${t} ${x + bw} ${t + r}V${base}Z" fill="${color}"><title>${esc(tip)}</title></path>`; };
+  MONTHS.forEach(([a, b], j) => {
+    const mid = ml + gw * j + gw / 2;
+    s += bar(mid - bw - 1, a, C1, `${mon[j]}: ${fmt(a)} ${T('f_s1')}`) + bar(mid + 1, b, C2, `${mon[j]}: ${fmt(b)} ${T('f_s2')}`);
+    s += `<text x="${mid}" y="${y(a) - 10}" text-anchor="middle" font-size="13" font-weight="600" fill="#ebe6da">${F('f_ratio', (a / b).toFixed(1).replace('.', lang === 'tr' ? ',' : '.'))}</text>`;
+    s += `<text x="${mid}" y="${H - 9}" text-anchor="middle" font-size="13" fill="#9ba2ae">${mon[j]}</text>`;
+  });
+  s += '</svg>';
+  const sum = k => MONTHS.reduce((t, m) => t + m[k], 0);
+  return `<div class="fhead">${T('f_mhead')}</div><div class="flegend"><span><i style="background:${C1}"></i>${T('f_s1')}</span><span><i style="background:${C2}"></i>${T('f_s2')}</span></div>${s}` +
+    `<table class="rtab"><tr><th>${T('f_month')}</th><th>${T('f_s1')}</th><th>${T('f_s2')}</th></tr>` +
+    MONTHS.map(([a, b], j) => `<tr><td>${mon[j]}</td><td>${fmt(a)}</td><td>${fmt(b)}</td></tr>`).join('') +
+    `<tr class="tot"><td>${T('f_total')}</td><td>${fmt(sum(0))}</td><td>${fmt(sum(1))}</td></tr></table>`;
+}
+/* small boards: the boxed piece outlined, the pieces that box it ringed */
+function miniSvg(m) {
+  const P = readFen(m.fen), svg = el('svg', { viewBox: '0 0 800 800', role: 'img', 'aria-label': m.fen.split(' ')[0] });
+  for (let i = 0; i < 64; i++) svg.appendChild(el('rect', { x: X(i), y: Y(i), width: S, height: S, fill: ((i & 7) + (i >> 3)) % 2 ? '#aeb6c2' : '#7f8a9b' }));
+  for (const q of m.box) svg.appendChild(el('rect', { x: X(sqOf(q)) + 5, y: Y(sqOf(q)) + 5, width: S - 10, height: S - 10, rx: 8, fill: 'rgba(138,180,248,.3)', stroke: '#8ab4f8', 'stroke-width': 9 }));
+  for (let i = 0; i < 64; i++) if (P.board[i]) svg.appendChild(pieceEl(i, P.board[i]));
+  for (const q of m.walls) svg.appendChild(el('circle', { cx: cx(sqOf(q)), cy: cy(sqOf(q)), r: 44, fill: 'none', stroke: m.c === 'w' ? COL.w : COL.b, 'stroke-width': 7, 'stroke-dasharray': '12 9' }));
+  return svg;
+}
+function drawFig(sl) {
+  const f = $('fig'); f.textContent = '';
+  if (sl.fig === 'minis') {
+    const box = document.createElement('div'); box.className = 'minis';
+    for (const m of sl.minis) { const fg = document.createElement('figure'), c = document.createElement('figcaption');
+      fg.appendChild(miniSvg(m)); c.textContent = L(m.name); fg.appendChild(c); box.appendChild(fg); }
+    f.appendChild(box);
+  } else f.innerHTML = sl.fig === 'table' ? figTable() : figMonths();
+}
+let showCode = true;
+try { showCode = localStorage.getItem('mateless-deck-code') !== 'off'; } catch (e) {}
+function toggleCode() { showCode = !showCode; try { localStorage.setItem('mateless-deck-code', showCode ? 'on' : 'off'); } catch (e) {} render(); }
+
+/* ───────────── one slide ───────────── */
+let cur = 0;
+function pick(sl) {
+  const sh = sl.show || { k: 'auto' };
+  if (sh.k === 'plain') return null;
+  if (sh.k === 'auto') return st.steps.find(x => x.k === 'verdict');
+  const n = sh.n || 0;
+  let c = st.steps.filter(x => x.k === sh.k && (x.k === 'gates' || x.n === n));
+  if (sh.k === 'round') { const j = sh.j === 'last' ? c.length : sh.j || 1; c = c.filter(x => x.j === j); }
+  return c[0] || st.steps.find(x => x.k === 'verdict');
+}
+function drawMarks(list) {
+  const g = $('marks'), C = { w: COL.w, b: COL.b, bad: COL.bad, ok: COL.ok, ink: COL.ink };
+  g.textContent = '';
+  for (const m of list || []) {
+    const [k, a, b, c] = m;
+    if (k === 'ring') g.appendChild(ring(sqOf(a), C[b] || COL.ink, 6, null, 45));
+    else if (k === 'dash') g.appendChild(ring(sqOf(a), C[b] || COL.ink, 5, '9 7', 45));
+    else if (k === 'arrow') g.appendChild(line([cx(sqOf(a)), cy(sqOf(a))], [cx(sqOf(b)), cy(sqOf(b))], C[c] || COL.ink, c === 'w' ? 'ahW' : c === 'b' ? 'ahB' : c === 'ok' ? 'ahG' : 'ahR', 8));
+    else if (k === 'label') g.appendChild(label(sqOf(a), b, C[c] || COL.ink));
+    else if (k === 'ghost') { const i = sqOf(a); g.appendChild(ring(i, C[c] || COL.ink, 4, '9 7', 46)); g.appendChild(pieceEl(i, c === 'b' ? b.toLowerCase() : b.toUpperCase(), .55)); g.appendChild(label(i, '+', C[c] || COL.ink)); }
+  }
+}
+function render() {
+  const sl = DECK[cur];
+  let fen = sl.fen || FEN.S0, move = null, sc = null, k = 0;
+  if (sl.game) { sc = SCEN.find(x => x.id === sl.game.id); k = gameK[cur] !== undefined ? gameK[cur] : sl.game.k; const p = sc.plies[k]; fen = p.fen; if (p.from) move = [p.from, p.to]; }
+  const P = readFen(fen);
+  st.P = P; st.fen = fen; st.f = sl.f || 'w'; st.t = V.trace(P.s, st.f, !!sl.quick); st.steps = stepsOf(st.t);
+  drawBoard(P);
+  const h = $('hl'); h.textContent = '';
+  if (move) for (const n of move) { const i = sqOf(n); h.appendChild(el('rect', { x: X(i), y: Y(i), width: S, height: S, fill: 'rgba(255,214,102,.42)' })); }
+  const stp = sl.fig ? null : pick(sl);
+  if (stp) paint(stp); else { $('under').textContent = ''; $('over').textContent = ''; }
+  drawMarks(sl.marks);
+  const res = flowOf(sl, fen);
+  drawFlow(sl, res);
+  $('title').textContent = L(sl.title);
+  const showBadge = sl.badge && (!sl.game || k === sl.game.k);
+  const b = $('badge'); b.hidden = !showBadge; if (showBadge) { b.className = 'badge ' + sl.badge; b.textContent = T('b_' + sl.badge); }
+  $('text').innerHTML = L(sl.text);
+  const num = sl.num !== false && stp ? numOf(stp) : '';
+  const tile = sc ? clockTile(sc.plies[k], plyLabel(sc.plies[k], k), true) : sl.at === 'clock' ? clockTile({ clock: +(fen.split(/\s+/)[4] || 0), fen }, '', false) : '';
+  $('extra').innerHTML = tile + (sc ? plyTable(sc, k) : '') + (num ? `<p class="num">${num}</p>` : '');
+  $('legend').innerHTML = legendOf(stp, sl).map(([s, key]) => `<span>${s}${T(key)}</span>`).join('');
+  $('cap').innerHTML = sl.fig ? (sl.cap ? `<b>${L(sl.cap)}</b>` : '') : (sl.cap ? `<b>${L(sl.cap)}</b> · ` : '') + fen;
+  document.querySelector('main').classList.toggle('hasfig', !!sl.fig);
+  if (sl.fig) drawFig(sl); else $('fig').textContent = '';
+  const noCode = !showCode || sl.code === null, cb = $('codebtn');
+  document.querySelector('.side').classList.toggle('nocode', noCode);
+  cb.classList.toggle('on', showCode); cb.setAttribute('aria-pressed', String(showCode)); cb.textContent = T('codeBtn');
+  if (!noCode) drawCode(sl, stp, res);   /* last: the code panel's height depends on the text above it */
+  $('count').textContent = `${cur + 1} / ${DECK.length}`;
+  $('prev').disabled = cur === 0; $('next').disabled = cur === DECK.length - 1;
+  $('bar').querySelector('i').style.width = ((cur + 1) / DECK.length * 100) + '%';
+  document.querySelectorAll('#secs button').forEach(x => x.classList.toggle('on', x.getAttribute('data-s') === sl.sec));
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+}
+function go(n) {
+  const to = Math.max(0, Math.min(DECK.length - 1, n)), moved = to !== cur || !go.ready;
+  go.ready = true; cur = to;
+  if (moved) { stopAuto(); if (DECK[cur].game) playFromStart(); }
+  render();
+}
+function chrome() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = T(n.getAttribute('data-t')); });
+  document.querySelectorAll('.lang button').forEach(x => x.classList.toggle('on', x.getAttribute('data-lang') === lang));
+  $('secs').innerHTML = SECS.map(s => `<button data-s="${s.id}"${s.part ? ' class="part"' : ''}>${L(s.name)}</button>`).join('');
+  const bar = $('bar'); bar.querySelectorAll('u').forEach(u => u.remove());
+  SECS.forEach(s => { const k = DECK.findIndex(d => d.sec === s.id); if (k > 0) { const u = document.createElement('u'); u.style.left = (k / DECK.length * 100) + '%'; bar.appendChild(u); } });
+}
+
+/* ───────────── wiring ───────────── */
+$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1); $('codebtn').onclick = toggleCode;
+$('bar').addEventListener('click', ev => { const r = $('bar').getBoundingClientRect(); go(Math.floor((ev.clientX - r.left) / r.width * DECK.length)); });
+$('secs').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (b) go(DECK.findIndex(d => d.sec === b.getAttribute('data-s'))); });
+$('extra').addEventListener('click', ev => {
+  if (ev.target.closest('.clk-b')) { if (auto.timer) stopAuto(); else playFromStart(); render(); return; }
+  const r = ev.target.closest('tr[data-k]'); if (r) { stopAuto(); gameK[cur] = +r.getAttribute('data-k'); render(); }
+});
+document.querySelector('.lang').addEventListener('click', ev => { const b = ev.target.closest('[data-lang]'); if (!b) return; lang = b.getAttribute('data-lang'); try { localStorage.setItem('mateless-lang', lang); } catch (e) {} chrome(); render(); });
+document.addEventListener('keydown', ev => {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(ev.key)) { go(cur + 1); ev.preventDefault(); }
+  else if (['ArrowLeft', 'PageUp'].includes(ev.key)) { go(cur - 1); ev.preventDefault(); }
+  else if (ev.key === 'Home') { go(0); ev.preventDefault(); } else if (ev.key === 'End') { go(DECK.length - 1); ev.preventDefault(); }
+  else if (ev.key === 'c' || ev.key === 'C') { toggleCode(); ev.preventDefault(); }
+});
+let tx0 = null;
+document.addEventListener('touchstart', ev => { tx0 = ev.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', ev => { if (tx0 === null) return; const dx = ev.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1)); tx0 = null; });
+window.addEventListener('resize', () => render());
+/* inside the site's Lock detector tab, the site's language choice follows */
+window.addEventListener('message', ev => { const l = ev.data && ev.data.matelessLang; if ((l === 'en' || l === 'tr') && l !== lang) { lang = l; chrome(); render(); } });
+chrome();
+const h0 = parseInt((location.hash || '').slice(1), 10);
+go(h0 > 0 ? h0 - 1 : 0);
+window.Deck = { DECK, go, state: st, flowOf, get cur() { return cur; }, ply(k) { stopAuto(); gameK[cur] = k; render(); }, get playing() { return !!auto.timer; }, get k() { return gameK[cur]; } };
+})();
+</script>
+</body>
+</html>

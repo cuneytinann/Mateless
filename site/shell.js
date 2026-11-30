@@ -1,14 +1,15 @@
 /* The page's frame: which tab shows, and in which language. Runs before the tabs' scripts.
-   Address: #arbiter (the default), #lock, #rules, #scan, #chasolver, #download; #<tab>?k=v&… hands values
+   Address: #arbiter (the default), #lock, #how, #rules, #scan, #chasolver, #download; #<tab>?k=v&… hands values
    to that tab (#chasolver?fen=…&side=white is the arbiter's "Ask chasolver"); #<id> of anything
    inside a tab opens that tab and scrolls there. The language is English unless the reader
    chose Turkish; the choice is kept in this browser. */
 (function () {
   'use strict';
-  var TABS = ['arbiter', 'lock', 'rules', 'scan', 'chasolver', 'download'];
+  var TABS = ['arbiter', 'lock', 'how', 'rules', 'scan', 'chasolver', 'download'];
   var TITLE = {
     arbiter: ['Mateless arbiter', 'Mateless hakem'],
     lock: ['Mateless lock detector', 'Mateless kilit dedektörü'],
+    how: ['Mateless: how it works', 'Mateless: nasıl çalışır'],
     rules: ['Mateless: the rules', 'Mateless: kurallar'],
     scan: ['Mateless Lichess scan', 'Mateless Lichess taraması'],
     chasolver: ['chasolver', 'chasolver'],

@@ -480,7 +480,7 @@ html[lang="en"] .tab [lang="tr"],html[lang="tr"] .tab [lang="en"]{display:none!i
   --hit:rgba(229,72,77,.92);--code:#1a1e25}
 #tab-lock .wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 #tab-lock .art{max-width:1000px}
-#tab-lock .art>:not(.fig):not(.explore){max-width:760px}
+#tab-lock .art>:not(.fig):not(.explore):not(.slides){max-width:760px}
 #tab-lock .art p,#tab-lock .art li{max-width:68ch}
 #tab-lock .art h2{text-wrap:balance}
 #tab-lock .art ul,#tab-lock .art ol{padding-left:22px;margin:10px 0 14px}
@@ -578,6 +578,137 @@ html[lang="en"] .tab [lang="tr"],html[lang="tr"] .tab [lang="en"]{display:none!i
 #tab-lock .tbl3 td:first-child{white-space:normal;width:34%}
 #tab-lock .tbl3 td:nth-child(2){white-space:nowrap;color:var(--dim)}
 #tab-lock .refs li{font-size:14.5px}
+#tab-lock .slides{width:min(1080px,calc(100vw - 40px));margin:0 0 34px}
+#tab-lock .slides iframe{display:block;width:100%;height:clamp(640px,86vh,800px);border:0;border-radius:10px;box-shadow:0 0 0 1px var(--line);background:#161a21}
+#tab-lock .slides p{margin:8px 0 0}
+@media(max-width:900px){
+#tab-lock .slides iframe,#tab-lock .slides .keys{display:none}
+#tab-lock .slides .open{display:inline-block;font-weight:600;padding:9px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+}
+/* how */
+#tab-how{--setw:rgba(91,181,164,.86);--setb:rgba(217,163,71,.88);--reach:rgba(91,181,164,.62);
+  --hit:rgba(229,72,77,.92);--code:#1a1e25}
+#tab-how .wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+#tab-how .art{max-width:1000px}
+#tab-how .art>:not(.fig):not(.explore):not(.slides){max-width:760px}
+#tab-how .art p,#tab-how .art li{max-width:68ch}
+#tab-how .art h2{text-wrap:balance}
+#tab-how .art ul,#tab-how .art ol{padding-left:22px;margin:10px 0 14px}
+#tab-how .art li{margin:4px 0}
+#tab-how .art li::marker{color:var(--faint)}
+#tab-how .eyebrow{font:500 12.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+#tab-how pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;
+  font:13px/1.55 var(--mono);color:#d8d3c6;margin:12px 0 16px;max-width:100%}
+#tab-how pre .c{color:var(--faint)}
+#tab-how pre .k{color:#9bd8cb}
+#tab-how .art code{background:var(--raised);border-radius:3px;padding:1px 4px}
+#tab-how .art pre code{background:none;padding:0;border-radius:0}
+#tab-how .speed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:26px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#tab-how .speed div{padding:16px 18px 16px 0;min-width:0}
+#tab-how .speed div+div{padding-left:18px;border-left:1px solid var(--line)}
+#tab-how .speed b{display:block;font:600 30px/1.1 var(--cond);font-variant-numeric:tabular-nums}
+#tab-how .speed span{display:block;font-size:13.5px;color:var(--dim);margin-top:4px;max-width:34ch}
+#tab-how .take{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:18px 0 6px}
+#tab-how .take .btn{background:var(--raised);white-space:nowrap}
+#tab-how .take p{margin:0;flex:1 1 320px;min-width:0}
+@media(max-width:780px){
+#tab-how .speed{grid-template-columns:1fr}
+#tab-how .speed div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+}
+#tab-how .bd i::before{content:"";position:absolute;inset:0;pointer-events:none}
+#tab-how .bd i em{position:relative;font-style:normal}
+#tab-how .bd i.sw::before{background:var(--setw)}
+#tab-how .bd i.sb::before{background:var(--setb)}
+#tab-how .bd i.sx::before{background:linear-gradient(135deg,var(--setw) 50%,var(--setb) 50%)}
+#tab-how .bd i.nr::before{background:var(--reach)}
+#tab-how .bd i.na::before{background:repeating-linear-gradient(135deg,var(--hit) 0 2.5px,transparent 2.5px 6px)}
+#tab-how .bd i.nr.na::before{background:repeating-linear-gradient(135deg,var(--hit) 0 2.5px,transparent 2.5px 6px),var(--reach)}
+#tab-how .bd i.nf::after{content:"";position:absolute;top:9%;right:9%;width:24%;height:24%;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #161a21}
+#tab-how .bd i.nc{box-shadow:inset 0 0 0 3px var(--flag)}
+#tab-how .bd i.mk::after{content:"";position:absolute;inset:20%;border:2.5px solid #161a21;border-radius:50%}
+#tab-how .bd s.num{position:relative;font:500 10.5px/1 var(--mono);color:#1e232c;text-shadow:none}
+#tab-how .bd i.d s.num{color:#eef1f4}
+#tab-how .bd.mini i{font-size:clamp(15px,4.2vw,22px)}
+@media(min-width:861px){
+#tab-how .bd.mini i{font-size:21px}
+}
+#tab-how .bd.mid i{font-size:clamp(16px,5vw,26px)}
+#tab-how .fig{margin:22px 0 30px}
+#tab-how .fig>figcaption,#tab-how .cap{font-size:13.5px;color:var(--dim);margin-top:10px;max-width:86ch}
+#tab-how .row{display:grid;gap:16px 18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tab-how .row.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tab-how .row.r2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+#tab-how .row.r1{grid-template-columns:minmax(0,1fr);max-width:300px}
+@media(max-width:860px){
+#tab-how .row,#tab-how .row.r3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#tab-how .pnl{margin:0;min-width:0}
+#tab-how .pnl h4{font:600 14px/1.3 var(--sans);margin:0 0 2px}
+#tab-how .pnl .sub{font-size:12.5px;color:var(--dim);margin:0 0 8px;min-height:2.6em;line-height:1.3}
+#tab-how .hx{font:11.5px/1.5 var(--mono);color:var(--dim);margin-top:7px}
+#tab-how .hx b{font-weight:400;white-space:nowrap}
+#tab-how .row:not(.r3):not(.r2):not(.r1) .hx b{display:none}
+@media(max-width:860px){
+#tab-how .hx b{display:none}
+}
+#tab-how .hx span{display:block}
+#tab-how .hx i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+#tab-how .hx i.w{background:var(--setw)}
+#tab-how .hx i.b{background:var(--setb)}
+#tab-how .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--dim);margin:12px 0 0}
+#tab-how .key span{display:inline-flex;align-items:center;gap:7px}
+#tab-how .key i{display:inline-block;width:14px;height:14px;border-radius:2px;position:relative}
+#tab-how .key i.w{background:var(--setw)}
+#tab-how .key i.b{background:var(--setb)}
+#tab-how .key i.x{background:linear-gradient(135deg,var(--setw) 50%,var(--setb) 50%)}
+#tab-how .key i.r{background:var(--reach)}
+#tab-how .key i.a{background:repeating-linear-gradient(135deg,var(--hit) 0 2.5px,transparent 2.5px 6px),var(--reach)}
+#tab-how .key i.f{background:var(--reach)}
+#tab-how .key i.f::after{content:"";position:absolute;top:1px;right:1px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #161a21}
+#tab-how .key i.c{background:var(--reach);box-shadow:inset 0 0 0 2px var(--flag)}
+#tab-how .explore{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:20px 20px 18px;margin:20px 0 30px}
+#tab-how .ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#tab-how .ctrl label{display:flex;gap:8px;align-items:center;font-size:14px}
+#tab-how .ctrl input[type=text]{flex:1 1 320px;min-width:0;background:var(--sunk);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:7px 10px;font:13px var(--mono)}
+#tab-how .ctrl input[type=text]:hover{border-color:#4a5262}
+#tab-how .seg{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+#tab-how .seg button{padding:6px 12px;font-size:13.5px}
+#tab-how .seg button[aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+#tab-how .seg button.off{opacity:.55}
+#tab-how .seg .lab{font-size:13px;color:var(--dim);align-self:center;margin-right:4px}
+#tab-how .vd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:18px 0 0;font-size:14.5px}
+#tab-how .vd .why{color:var(--ink)}
+#tab-how .vd .agree{color:var(--dim);font-size:13px;flex-basis:100%}
+#tab-how .err{color:var(--flag);font-size:14px;margin:10px 0 0}
+#tab-how .passnote{font-size:13.5px;color:var(--dim);margin:14px 0 0;max-width:90ch;min-height:1.5em}
+#tab-how .endrow{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+#tab-how .tbl td,#tab-how .tbl th{text-align:left;vertical-align:top}
+#tab-how .tbl td:first-child{white-space:nowrap;font-weight:500}
+#tab-how .tbl td{font-size:14px}
+#tab-how .tbl3 td:first-child{white-space:normal;width:34%}
+#tab-how .tbl3 td:nth-child(2){white-space:nowrap;color:var(--dim)}
+#tab-how .refs li{font-size:14.5px}
+#tab-how .slides{width:min(1080px,calc(100vw - 40px));margin:0 0 34px}
+#tab-how .slides iframe{display:block;width:100%;height:clamp(640px,86vh,800px);border:0;border-radius:10px;box-shadow:0 0 0 1px var(--line);background:#161a21}
+#tab-how .slides p{margin:8px 0 0}
+@media(max-width:900px){
+#tab-how .slides iframe,#tab-how .slides .keys{display:none}
+#tab-how .slides .open{display:inline-block;font-weight:600;padding:9px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+}
+#tab-how .toc{margin:18px 0 30px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;max-width:760px}
+#tab-how .toc ol{margin:0;padding-left:20px}
+#tab-how .toc ol ol{margin:4px 0 6px;columns:2;column-gap:28px}
+#tab-how .toc li{margin:3px 0}
+#tab-how .toc a{text-decoration:none}
+#tab-how .toc a:hover{text-decoration:underline}
+#tab-how .art h2.chap{margin-top:48px;padding-top:18px;border-top:1px solid var(--line)}
+#tab-how .art h3{font-size:19px;margin:34px 0 8px}
+#tab-how pre.rs{margin:12px 0 4px}
+#tab-how .codesrc{margin:0 0 16px;font-size:12.5px;color:var(--faint)}
+#tab-how .codesrc code{background:none;padding:0}
+@media(max-width:700px){
+#tab-how .toc ol ol{columns:1}
+}
 /* rules */
 #tab-rules{--lt:var(--sq-l);--dk:var(--sq-d);--mark:rgba(217,163,71,.55);--xcol:#e5484d;--live:#5bb5a4;--on-lt:#1e232c;--on-dk:#eef1f4}
 #tab-rules .lede{max-width:72ch}
@@ -725,6 +856,7 @@ html[lang="en"] .tab [lang="tr"],html[lang="tr"] .tab [lang="en"]{display:none!i
   <nav class="tabs" aria-label="pages">
     <a href="#arbiter" data-tab="arbiter" data-l="Arbiter|Hakem">Arbiter</a>
     <a href="#lock" data-tab="lock" data-l="Lock detector|Kilit dedektörü">Lock detector</a>
+    <a href="#how" data-tab="how" data-l="How it works|Nasıl çalışır">How it works</a>
     <a href="#rules" data-tab="rules" data-l="Rules|Kurallar">Rules</a>
     <a href="#scan" data-tab="scan" data-l="Lichess scan|Lichess taraması">Lichess scan</a>
     <a href="#chasolver" data-tab="chasolver">chasolver</a>
@@ -970,6 +1102,11 @@ html[lang="en"] .tab [lang="tr"],html[lang="tr"] .tab [lang="en"]{display:none!i
 
 <div class="tab" id="tab-lock" hidden>
 <div class="art">
+<div class="slides">
+  <iframe id="lockslides" src="lock-slides.html" title="The lock detector, step by step" loading="lazy"></iframe>
+  <p class="small dim"><a class="open" href="lock-slides.html" target="_blank" rel="noopener"><span lang="en">Open the slides on their own</span><span lang="tr">Slaytları ayrı aç</span></a>
+  <span class="keys"><span lang="en">· ← → to move, C to show or hide the code</span><span lang="tr">· ← → ile ilerle, C ile kodu göster ya da gizle</span></span></p>
+</div>
 <p class="eyebrow"><span lang="en">Mateless · rung 2 of the ladder</span><span lang="tr">Mateless · merdivenin ikinci basamağı</span></p>
 <h1><span lang="en">The lock detector</span><span lang="tr">Kilit dedektörü</span></h1>
 <p class="lede" lang="en">When only kings, pawns and bishops are left and the pawns have jammed so that neither king can ever be caught, no series of legal moves can end in mate. FIDE calls such a position dead and ends the game there, drawn (Article 5.2.2). Mateless proves it without generating a move: a few 64-bit sets, corrected against each other until nothing changes.</p>
@@ -985,105 +1122,13 @@ html[lang="en"] .tab [lang="tr"],html[lang="tr"] .tab [lang="en"]{display:none!i
   <p class="small dim" lang="tr">Dedektörün kendisi, en sade hâliyle, 20 dilde. Her sürüm satır satır aynı algoritma ve aynı 36.406 test pozisyonunda aynı cevapları veriyor. <a href="#code">Kendi kodunda</a></p>
 </div>
 
-<span class="anchor" id="question"></span>
-<h2 lang="en">What it proves</h2><h2 lang="tr">Neyi ispatlıyor</h2>
-<p lang="en">The question is a helpmate: can this side be mated by some series of legal moves, both sides cooperating? That is much stricter than a fortress, where a side only cannot win against best defence. An arbiter may use only the stricter question; a fortress test would declare false draws.</p>
-<p lang="tr">Soru bir yardımlı mat sorusu: bu taraf, iki taraf da yardımlaşırken bir geçerli hamle dizisiyle mat edilebilir mi? Bu, bir tarafın yalnızca en iyi savunmaya karşı kazanamadığı kaleden (fortress) çok daha sıkı. Hakem yalnızca sıkı soruyu kullanabilir; bir kale testi yanlış beraberlikler ilan ederdi.</p>
-<p lang="en">One answer serves three rules. A flag fall (6.9) and a resignation (5.1.2) are draws when the opponent cannot mate. A position is dead (5.2.2) when neither side can, so for that the detector is asked once for each colour.</p>
-<p lang="tr">Tek bir cevap üç kurala hizmet ediyor. Süre bitimi (6.9) ve terk (5.1.2), rakip mat edemiyorsa beraberliktir. Hiçbir taraf mat edemiyorsa pozisyon ölüdür (5.2.2); bunun için dedektör her renk için bir kez sorulur.</p>
-<p lang="en">It matters on Lichess. Of the 204,484 rated games on chasolver’s list of 19 November 2026, lost on time although the opponent could never have mated, 52,609 (25.7%) ended in a lock. Today’s scalachess draws 141 of them; the rest count as wins. Since its last change of this rule (#821, on Lichess from 6 September 2026), 1,054 such games were still scored as wins up to 31 October, and 981 of them (93%) are locks.</p>
-<p lang="tr">Lichess’te bunun önemi büyük. chasolver’ın 19 Kasım 2026 listesindeki, rakip hiç mat edemeyecekken süreden kaybedilmiş 204.484 puanlı oyunun 52.609’u (%25,7) bir kilitle bitti. Bugünkü scalachess bunların 141’ini berabere sayıyor; geri kalanı kazanç sayılıyor. Bu kuraldaki son değişikliğinden (#821, Lichess’te 6 Eylül 2026’dan beri) 31 Ekim’e kadar böyle 1.054 oyun hâlâ kazanç sayıldı; 981’i (%93) kilit.</p>
+<p class="howlink" lang="en">Every step of the algorithm, with the code: <a href="#how">How it works</a>.</p>
+<p class="howlink" lang="tr">Algoritmanın her adımı, koduyla: <a href="#how">Nasıl çalışır</a>.</p>
 
-<span class="anchor" id="practice"></span>
-<h2 lang="en">What games leave on the board</h2><h2 lang="tr">Oyunlar tahtada ne bırakıyor</h2>
-<p lang="en">Lichess has stored about 8.3 billion rated games of standard chess, and the data here is every one of them lost on time although the opponent could never have mated. What stood on the board in their locks decides what a detector has to understand:</p>
-<p lang="tr">Lichess yaklaşık 8,3 milyar puanlı standart satranç oyunu saklıyor; buradaki veri, bunların rakip hiç mat edemeyecekken süreden kaybedilmiş olanlarının hepsi. Kilitlerinde tahtada ne durduğu, bir dedektörün neyi anlaması gerektiğini belirliyor:</p>
-<div class="scroll"><table class="tbl">
-<thead><tr lang="en"><th>In the lock</th><th>Games</th></tr><tr lang="tr"><th>Kilitte</th><th>Oyun</th></tr></thead>
-<tbody>
-<tr lang="en"><td>kings and pawns</td><td>48,928</td></tr>
-<tr lang="tr"><td>şahlar ve piyonlar</td><td>48.928</td></tr>
-<tr lang="en"><td>kings, pawns and bishops</td><td>3,681 (7.0%)</td></tr>
-<tr lang="tr"><td>şahlar, piyonlar ve filler</td><td>3.681 (%7,0)</td></tr>
-<tr lang="en"><td>a knight, rook or queen shut in by its own pawns</td><td>1</td></tr>
-<tr lang="tr"><td>kendi piyonlarının kapattığı bir at, kale ya da vezir</td><td>1</td></tr>
-<tr lang="en"><td>two bishops of one side on one colour</td><td>0</td></tr>
-<tr lang="tr"><td>bir tarafın aynı renkte iki fili</td><td>0</td></tr>
-</tbody></table></div>
-<p lang="en">The knight, rook or queen row was measured with a rule that allowed boxed ones, on all 204,484 games of chasolver’s list of 19 November 2026: it proved one game that nothing else proves, <a href="https://lichess.org/hPiwD75i">hPiwD75i</a>, a knight shut in by its own pawns. Two bishops on one colour stand in 5 games, and the material test or the short search proves each of them; none needs a lock.</p>
-<p lang="tr">At, kale ya da vezir satırı, kutulu olanlara izin veren bir kuralla, chasolver’ın 19 Kasım 2026 listesinin 204.484 oyununun hepsinde ölçüldü: başka hiçbir şeyin ispatlamadığı tek bir oyun ispatladı, <a href="https://lichess.org/hPiwD75i">hPiwD75i</a>; kendi piyonlarının kapattığı bir at. Aynı renkte iki fil 5 oyunda duruyor ve her birini malzeme testi ya da kısa arama ispatlıyor; hiçbiri bir kilide ihtiyaç duymuyor.</p>
-
-<span class="anchor" id="buried"></span>
-<h2 lang="en">Knights, rooks and queens are hard to bury</h2><h2 lang="tr">At, kale ve vezir zor gömülür</h2>
-<p lang="en">A lock is a wall of rams: a white and a black pawn head to head, file after file. A king, a pawn or a bishop is easily shut behind such a wall. A knight jumps over it, and a rook or a queen slides along it; to hold one of them, every square it could ever step to must hold a piece of its own side that can never move. Such locks can be built, and some even look reachable from the 32-piece start, standard or Chess960. Games almost never make them.</p>
-<p lang="tr">Kilit, piyon çiftlerinden örülmüş bir duvar: bir beyaz ve bir siyah piyon kafa kafaya, dikey dikey. Böyle bir duvarın arkasına bir şah, bir piyon ya da bir fil kolayca kapanır. At duvarın üstünden atlar, kale ve vezir duvar boyunca kayar; onlardan birini tutmak için, bir gün adım atabileceği her karede kendi tarafının hiç oynayamayan bir taşı durmalı. Böyle kilitler kurulabilir, hatta bazıları 32 taşlık başlangıçtan, standart ya da Chess960, ulaşılabilir görünüyor. Oyunlar onları neredeyse hiç üretmiyor.</p>
-<figure class="fig" id="f-buried"></figure>
-<p lang="en">So the detector does not try. A knight, rook or queen on the board ends the test at once, at one comparison of three words. That costs one game in 204,484, and 84 of the composed locks in chasolver’s test positions. It buys a simpler detector: six sets to keep instead of ten, and no step squares, boxed walls or extra leak tests. The lock test got about 1.4 times faster on the positions of a game, and about 7% faster on locks.</p>
-<p lang="tr">Dedektör bu yüzden denemiyor. Tahtada at, kale ya da vezir varsa test hemen, üç sözcüğün tek bir karşılaştırmasıyla biter. Bunun bedeli 204.484 oyunda bir oyun ve chasolver’ın test pozisyonlarındaki bestelenmiş kilitlerden 84’ü. Karşılığında dedektör sadeleşiyor: on yerine altı küme tutuyor; adım kareleri, kutulu duvarlar ve fazladan sızıntı testleri yok. Kilit testi bir oyunun pozisyonlarında yaklaşık 1,4 kat, kilitlerde yaklaşık %7 hızlandı.</p>
-
-<span class="anchor" id="twins"></span>
-<h2 lang="en">Two bishops on one colour: the same reasoning</h2><h2 lang="tr">Aynı renkte iki fil: aynı akıl yürütme</h2>
-<p lang="en">Two bishops of one side on squares of one colour come only from a promotion, and no lock in the data has them. The detector refuses them too, and here there is a second reason, soundness: the mating net counts a flight on the assumption that the defending side has at most one bishop of each colour (below). Without this gate a test run found 64 false locks.</p>
-<p lang="tr">Bir tarafın aynı renk karelerde iki fili yalnızca bir terfiden doğar ve verideki hiçbir kilitte yok. Dedektör onları da reddediyor; burada ikinci bir neden var, sağlamlık: mat ağı, savunan tarafın her renkte en fazla bir fili olduğunu varsayarak kaçış sayıyor (aşağıda). Bu kapı olmadan bir test koşusu 64 yanlış kilit buldu.</p>
-
-<span class="anchor" id="whole"></span>
-<h2 lang="en">Kings, pawns and bishops, as one whole</h2><h2 lang="tr">Şahlar, piyonlar ve filler: tek bir bütün</h2>
-<p lang="en">What is left is small enough to take as a whole: each side’s pawns, king and bishops, six sets. It can be written down as a handful of formulas, and grasped without them. The bishop is the one piece kept, and the reason is geometry: a bishop never changes colour. A closed pawn chain shuts it on its own side, and the pawns it meets there it often cannot touch. A locked structure is where a bishop is most likely to be powerless, and the data bears that out: 3,681 of the 52,609 locks have one, and a detector that refused bishops as it refuses knights would lose them.</p>
-<p lang="tr">Geriye kalan, bir bütün olarak ele alınacak kadar küçük: her tarafın piyonları, şahı ve filleri, altı küme. Bir avuç formülle yazılabiliyor, formülsüz de kavranabiliyor. Fil, tutulan tek taş ve nedeni geometri: fil asla renk değiştirmez. Kapalı bir piyon zinciri onu kendi tarafına kapatır ve orada karşılaştığı piyonlara çoğu zaman dokunamaz. Kilitli bir yapı, bir filin en büyük ihtimalle etkisiz kaldığı yer; veri de bunu doğruluyor: 52.609 kilidin 3.681’inde bir fil var ve filleri atlar gibi reddeden bir dedektör bunları kaybederdi.</p>
-
-<span class="anchor" id="words"></span>
-<h2 lang="en">A position is six words</h2><h2 lang="tr">Bir pozisyon altı sözcük</h2>
-<p lang="en">Squares are numbered a1 = 0, b1 = 1 … h8 = 63, as in scalachess’s <code>Bitboard</code>. A set of squares is one 64-bit word, and a set of pieces is the set of their squares. The detector reads six of them, each side’s pawns, king and bishops, and everything it computes is again a set.</p>
-<p lang="tr">Kareler scalachess’in <code>Bitboard</code>’ındaki gibi a1 = 0, b1 = 1 … h8 = 63 diye numaralanıyor. Bir kare kümesi tek bir 64 bitlik sözcük; bir taş kümesi de taşların durduğu karelerin kümesi. Dedektör bunlardan altısını okuyor, her tarafın piyonlarını, şahını ve fillerini; hesapladığı her şey de yine bir küme.</p>
-<figure class="fig" id="f-shifts"></figure>
-<pre><code>inline def north(w: Long): Long = w &lt;&lt; 8
-inline def south(w: Long): Long = w &gt;&gt;&gt; 8
-inline def sideways(w: Long): Long = ((w &lt;&lt; 1) &amp; ~FileA) | ((w &gt;&gt;&gt; 1) &amp; ~FileH)
-inline def zone(w: Long): Long =
-  val v = w | (w &lt;&lt; 8) | (w &gt;&gt;&gt; 8)
-  v | sideways(v)
-inline def diagonal(w: Long): Long = sideways((w &lt;&lt; 8) | (w &gt;&gt;&gt; 8))</code></pre>
-<p lang="en">Each is one operation on the whole board. <code>zone</code> is the 3×3 block around every square of the set: the square and each step a king can make from it. <code>diagonal</code> is every square a pawn’s capture or a bishop’s single step can touch. The file masks keep a shift from wrapping from the h-file to the a-file.</p>
-<p lang="tr">Her biri bütün tahta üzerinde tek bir işlem. <code>zone</code>, kümenin her karesinin çevresindeki 3×3 blok: karenin kendisi ve bir şahın oradan atabileceği her adım. <code>diagonal</code>, bir piyonun alışının ya da bir filin tek adımının dokunabileceği her kare. Dikey maskeleri, bir kaydırmanın h dikeyinden a dikeyine taşmasını önlüyor.</p>
-
-<span class="anchor" id="cones"></span>
-<h2 lang="en">Pawns: a capture means no lock</h2><h2 lang="tr">Piyonlar: alış varsa kilit yok</h2>
-<p lang="en">Start with pawns and kings alone. If a pawn can take, the structure is no lock: taking moves the pawn to another file. It may take or not, and the enemy may take it or not; we know of no lock that survives every one of these choices, and none has turned up in the data. So the model counts any possible capture as a leak and does not follow it. To see a capture coming, it needs every square each pawn may still reach.</p>
-<p lang="tr">Önce yalnızca piyonlar ve şahlar. Bir piyon alış yapabiliyorsa yapı kilit değildir: almak piyonu başka bir dikeye taşır. Alabilir de almayabilir de; düşman da onu alabilir de almayabilir de. Bu seçimlerin her birinde ayakta kalan bir kilit bilmiyoruz; veride de böylesi çıkmadı. Model bu yüzden mümkün olan her alışı bir sızıntı sayıyor ve izlemiyor. Bir alışın geleceğini görmek için her piyonun hâlâ ulaşabileceği her kareyi bilmesi gerekiyor.</p>
-<p lang="en">A pawn’s cone is every square it may still stand on: up its file until it meets a <em>wall</em>, an enemy pawn that can never be taken. The cone is an occluded fill, three shifts and no loop over the steps (Kogge–Stone):</p>
-<p lang="tr">Bir piyonun konisi, hâlâ durabileceği her kare: dikeyi boyunca bir <em>duvara</em>, yani hiç alınamayacak bir düşman piyonuna varana kadar. Koni bir örtülü dolgu; üç kaydırma, adımlar üzerinde döngü yok (Kogge–Stone):</p>
-<pre><code><span class="c">/** Every square reachable from g by steps north through squares of p. */</span>
-inline def fillNorth(g0: Long, p0: Long): Long =
-  var g = g0
-  var p = p0
-  g |= p &amp; (g &lt;&lt; 8)
-  p &amp;= p &lt;&lt; 8
-  g |= p &amp; (g &lt;&lt; 16)
-  p &amp;= p &lt;&lt; 16
-  g | (p &amp; (g &lt;&lt; 32))
-
-val wCone = fillNorth(wp, ~bWall)   <span class="c">// White's pawns, stopped by Black's walls</span></code></pre>
-<p lang="en">The cone runs through the side’s own pawns, which only makes it larger. Two cones decide two leaks. A cone that reaches the last rank means a pawn might promote; a black cone square diagonally in front of a white one means two pawns might meet and one take the other. The model does not follow what a new queen or a capture would change, so either one ends the level.</p>
-<p lang="tr">Koni, tarafın kendi piyonlarının içinden de geçer; bu onu yalnızca büyütür. İki koni iki sızıntıya karar verir. Son yataya ulaşan bir koni, bir piyonun terfi edebileceği demek; bir beyaz koni karesinin çapraz önündeki bir siyah koni karesi, iki piyonun karşılaşıp birinin öbürünü alabileceği demek. Model yeni bir vezirin ya da bir alışın neyi değiştireceğini izlemiyor; ikisi de seviyeyi bitirir.</p>
-<figure class="fig" id="f-cones"></figure>
-
-<span class="anchor" id="fixpoint"></span>
-<h2 lang="en">The fixed point</h2><h2 lang="tr">Sabit nokta</h2>
-<p lang="en">Four pairs of sets decide each other in a cycle: walls → fixed pawns → king reaches → take squares → walls.</p>
-<p lang="tr">Dört küme çifti bir döngü içinde birbirini belirliyor: duvarlar → sabit piyonlar → şah erişimleri → alım kareleri → duvarlar.</p>
-<div class="scroll"><table class="tbl"><tbody>
-<tr lang="en"><td>Walls</td><td>a side’s pawns that the other side can never take (and a frozen king, below)</td></tr>
-<tr lang="tr"><td>Duvarlar</td><td>bir tarafın, öbür tarafın hiç alamayacağı piyonları (ve aşağıda anlatılan donmuş şah)</td></tr>
-<tr lang="en"><td>Fixed pawns</td><td>pawns that can never move or be taken: each is a wall itself, with an enemy wall or a fixed pawn of its own side right in front of it</td></tr>
-<tr lang="tr"><td>Sabit piyonlar</td><td>hiç oynayamayacak ve alınamayacak piyonlar: her biri kendisi bir duvar ve hemen önünde bir düşman duvarı ya da kendi tarafının bir sabit piyonu var</td></tr>
-<tr lang="en"><td>King reaches</td><td>every square a king may ever stand on, flooded from its square, never onto its own fixed pawns or a square that a fixed enemy pawn attacks</td></tr>
-<tr lang="tr"><td>Şah erişimleri</td><td>bir şahın bir gün durabileceği her kare; kendi karesinden yayılır, kendi sabit piyonlarına ya da sabit bir düşman piyonunun saldırdığı bir kareye hiç girmez</td></tr>
-<tr lang="en"><td>Take squares</td><td>squares where a side may ever take an enemy pawn: wherever its king can go, and every square from which an enemy pawn could still walk into one</td></tr>
-<tr lang="tr"><td>Alım kareleri</td><td>bir tarafın bir gün bir düşman piyonunu alabileceği kareler: şahının gidebildiği her yer ve bir düşman piyonunun oradan yürüyerek bunlardan birine girebileceği her kare</td></tr>
-</tbody></table></div>
-<p lang="en">The loop starts optimistic, with every pawn a wall and fixed and each king on its own square, and then corrects. A pawn the enemy king can reach is no wall and no fixed pawn, a pawn in front of which a wall has fallen may move, the kings flood through what opened, and so on, until a pass changes nothing. Step through it:</p>
-<p lang="tr">Döngü iyimser başlar: her piyon duvar ve sabit, her şah kendi karesinde; sonra düzeltir. Düşman şahının erişebildiği bir piyon ne duvardır ne sabit; önündeki duvar düşen bir piyon oynayabilir; şahlar açılan yerlerden yayılır ve bu, bir geçiş hiçbir şeyi değiştirmeyene kadar sürer. Adım adım izle:</p>
-
+<span class="anchor" id="try"></span>
+<h2 lang="en">Try your own position</h2><h2 lang="tr">Kendi pozisyonunu dene</h2>
+<p lang="en">Pick an example or paste a FEN, choose the side to prove, and step through the levels and the passes of the fixed point. Every board is checked against mateless.js as it is drawn.</p>
+<p lang="tr">Bir örnek seç ya da bir FEN yapıştır, ispatlanacak tarafı seç ve sabit noktanın seviyelerini ve geçişlerini adım adım izle. Her tahta çizilirken mateless.js’e karşı denetleniyor.</p>
 <div class="explore" id="explore">
   <div class="ctrl">
     <label for="exsel"><span lang="en">Position</span><span lang="tr">Pozisyon</span> <select id="exsel"></select></label>
@@ -1102,24 +1147,223 @@ val wCone = fillNorth(wp, ~bWall)   <span class="c">// White's pawns, stopped by
   <div class="key" id="key"></div>
   <div class="vd" id="vd"></div>
 </div>
+</div>
+<footer><p lang="en">Mateless · MIT · the lock detector in <a href="https://github.com/cuneytinann/Mateless/blob/main/src/lock.js">src/lock.js</a>, <a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> and, for scalachess, <a href="https://github.com/cuneytinann/scalachess/blob/dead-position/core/src/main/scala/mateless/Lock.scala">Lock.scala</a>; alone, in 20 languages, in <a class="zip" href="mateless-lock.zip" download="mateless-lock.zip">mateless-lock.zip</a> (<a href="https://github.com/cuneytinann/Mateless/tree/main/lock">lock/</a>). The boards in this tab are computed in your browser as they are drawn, and checked against mateless.js.</p>
+<p lang="tr">Mateless · MIT · kilit dedektörü <a href="https://github.com/cuneytinann/Mateless/blob/main/src/lock.js">src/lock.js</a>, <a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> ve scalachess için <a href="https://github.com/cuneytinann/scalachess/blob/dead-position/core/src/main/scala/mateless/Lock.scala">Lock.scala</a> içinde; tek başına, 20 dilde, <a class="zip" href="mateless-lock.zip" download="mateless-lock.zip">mateless-lock.zip</a> içinde (<a href="https://github.com/cuneytinann/Mateless/tree/main/lock">lock/</a>). Bu sekmedeki tahtalar çizildikçe tarayıcında hesaplanıyor ve mateless.js ile denetleniyor.</p></footer>
+</div>
 
-<pre><code><span class="c">// one pass of the cycle (Lock.scala); fr is the frozen king's square, 0 when both are free</span>
-wWall = (wp &amp; ~bTake) | fr
-bWall = (bp &amp; ~wTake) | fr
-val nwFixed = wFixed &amp; wWall &amp; south(bWall | wFixed)
-val nbFixed = bFixed &amp; bWall &amp; north(wWall | bFixed)
-<span class="c">// both kings flood against their masks: never onto own fixed pawns or squares fixed enemy pawns attack</span>
-val mw = ~(nwFixed | sideways(south(nbFixed)) | nearFrozenBlack)
-val mb = ~(nbFixed | sideways(north(nwFixed)) | nearFrozenWhite)
-<span class="c">//   repeat: wKing |= zone(wKing) &amp; mw; bKing |= zone(bKing) &amp; mb   until neither grows</span>
-<span class="c">// a pawn that could walk into a take square can be taken too</span>
-val tb = bTake | nbKing
-val nbTake = tb | south(fillSouth(tb &amp; ~bWall, ~bWall))</code></pre>
+<div class="tab" id="tab-how" hidden>
+<div class="art">
+<p class="eyebrow"><span lang="en">Mateless · how it works</span><span lang="tr">Mateless · nasıl çalışır</span></p>
+<h1><span lang="en">How it works</span><span lang="tr">Nasıl çalışır</span></h1>
+<p class="lede" lang="en">The slides on the <a href="#lock">Lock detector</a> tab give the idea; this page gives the algorithm, step by step, with the code, in Rust: the engine behind the WebAssembly this site runs. It starts with the lock detector, the second rung of the ladder; the material test, the Domino search and the full version’s rules will follow.</p>
+<p class="lede" lang="tr"><a href="#lock">Kilit dedektörü</a> sekmesindeki slaytlar fikri veriyor; bu sayfa algoritmayı adım adım, koduyla veriyor. Kod Rust’ta: bu sitenin çalıştırdığı WebAssembly’nin arkasındaki motor. Merdivenin ikinci basamağı olan kilit dedektörüyle başlıyor; malzeme testi, Domino araması ve tam sürümün kuralları da ardından gelecek.</p>
+<nav class="toc" aria-label="contents"><ol>
+<li><a href="#question"><span lang="en">What it proves</span><span lang="tr">Neyi ispatlıyor</span></a></li>
+<li><a href="#lockdet"><span lang="en">The lock detector</span><span lang="tr">Kilit dedektörü</span></a><ol><li><a href="#practice"><span lang="en">What games leave on the board</span><span lang="tr">Oyunlar tahtada ne bırakıyor</span></a></li><li><a href="#buried"><span lang="en">Knights, rooks and queens are hard to bury</span><span lang="tr">At, kale ve vezir zor gömülür</span></a></li><li><a href="#twins"><span lang="en">Two bishops on one colour: the same reasoning</span><span lang="tr">Aynı renkte iki fil: aynı akıl yürütme</span></a></li><li><a href="#whole"><span lang="en">Kings, pawns and bishops, as one whole</span><span lang="tr">Şahlar, piyonlar ve filler: tek bir bütün</span></a></li><li><a href="#words"><span lang="en">A position is six words</span><span lang="tr">Bir pozisyon altı sözcük</span></a></li><li><a href="#cones"><span lang="en">Pawns: a capture means no lock</span><span lang="tr">Piyonlar: alış varsa kilit yok</span></a></li><li><a href="#fixpoint"><span lang="en">The fixed point</span><span lang="tr">Sabit nokta</span></a></li><li><a href="#sound"><span lang="en">Why the optimistic start gives no false draw</span><span lang="tr">İyimser başlangıç neden yanlış beraberlik vermiyor</span></a></li><li><a href="#halves"><span lang="en">One wall, two halves</span><span lang="tr">Tek duvar, iki yarı</span></a></li><li><a href="#frozen"><span lang="en">A frozen king</span><span lang="tr">Donmuş şah</span></a></li><li><a href="#bishops"><span lang="en">Bishops: a bishop that can take a pawn means no lock</span><span lang="tr">Filler: piyon alabilen fil varsa kilit yok</span></a></li><li><a href="#leaks"><span lang="en">Leaks</span><span lang="tr">Sızıntılar</span></a></li><li><a href="#net"><span lang="en">The mating net</span><span lang="tr">Mat ağı</span></a></li><li><a href="#edges"><span lang="en">En passant, and a move that mates</span><span lang="tr">Geçerken alma ve mat eden hamle</span></a></li><li><a href="#assumptions"><span lang="en">Every assumption, and why it is safe</span><span lang="tr">Her varsayım ve neden güvenli olduğu</span></a></li><li><a href="#game"><span lang="en">When a game asks it</span><span lang="tr">Oyun onu ne zaman soruyor</span></a></li></ol></li>
+<li><a href="#evidence"><span lang="en">Evidence</span><span lang="tr">Kanıtlar</span></a></li>
+<li><a href="#speed"><span lang="en">Speed</span><span lang="tr">Hız</span></a></li>
+<li><a href="#code"><span lang="en">In your own code</span><span lang="tr">Kendi kodunda</span></a></li>
+<li><a href="#before"><span lang="en">Before Mateless</span><span lang="tr">Mateless’ten önce</span></a></li>
+<li><a href="#limits"><span lang="en">What it does not see</span><span lang="tr">Neyi görmüyor</span></a></li>
+</ol></nav>
+
+<span class="anchor" id="question"></span>
+<h2 lang="en">What it proves</h2><h2 lang="tr">Neyi ispatlıyor</h2>
+<p lang="en">The question is a helpmate: can this side be mated by some series of legal moves, both sides cooperating? That is much stricter than a fortress, where a side only cannot win against best defence. An arbiter may use only the stricter question; a fortress test would declare false draws.</p>
+<p lang="tr">Soru bir yardımlı mat sorusu: bu taraf, iki taraf da yardımlaşırken bir geçerli hamle dizisiyle mat edilebilir mi? Bu, bir tarafın yalnızca en iyi savunmaya karşı kazanamadığı kaleden (fortress) çok daha sıkı. Hakem yalnızca sıkı soruyu kullanabilir; bir kale testi yanlış beraberlikler ilan ederdi.</p>
+<p lang="en">One answer serves three rules. A flag fall (6.9) and a resignation (5.1.2) are draws when the opponent cannot mate. A position is dead (5.2.2) when neither side can, so for that the detector is asked once for each colour.</p>
+<p lang="tr">Tek bir cevap üç kurala hizmet ediyor. Süre bitimi (6.9) ve terk (5.1.2), rakip mat edemiyorsa beraberliktir. Hiçbir taraf mat edemiyorsa pozisyon ölüdür (5.2.2); bunun için dedektör her renk için bir kez sorulur.</p>
+<p lang="en">It matters on Lichess. Of the 204,484 rated games on chasolver’s list of 19 November 2026, lost on time although the opponent could never have mated, 52,609 (25.7%) ended in a lock. Today’s scalachess draws 141 of them; the rest count as wins. Since its last change of this rule (#821, on Lichess from 6 September 2026), 1,054 such games were still scored as wins up to 31 October, and 981 of them (93%) are locks.</p>
+<p lang="tr">Lichess’te bunun önemi büyük. chasolver’ın 19 Kasım 2026 listesindeki, rakip hiç mat edemeyecekken süreden kaybedilmiş 204.484 puanlı oyunun 52.609’u (%25,7) bir kilitle bitti. Bugünkü scalachess bunların 141’ini berabere sayıyor; geri kalanı kazanç sayılıyor. Bu kuraldaki son değişikliğinden (#821, Lichess’te 6 Eylül 2026’dan beri) 31 Ekim’e kadar böyle 1.054 oyun hâlâ kazanç sayıldı; 981’i (%93) kilit.</p>
+
+<span class="anchor" id="lockdet"></span>
+<h2 class="chap" lang="en">The lock detector</h2><h2 class="chap" lang="tr">Kilit dedektörü</h2>
+<p lang="en">The ladder’s second rung: kings, pawns and bishops that no series of legal moves can open.</p>
+<p lang="tr">Merdivenin ikinci basamağı: hiçbir geçerli hamle dizisinin açamayacağı şahlar, piyonlar ve filler.</p>
+
+<span class="anchor" id="practice"></span>
+<h3 lang="en">What games leave on the board</h3><h3 lang="tr">Oyunlar tahtada ne bırakıyor</h3>
+<p lang="en">Lichess has stored about 8.3 billion rated games of standard chess, and the data here is every one of them lost on time although the opponent could never have mated. What stood on the board in their locks decides what a detector has to understand:</p>
+<p lang="tr">Lichess yaklaşık 8,3 milyar puanlı standart satranç oyunu saklıyor; buradaki veri, bunların rakip hiç mat edemeyecekken süreden kaybedilmiş olanlarının hepsi. Kilitlerinde tahtada ne durduğu, bir dedektörün neyi anlaması gerektiğini belirliyor:</p>
+<div class="scroll"><table class="tbl">
+<thead><tr lang="en"><th>In the lock</th><th>Games</th></tr><tr lang="tr"><th>Kilitte</th><th>Oyun</th></tr></thead>
+<tbody>
+<tr lang="en"><td>kings and pawns</td><td>48,928</td></tr>
+<tr lang="tr"><td>şahlar ve piyonlar</td><td>48.928</td></tr>
+<tr lang="en"><td>kings, pawns and bishops</td><td>3,681 (7.0%)</td></tr>
+<tr lang="tr"><td>şahlar, piyonlar ve filler</td><td>3.681 (%7,0)</td></tr>
+<tr lang="en"><td>a knight, rook or queen shut in by its own pawns</td><td>1</td></tr>
+<tr lang="tr"><td>kendi piyonlarının kapattığı bir at, kale ya da vezir</td><td>1</td></tr>
+<tr lang="en"><td>two bishops of one side on one colour</td><td>0</td></tr>
+<tr lang="tr"><td>bir tarafın aynı renkte iki fili</td><td>0</td></tr>
+</tbody></table></div>
+<p lang="en">The knight, rook or queen row was measured with a rule that allowed boxed ones, on all 204,484 games of chasolver’s list of 19 November 2026: it proved one game that nothing else proves, <a href="https://lichess.org/hPiwD75i">hPiwD75i</a>, a knight shut in by its own pawns. Two bishops on one colour stand in 5 games, and the material test or the short search proves each of them; none needs a lock.</p>
+<p lang="tr">At, kale ya da vezir satırı, kutulu olanlara izin veren bir kuralla, chasolver’ın 19 Kasım 2026 listesinin 204.484 oyununun hepsinde ölçüldü: başka hiçbir şeyin ispatlamadığı tek bir oyun ispatladı, <a href="https://lichess.org/hPiwD75i">hPiwD75i</a>; kendi piyonlarının kapattığı bir at. Aynı renkte iki fil 5 oyunda duruyor ve her birini malzeme testi ya da kısa arama ispatlıyor; hiçbiri bir kilide ihtiyaç duymuyor.</p>
+
+<span class="anchor" id="buried"></span>
+<h3 lang="en">Knights, rooks and queens are hard to bury</h3><h3 lang="tr">At, kale ve vezir zor gömülür</h3>
+<p lang="en">A lock is a wall of rams: a white and a black pawn head to head, file after file. A king, a pawn or a bishop is easily shut behind such a wall. A knight jumps over it, and a rook or a queen slides along it; to hold one of them, every square it could ever step to must hold a piece of its own side that can never move. Such locks can be built, and some even look reachable from the 32-piece start, standard or Chess960. Games almost never make them.</p>
+<p lang="tr">Kilit, piyon çiftlerinden örülmüş bir duvar: bir beyaz ve bir siyah piyon kafa kafaya, dikey dikey. Böyle bir duvarın arkasına bir şah, bir piyon ya da bir fil kolayca kapanır. At duvarın üstünden atlar, kale ve vezir duvar boyunca kayar; onlardan birini tutmak için, bir gün adım atabileceği her karede kendi tarafının hiç oynayamayan bir taşı durmalı. Böyle kilitler kurulabilir, hatta bazıları 32 taşlık başlangıçtan, standart ya da Chess960, ulaşılabilir görünüyor. Oyunlar onları neredeyse hiç üretmiyor.</p>
+<figure class="fig" id="f-buried"></figure>
+<p lang="en">So the detector does not try. A knight, rook or queen on the board ends the test at once, at one comparison of three words. That costs one game in 204,484, and 84 of the composed locks in chasolver’s test positions. It buys a simpler detector: six sets to keep instead of ten, and no step squares, boxed walls or extra leak tests. The lock test got about 1.4 times faster on the positions of a game, and about 7% faster on locks.</p>
+<p lang="tr">Dedektör bu yüzden denemiyor. Tahtada at, kale ya da vezir varsa test hemen, üç sözcüğün tek bir karşılaştırmasıyla biter. Bunun bedeli 204.484 oyunda bir oyun ve chasolver’ın test pozisyonlarındaki bestelenmiş kilitlerden 84’ü. Karşılığında dedektör sadeleşiyor: on yerine altı küme tutuyor; adım kareleri, kutulu duvarlar ve fazladan sızıntı testleri yok. Kilit testi bir oyunun pozisyonlarında yaklaşık 1,4 kat, kilitlerde yaklaşık %7 hızlandı.</p>
+
+<span class="anchor" id="twins"></span>
+<h3 lang="en">Two bishops on one colour: the same reasoning</h3><h3 lang="tr">Aynı renkte iki fil: aynı akıl yürütme</h3>
+<p lang="en">Two bishops of one side on squares of one colour come only from a promotion, and no lock in the data has them. The detector refuses them too, and here there is a second reason, soundness: the mating net counts a flight on the assumption that the defending side has at most one bishop of each colour (below). Without this gate a test run found 64 false locks.</p>
+<p lang="tr">Bir tarafın aynı renk karelerde iki fili yalnızca bir terfiden doğar ve verideki hiçbir kilitte yok. Dedektör onları da reddediyor; burada ikinci bir neden var, sağlamlık: mat ağı, savunan tarafın her renkte en fazla bir fili olduğunu varsayarak kaçış sayıyor (aşağıda). Bu kapı olmadan bir test koşusu 64 yanlış kilit buldu.</p>
+
+<span class="anchor" id="whole"></span>
+<h3 lang="en">Kings, pawns and bishops, as one whole</h3><h3 lang="tr">Şahlar, piyonlar ve filler: tek bir bütün</h3>
+<p lang="en">What is left is small enough to take as a whole: each side’s pawns, king and bishops, six sets. It can be written down as a handful of formulas, and grasped without them. The bishop is the one piece kept, and the reason is geometry: a bishop never changes colour. A closed pawn chain shuts it on its own side, and the pawns it meets there it often cannot touch. A locked structure is where a bishop is most likely to be powerless, and the data bears that out: 3,681 of the 52,609 locks have one, and a detector that refused bishops as it refuses knights would lose them.</p>
+<p lang="tr">Geriye kalan, bir bütün olarak ele alınacak kadar küçük: her tarafın piyonları, şahı ve filleri, altı küme. Bir avuç formülle yazılabiliyor, formülsüz de kavranabiliyor. Fil, tutulan tek taş ve nedeni geometri: fil asla renk değiştirmez. Kapalı bir piyon zinciri onu kendi tarafına kapatır ve orada karşılaştığı piyonlara çoğu zaman dokunamaz. Kilitli bir yapı, bir filin en büyük ihtimalle etkisiz kaldığı yer; veri de bunu doğruluyor: 52.609 kilidin 3.681’inde bir fil var ve filleri atlar gibi reddeden bir dedektör bunları kaybederdi.</p>
+
+<span class="anchor" id="words"></span>
+<h3 lang="en">A position is six words</h3><h3 lang="tr">Bir pozisyon altı sözcük</h3>
+<p lang="en">Squares are numbered a1 = 0, b1 = 1 … h8 = 63, as in scalachess’s <code>Bitboard</code>. A set of squares is one 64-bit word, and a set of pieces is the set of their squares. The detector reads six of them, each side’s pawns, king and bishops, and everything it computes is again a set.</p>
+<p lang="tr">Kareler scalachess’in <code>Bitboard</code>’ındaki gibi a1 = 0, b1 = 1 … h8 = 63 diye numaralanıyor. Bir kare kümesi tek bir 64 bitlik sözcük; bir taş kümesi de taşların durduğu karelerin kümesi. Dedektör bunlardan altısını okuyor, her tarafın piyonlarını, şahını ve fillerini; hesapladığı her şey de yine bir küme.</p>
+<figure class="fig" id="f-shifts"></figure>
+<pre class="rs"><code>#[inline(always)]
+pub(crate) fn north(w: u64) -&gt; u64 { w &lt;&lt; 8 }
+
+#[inline(always)]
+pub(crate) fn south(w: u64) -&gt; u64 { w &gt;&gt; 8 }
+
+<span class="c">/// Both horizontal neighbours of every square of the set.</span>
+#[inline(always)]
+pub(crate) fn sideways(w: u64) -&gt; u64 { ((w &lt;&lt; 1) &amp; !FILE_A) | ((w &gt;&gt; 1) &amp; !FILE_H) }
+
+<span class="c">/// Every square of the set together with its eight neighbours.</span>
+#[inline(always)]
+pub(crate) fn zone(w: u64) -&gt; u64 { let v = w | (w &lt;&lt; 8) | (w &gt;&gt; 8); v | sideways(v) }
+
+<span class="c">/// The four diagonal neighbours of every square of the set.</span>
+#[inline(always)]
+pub(crate) fn diagonal(w: u64) -&gt; u64 { sideways((w &lt;&lt; 8) | (w &gt;&gt; 8)) }</code></pre>
+<p class="codesrc"><a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/board.rs">rust/src/board.rs</a> · <code>north</code>, <code>south</code>, <code>sideways</code>, <code>zone</code>, <code>diagonal</code></p>
+<p lang="en">Each is one operation on the whole board. <code>zone</code> is the 3×3 block around every square of the set: the square and each step a king can make from it. <code>diagonal</code> is every square a pawn’s capture or a bishop’s single step can touch. The file masks keep a shift from wrapping from the h-file to the a-file.</p>
+<p lang="tr">Her biri bütün tahta üzerinde tek bir işlem. <code>zone</code>, kümenin her karesinin çevresindeki 3×3 blok: karenin kendisi ve bir şahın oradan atabileceği her adım. <code>diagonal</code>, bir piyonun alışının ya da bir filin tek adımının dokunabileceği her kare. Dikey maskeleri, bir kaydırmanın h dikeyinden a dikeyine taşmasını önlüyor.</p>
+
+<span class="anchor" id="cones"></span>
+<h3 lang="en">Pawns: a capture means no lock</h3><h3 lang="tr">Piyonlar: alış varsa kilit yok</h3>
+<p lang="en">Start with pawns and kings alone. If a pawn can take, the structure is no lock: taking moves the pawn to another file. It may take or not, and the enemy may take it or not; we know of no lock that survives every one of these choices, and none has turned up in the data. So the model counts any possible capture as a leak and does not follow it. To see a capture coming, it needs every square each pawn may still reach.</p>
+<p lang="tr">Önce yalnızca piyonlar ve şahlar. Bir piyon alış yapabiliyorsa yapı kilit değildir: almak piyonu başka bir dikeye taşır. Alabilir de almayabilir de; düşman da onu alabilir de almayabilir de. Bu seçimlerin her birinde ayakta kalan bir kilit bilmiyoruz; veride de böylesi çıkmadı. Model bu yüzden mümkün olan her alışı bir sızıntı sayıyor ve izlemiyor. Bir alışın geleceğini görmek için her piyonun hâlâ ulaşabileceği her kareyi bilmesi gerekiyor.</p>
+<p lang="en">A pawn’s cone is every square it may still stand on: up its file until it meets a <em>wall</em>, an enemy pawn that can never be taken. The cone is an occluded fill, three shifts and no loop over the steps (Kogge–Stone):</p>
+<p lang="tr">Bir piyonun konisi, hâlâ durabileceği her kare: dikeyi boyunca bir <em>duvara</em>, yani hiç alınamayacak bir düşman piyonuna varana kadar. Koni bir örtülü dolgu; üç kaydırma, adımlar üzerinde döngü yok (Kogge–Stone):</p>
+<pre class="rs"><code><span class="c">/// Occluded fills (Kogge-Stone): every square reachable from `g` by steps north (south) through</span>
+<span class="c">/// squares of `p`, in three shifts instead of up to six dependent steps.</span>
+#[inline(always)]
+fn fill_north(mut g: u64, mut p: u64) -&gt; u64 { g |= p &amp; (g &lt;&lt; 8); p &amp;= p &lt;&lt; 8; g |= p &amp; (g &lt;&lt; 16); p &amp;= p &lt;&lt; 16; g | (p &amp; (g &lt;&lt; 32)) }
+
+#[inline(always)]
+fn fill_south(mut g: u64, mut p: u64) -&gt; u64 { g |= p &amp; (g &gt;&gt; 8); p &amp;= p &gt;&gt; 8; g |= p &amp; (g &gt;&gt; 16); p &amp;= p &gt;&gt; 16; g | (p &amp; (g &gt;&gt; 32)) }</code></pre>
+<p class="codesrc"><a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> · <code>fill_north</code>, <code>fill_south</code></p>
+<p lang="en">The cone runs through the side’s own pawns, which only makes it larger. Two cones decide two leaks. A cone that reaches the last rank means a pawn might promote; a black cone square diagonally in front of a white one means two pawns might meet and one take the other. The model does not follow what a new queen or a capture would change, so either one ends the level.</p>
+<p lang="tr">Koni, tarafın kendi piyonlarının içinden de geçer; bu onu yalnızca büyütür. İki koni iki sızıntıya karar verir. Son yataya ulaşan bir koni, bir piyonun terfi edebileceği demek; bir beyaz koni karesinin çapraz önündeki bir siyah koni karesi, iki piyonun karşılaşıp birinin öbürünü alabileceği demek. Model yeni bir vezirin ya da bir alışın neyi değiştireceğini izlemiyor; ikisi de seviyeyi bitirir.</p>
+<figure class="fig" id="f-cones"></figure>
+
+<span class="anchor" id="fixpoint"></span>
+<h3 lang="en">The fixed point</h3><h3 lang="tr">Sabit nokta</h3>
+<p lang="en">Four pairs of sets decide each other in a cycle: walls → fixed pawns → king reaches → take squares → walls.</p>
+<p lang="tr">Dört küme çifti bir döngü içinde birbirini belirliyor: duvarlar → sabit piyonlar → şah erişimleri → alım kareleri → duvarlar.</p>
+<div class="scroll"><table class="tbl"><tbody>
+<tr lang="en"><td>Walls</td><td>a side’s pawns that the other side can never take (and a frozen king, below)</td></tr>
+<tr lang="tr"><td>Duvarlar</td><td>bir tarafın, öbür tarafın hiç alamayacağı piyonları (ve aşağıda anlatılan donmuş şah)</td></tr>
+<tr lang="en"><td>Fixed pawns</td><td>pawns that can never move or be taken: each is a wall itself, with an enemy wall or a fixed pawn of its own side right in front of it</td></tr>
+<tr lang="tr"><td>Sabit piyonlar</td><td>hiç oynayamayacak ve alınamayacak piyonlar: her biri kendisi bir duvar ve hemen önünde bir düşman duvarı ya da kendi tarafının bir sabit piyonu var</td></tr>
+<tr lang="en"><td>King reaches</td><td>every square a king may ever stand on, flooded from its square, never onto its own fixed pawns or a square that a fixed enemy pawn attacks</td></tr>
+<tr lang="tr"><td>Şah erişimleri</td><td>bir şahın bir gün durabileceği her kare; kendi karesinden yayılır, kendi sabit piyonlarına ya da sabit bir düşman piyonunun saldırdığı bir kareye hiç girmez</td></tr>
+<tr lang="en"><td>Take squares</td><td>squares where a side may ever take an enemy pawn: wherever its king can go, and every square from which an enemy pawn could still walk into one</td></tr>
+<tr lang="tr"><td>Alım kareleri</td><td>bir tarafın bir gün bir düşman piyonunu alabileceği kareler: şahının gidebildiği her yer ve bir düşman piyonunun oradan yürüyerek bunlardan birine girebileceği her kare</td></tr>
+</tbody></table></div>
+<p lang="en">The loop starts optimistic, with every pawn a wall and fixed and each king on its own square, and then corrects. A pawn the enemy king can reach is no wall and no fixed pawn, a pawn in front of which a wall has fallen may move, the kings flood through what opened, and so on, until a pass changes nothing. Step through it in the explorer on the <a href="#explore">Lock detector</a> tab.</p>
+<p lang="tr">Döngü iyimser başlar: her piyon duvar ve sabit, her şah kendi karesinde; sonra düzeltir. Düşman şahının erişebildiği bir piyon ne duvardır ne sabit; önündeki duvar düşen bir piyon oynayabilir; şahlar açılan yerlerden yayılır ve bu, bir geçiş hiçbir şeyi değiştirmeyene kadar sürer. Kilit dedektörü sekmesindeki <a href="#explore">gezginde</a> adım adım izle.</p>
+
+<pre class="rs"><code><span class="c">/// A level of the lock detector up to the mating net: None when the structure leaks whichever side</span>
+<span class="c">/// is flagged (a pawn can promote or capture, the frozen king can move, a bishop meets a pawn's</span>
+<span class="c">/// path), otherwise the sets the net reads.</span>
+#[inline(always)]
+fn lock_level(c: &amp;Census, fr: u64) -&gt; Option&lt;LockSets&gt; {
+    let (wp, bp, wk, bk) = (c.wp, c.bp, c.wk, c.bk);
+    let frozen_white = fr &amp; wk != 0;
+    let frozen_black = !frozen_white &amp;&amp; fr != 0;
+    let near_frozen_black = if frozen_black { zone(bk) } else { 0 };
+    let near_frozen_white = if frozen_white { zone(wk) } else { 0 };
+    <span class="c">// Quick reject with the first walls (the capture squares are only the kings' squares yet).</span>
+    {
+        let w_wall = (wp &amp; !bk) | fr;
+        let b_wall = (bp &amp; !wk) | fr;
+        let wc = fill_north(wp, !b_wall);
+        let bc = fill_south(bp, !w_wall);
+        if (wc &amp; RANK_8) | (bc &amp; RANK_1) != 0 || north(sideways(wc)) &amp; bc != 0 { return None; }
+    }
+    <span class="c">// The cycle.</span>
+    let (mut w_fixed, mut b_fixed, mut w_king, mut b_king, mut w_take, mut b_take) = (wp, bp, wk, bk, wk, bk);
+    let (mut w_wall, mut b_wall) = (!0u64, !0u64);
+    loop {
+        let (pw, pb) = (w_wall, b_wall);
+        w_wall = (wp &amp; !b_take) | fr;
+        b_wall = (bp &amp; !w_take) | fr;
+        let nw_fixed = w_fixed &amp; w_wall &amp; south(b_wall | w_fixed);
+        let nb_fixed = b_fixed &amp; b_wall &amp; north(w_wall | b_fixed);
+        <span class="c">// Same walls and same fixed pawns as the pass before: the kings and the capture squares are</span>
+        <span class="c">// already closed under the same masks, so nothing can change any more.</span>
+        if w_wall == pw &amp;&amp; b_wall == pb &amp;&amp; nw_fixed == w_fixed &amp;&amp; nb_fixed == b_fixed { break; }
+        let mw = !(nw_fixed | sideways(south(nb_fixed)) | near_frozen_black);
+        let mb = !(nb_fixed | sideways(north(nw_fixed)) | near_frozen_white);
+        let (nw_king, nb_king) = king_fill2(w_king, mw, b_king, mb);
+        if (frozen_white &amp;&amp; nw_king != wk) || (frozen_black &amp;&amp; nb_king != bk) { return None; }   <span class="c">// the frozen king can move</span>
+        let t = b_take | nb_king;
+        let nb_take = t | south(fill_south(t &amp; !b_wall, !b_wall));
+        let t = w_take | nw_king;
+        let nw_take = t | north(fill_north(t &amp; !w_wall, !w_wall));
+        let changed = (nw_fixed ^ w_fixed) | (nb_fixed ^ b_fixed) | (nw_king ^ w_king) | (nb_king ^ b_king)
+            | (nb_take ^ b_take) | (nw_take ^ w_take);
+        w_fixed = nw_fixed; b_fixed = nb_fixed; w_king = nw_king; b_king = nb_king; w_take = nw_take; b_take = nb_take;
+        if changed == 0 { break; }
+    }
+    <span class="c">// The cones, once, against the final walls.</span>
+    let w_cone = fill_north(wp, !b_wall);
+    let b_cone = fill_south(bp, !w_wall);
+    if (w_cone &amp; RANK_8) | (b_cone &amp; RANK_1) != 0 { return None; }                 <span class="c">// a pawn can promote</span>
+    if north(sideways(w_cone)) &amp; b_cone != 0 { return None; }                       <span class="c">// a pawn can capture</span>
+    <span class="c">// The bishops' reaches, once, against the final fixed pawns.</span>
+    let (mut w_bish, mut b_bish) = (c.wb, c.bb);
+    if w_bish | b_bish != 0 {
+        let m = !(w_fixed | b_fixed);
+        loop {
+            let a = w_bish | (diagonal(w_bish) &amp; m);
+            let d = b_bish | (diagonal(b_bish) &amp; m);
+            if a == w_bish &amp;&amp; d == b_bish { break; }
+            w_bish = a; b_bish = d;
+        }
+        if diagonal(w_bish) &amp; b_cone != 0 || diagonal(b_bish) &amp; w_cone != 0 { return None; }   <span class="c">// a bishop meets a pawn's path</span>
+    }
+    Some(LockSets { w_cone, b_cone, w_king, b_king, w_bish, b_bish })
+}
+
+<span class="c">/// Both kings' reaches at once: two independent chains in one loop. A step is</span>
+<span class="c">/// `k | (zone(k) &amp; m)`, with the file masks of `zone` folded into `m` once, outside the loop,</span>
+<span class="c">/// which shortens the chain of dependent operations in each step.</span>
+#[inline(always)]
+fn king_fill2(mut w: u64, mw: u64, mut b: u64, mb: u64) -&gt; (u64, u64) {
+    let (mwa, mwh, mba, mbh) = (mw &amp; !FILE_A, mw &amp; !FILE_H, mb &amp; !FILE_A, mb &amp; !FILE_H);
+    loop {
+        let v = w | (w &lt;&lt; 8) | (w &gt;&gt; 8);
+        let a = w | (v &amp; mw) | ((v &lt;&lt; 1) &amp; mwa) | ((v &gt;&gt; 1) &amp; mwh);
+        let u = b | (b &lt;&lt; 8) | (b &gt;&gt; 8);
+        let d = b | (u &amp; mb) | ((u &lt;&lt; 1) &amp; mba) | ((u &gt;&gt; 1) &amp; mbh);
+        if a == w &amp;&amp; d == b { return (w, b); }
+        w = a; b = d;
+    }
+}</code></pre>
+<p class="codesrc"><a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> · <code>lock_level</code>, <code>king_fill2</code></p>
 <p lang="en">Every update is monotone: walls and fixed pawns only shrink, reaches and take squares only grow. So the loop ends, and where it ends does not depend on the order of the steps. On 52,578 of the 52,609 Lichess locks it is one full pass and one that stops at once; growing each set by one step per pass would take about eleven. A whole proof is some 400 bit operations, most of them the kings’ floods.</p>
 <p lang="tr">Her güncelleme tek yönlü: duvarlar ve sabit piyonlar yalnızca küçülür, erişimler ve alım kareleri yalnızca büyür. Bu yüzden döngü biter ve nerede bittiği adımların sırasına bağlı değildir. 52.609 Lichess kilidinin 52.578’inde bu, bir tam geçiş ve hemen duran bir geçiş; her kümeyi geçiş başına bir adım büyütmek yaklaşık on bir geçiş sürerdi. Bütün bir ispat 400 kadar bit işlemi, çoğu şahların yayılması.</p>
 
 <span class="anchor" id="sound"></span>
-<h2 lang="en">Why the optimistic start gives no false draw</h2><h2 lang="tr">İyimser başlangıç neden yanlış beraberlik vermiyor</h2>
+<h3 lang="en">Why the optimistic start gives no false draw</h3><h3 lang="tr">İyimser başlangıç neden yanlış beraberlik vermiyor</h3>
 <p lang="en">What the loop ends with is a certificate. Each fixed pawn rests on other facts of the same certificate: neither it nor the pawn in front of it can be taken, since no enemy king reaches them and a capture by a pawn or a bishop would be a leak; and no king reaches them because fixed pawns fence the kings in. Read together, the facts are an invariant of every position reachable from this one:</p>
 <p lang="tr">Döngünün sonunda elde kalan bir sertifika. Her sabit piyon aynı sertifikanın başka olgularına dayanıyor: ne kendisi ne önündeki piyon alınabilir, çünkü hiçbir düşman şahı onlara erişemez ve bir piyonun ya da filin alışı bir sızıntı olurdu; hiçbir şah da onlara erişemez, çünkü sabit piyonlar şahları çevreler. Birlikte okununca bu olgular, bu pozisyondan ulaşılabilen her pozisyonun bir değişmezi:</p>
 <ol>
@@ -1135,13 +1379,13 @@ val nbTake = tb | south(fillSouth(tb &amp; ~bWall, ~bWall))</code></pre>
 <p lang="tr">Bir hamleden önce geçerliyseler, hamle ne olursa olsun hamleden sonra da geçerliler. Sızıntı testleri, bir hamlenin bunlardan birini bozabileceği yolları sayıyor. İyimser başlamak, döngünün birbirini destekleyen en büyük olgu kümesini bulma yolu; sonucu güvenli kılan, bu kümenin her geçerli hamleye karşı kapalı olması. Bunun henüz yazılı bir ispatı yok; arkasındaki testler <a href="#evidence">Kanıtlar</a> başlığında.</p>
 
 <span class="anchor" id="halves"></span>
-<h2 lang="en">One wall, two halves</h2><h2 lang="tr">Tek duvar, iki yarı</h2>
+<h3 lang="en">One wall, two halves</h3><h3 lang="tr">Tek duvar, iki yarı</h3>
 <p lang="en">At the fixed point a Lichess lock is nearly always one wall from the a-file to the h-file: the fixed pawns and the squares they attack. In every one of the 52,609 locks the two kings’ reaches never meet. In 52,599 of them (99.98%) every square of the board is in one of the two reaches, holds a fixed pawn or is attacked by one: nothing is left between the halves.</p>
 <p lang="tr">Sabit noktada bir Lichess kilidi neredeyse her zaman a dikeyinden h dikeyine tek bir duvar: sabit piyonlar ve saldırdıkları kareler. 52.609 kilidin her birinde iki şahın erişimi hiç buluşmuyor. 52.599’unda (%99,98) tahtanın her karesi ya iki erişimden birinde, ya üzerinde sabit bir piyon duruyor ya da sabit bir piyonun saldırısı altında: iki yarının arasında hiçbir yer kalmıyor.</p>
 <figure class="fig" id="f-halves"></figure>
 
 <span class="anchor" id="frozen"></span>
-<h2 lang="en">A frozen king</h2><h2 lang="tr">Donmuş şah</h2>
+<h3 lang="en">A frozen king</h3><h3 lang="tr">Donmuş şah</h3>
 <p lang="en">Some locks rest on a king that cannot move at all. Boxed in a corner, it blocks an enemy pawn for ever. With the king free, the model must allow that it steps aside one day; the pawn is then not fixed and the proof falls apart. So the certificate is tried at up to three levels: both kings free, the white king frozen, the black king frozen. A frozen king is a wall for both sides. In exchange the level must show that the king really never moves: its reach has to stay its own square.</p>
 <p lang="tr">Bazı kilitler hiç oynayamayan bir şaha dayanıyor. Köşeye kapanmış şah bir düşman piyonunu sonsuza dek durdurur. Şah serbestken model onun bir gün kenara çekilebileceğini kabul etmek zorunda; o zaman piyon sabit olmaz ve ispat dağılır. Sertifika bu yüzden en çok üç seviyede deneniyor: iki şah da serbest, beyaz şah donmuş, siyah şah donmuş. Donmuş şah iki taraf için de duvardır. Karşılığında seviye, şahın gerçekten hiç oynamadığını göstermek zorunda: erişimi kendi karesinde kalmalı.</p>
 <p lang="en">A level is tried only when every square around that king holds a pawn or is attacked by one; otherwise the king could step out and the level would fail anyway. Of the 52,609 Lichess locks, 99.5% are proven with both kings free; without the frozen levels 276 would be lost.</p>
@@ -1149,7 +1393,7 @@ val nbTake = tb | south(fillSouth(tb &amp; ~bWall, ~bWall))</code></pre>
 <figure class="fig" id="f-frozen"></figure>
 
 <span class="anchor" id="bishops"></span>
-<h2 lang="en">Bishops: a bishop that can take a pawn means no lock</h2><h2 lang="tr">Filler: piyon alabilen fil varsa kilit yok</h2>
+<h3 lang="en">Bishops: a bishop that can take a pawn means no lock</h3><h3 lang="tr">Filler: piyon alabilen fil varsa kilit yok</h3>
 <p lang="en">Bishops come in last, and the pawns’ rule carries over. A bishop that can take a pawn can also be taken by it, or let itself be taken; either way a pawn changes file. So every enemy pawn must stay out of every bishop’s reach for good: on squares of the other colour, or behind fixed pawns.</p>
 <p lang="tr">Filler en son giriyor ve piyonların kuralı onlara da geçiyor. Bir piyonu alabilen fil o piyon tarafından alınabilir de, kendini aldırabilir de; iki durumda da bir piyon dikey değiştirir. Bu yüzden her düşman piyonu her filin erişiminin hep dışında kalmalı: öbür renk karelerde ya da sabit piyonların arkasında.</p>
 <p lang="en">A bishop’s reach is flooded from its square, one diagonal step at a time, through every square that no fixed pawn holds. Kings and loose pawns are no obstacle, so the reach is too large, never too small, and a sliding attack is covered too: every square a bishop attacks lies in its reach or diagonally next to it.</p>
@@ -1159,7 +1403,7 @@ val nbTake = tb | south(fillSouth(tb &amp; ~bWall, ~bWall))</code></pre>
 <p lang="tr">Kilidin içinde bir fil yine de serbestçe dolaşabilir: Lichess kilitlerinin 3.681’inde bir fil var. Yalnızca ağustos ve eylül 2026’da Lichess böyle bir kilitle biten 80 oyunu süreden ya da terkle yanlış sonuçlandırdı; tahtada hâlâ bir fil olan 829 oyun daha pozisyon öldükten sonra sürdü ve sonunda berabere bitti.</p>
 
 <span class="anchor" id="leaks"></span>
-<h2 lang="en">Leaks</h2><h2 lang="tr">Sızıntılar</h2>
+<h3 lang="en">Leaks</h3><h3 lang="tr">Sızıntılar</h3>
 <p lang="en">All the ways a level fails, then: at the fixed point, a move could break the invariant when</p>
 <p lang="tr">Bir seviyenin düştüğü bütün yollar şöyle: sabit noktada bir hamle değişmezi bozabiliyorsa, yani</p>
 <ul>
@@ -1171,17 +1415,29 @@ val nbTake = tb | south(fillSouth(tb &amp; ~bWall, ~bWall))</code></pre>
 </ul>
 
 <span class="anchor" id="net"></span>
-<h2 lang="en">The mating net</h2><h2 lang="tr">Mat ağı</h2>
+<h3 lang="en">The mating net</h3><h3 lang="tr">Mat ağı</h3>
 <p lang="en">A mate needs a check and no flight. Only the mater’s pawns and bishops can give check; a king never does. So the net takes every square the flagged king may reach and the mater may attack, and asks for a guaranteed flight there.</p>
 <p lang="tr">Mat için bir şah çekmek ve kaçış karesinin olmaması gerekir. Şahı yalnızca mat edecek tarafın piyonları ve filleri çekebilir; şah asla çekemez. Ağ bu yüzden, bayrağı düşen şahın erişebileceği ve mat edecek tarafın saldırabileceği her kareyi alır ve orada güvenli bir kaçış ister.</p>
-<pre><code><span class="c">// White flagged: can Black's pawns and bishops ever mate White?</span>
-val attack = diagonal(bBish) | sideways(south(bCone))
-val reach  = wKing
-val free   = ~(wCone | zone(bKing) | attack)
-val spare  = free &amp; ~wBish
-val flight = sideways(spare) | north(spare) | south(spare) |
-             ((north(free) | south(free)) &amp; sideways(free))
-(attack &amp; reach &amp; ~flight) != 0   <span class="c">// a square that could host a mate: a leak</span></code></pre>
+<pre class="rs"><code><span class="c">/// The mating net: can the flagged king be caught by the pawns and bishops of the other side?</span>
+#[inline(always)]
+fn net_leaks(s: &amp;LockSets, flagged: u8) -&gt; bool {
+    let LockSets { w_cone, b_cone, w_king, b_king, w_bish, b_bish } = *s;
+    let (attack, reach, free, spare);
+    if flagged == WHITE {
+        attack = diagonal(b_bish) | sideways(south(b_cone));
+        reach = w_king;
+        free = !(w_cone | zone(b_king) | attack);
+        spare = free &amp; !w_bish;
+    } else {
+        attack = diagonal(w_bish) | sideways(north(w_cone));
+        reach = b_king;
+        free = !(b_cone | zone(w_king) | attack);
+        spare = free &amp; !b_bish;
+    }
+    let flight = sideways(spare) | north(spare) | south(spare) | ((north(free) | south(free)) &amp; sideways(free));
+    attack &amp; reach &amp; !flight != 0
+}</code></pre>
+<p class="codesrc"><a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> · <code>net_leaks</code></p>
 <p lang="en">A square is <em>free</em> when the flagged side’s pawns never reach it, the mater never attacks it and the mater’s king never comes next to it. If anything stands there, it is the flagged side’s own bishop, or a mater’s pawn or bishop that the king may take, since nothing protects the square. A <em>spare</em> square is free and never reached by the flagged side’s own bishops, so it is always open.</p>
 <p lang="tr">Bayrağı düşen tarafın piyonları bir kareye hiç ulaşmıyorsa, mat edecek taraf ona hiç saldırmıyorsa ve onun şahı yanına hiç gelmiyorsa kare <em>boştur</em>. Orada bir şey duruyorsa ya bayrağı düşen tarafın kendi filidir ya da mat edecek tarafın şahın alabileceği bir piyonu veya fili, çünkü kareyi hiçbir şey korumuyor. <em>Yedek</em> kare boş olan ve bayrağı düşen tarafın kendi fillerinin hiç ulaşmadığı karedir; hep açıktır.</p>
 <p lang="en">An attacked square has a guaranteed flight when a spare square lies beside, above or below it, or when free squares lie both beside it and above or below it. The second rule is where the twin-bishop gate pays: those two neighbours are of one colour, the flagged side has at most one bishop of that colour, and one bishop fills one square at a time. Diagonal neighbours are not counted. The rules are sufficient, not necessary: a flight they miss can only cost a proof.</p>
@@ -1191,14 +1447,14 @@ val flight = sideways(spare) | north(spare) | south(spare) |
 <p lang="tr">Ağ her seferinde bir taraf için soruluyor. Yalnızca bir taraf için sızdırıyorsa öbür tarafın şahı sonsuza dek güvende: tek tarafın kilidi. Bu bir ölü pozisyon değil, oyun sürüyor; ama güvendeki tarafın süresi biterse rakip mat edemez ve oyun berabere biter (6.9). Veride bunlardan 16 tane var.</p>
 
 <span class="anchor" id="edges"></span>
-<h2 lang="en">En passant, and a move that mates</h2><h2 lang="tr">Geçerken alma ve mat eden hamle</h2>
+<h3 lang="en">En passant, and a move that mates</h3><h3 lang="tr">Geçerken alma ve mat eden hamle</h3>
 <p lang="en">En passant is a capture like any other, but the sets cannot see it: the capturing pawn lands on the square the double step jumped over, and no cone holds that square. So the detector does not model it. While an en passant capture is possible it stops at once and the game goes on; if the capture is not made, the right lapses with the next move, and a lock, if there is one, is proven half a move later. Built from the Lichess locks by pulling a pawn back and replaying its double step, 150 of the first 300 positions a detector without this gate called locked had a mate.</p>
 <p lang="tr">Geçerken alma da her alış gibi bir alış, ama kümeler onu göremiyor: alan piyon, çift adımın üzerinden atladığı kareye iniyor ve o kare hiçbir konide yok. Dedektör bu yüzden onu modellemiyor. Geçerken alma mümkünken hemen duruyor ve oyun sürüyor; alış yapılmazsa hak bir sonraki hamleyle düşüyor ve kilit, varsa, yarım hamle sonra ispatlanıyor. Lichess kilitlerinden, bir piyon geri çekilip çift adımı yeniden oynatılarak kurulan pozisyonlarda, bu kapısı olmayan bir dedektörün kilitli dediği ilk 300 pozisyonun 150’sinde mat vardı.</p>
 <p lang="en">The move that completes a lock may itself give mate. That is never taken for a draw: a mate ends the game before any draw rule is asked. Inside a lock, every mate that is still possible is the mating net’s question.</p>
 <p lang="tr">Bir kilidi tamamlayan hamle kendisi mat edebilir. Bu asla beraberlik sanılmıyor: mat, hiçbir beraberlik kuralı sorulmadan oyunu bitirir. Bir kilidin içinde hâlâ mümkün olan her mat, mat ağının sorusu.</p>
 
 <span class="anchor" id="assumptions"></span>
-<h2 lang="en">Every assumption, and why it is safe</h2><h2 lang="tr">Her varsayım ve neden güvenli olduğu</h2>
+<h3 lang="en">Every assumption, and why it is safe</h3><h3 lang="tr">Her varsayım ve neden güvenli olduğu</h3>
 <p lang="en">Each simplification makes a reach, a cone or an attack larger, or a test stricter. Too many squares there can cost a proof; they never make one. Walls and fixed pawns go the other way: they start too large, and the loop removes every one that loses its support.</p>
 <p lang="tr">Her sadeleştirme bir erişimi, bir koniyi ya da bir saldırıyı büyütüyor veya bir testi sıkılaştırıyor. Oralardaki fazla kare bir ispata mal olabilir; asla ispat üretmez. Duvarlar ve sabit piyonlar ters yönde: fazla büyük başlarlar ve döngü dayanağını kaybeden her birini eler.</p>
 <div class="scroll"><table class="tbl tbl3">
@@ -1231,15 +1487,29 @@ val flight = sideways(spare) | north(spare) | south(spare) |
 </tbody></table></div>
 
 <span class="anchor" id="game"></span>
-<h2 lang="en">When a game asks it</h2><h2 lang="tr">Oyun onu ne zaman soruyor</h2>
+<h3 lang="en">When a game asks it</h3><h3 lang="tr">Oyun onu ne zaman soruyor</h3>
 <p lang="en">A lock appears only right after a capture or a pawn move, or one move later: once an en passant right has lapsed, or once a king has stepped out of a pawn’s check. A king in a pawn’s check stands on a square outside its own mask; its reach floods from there and can slip past the fence, so the lock may be proven only once the king has stepped out. Any other king or bishop move stays inside the reaches the fixed point already holds and cannot complete a lock. So the halfmove clock says when to ask: at 0 or 1, for both sides, with nothing remembered from the move before.</p>
 <p lang="tr">Bir kilit ancak bir alıştan ya da piyon hamlesinden hemen sonra, ya da bir hamle sonra doğar: bir geçerken alma hakkı düştüğünde veya bir şah piyon şahından çıktığında. Piyon şahındaki şah kendi maskesinin dışındaki bir karede durur; erişimi oradan yayılır ve çitin ötesine sızabilir; kilit bu yüzden ancak şah çıktıktan sonra ispatlanabilir. Başka her şah ya da fil hamlesi, sabit noktanın zaten tuttuğu erişimlerin içinde kalır ve bir kilidi tamamlayamaz. Ne zaman sorulacağını yarım hamle sayacı söylüyor: 0 ya da 1’de, iki taraf için, önceki hamleden hiçbir şey hatırlamadan.</p>
-<pre><code><span class="c">// scalachess, Position.scala (the proposed change)</span>
-inline def autoDraw: Boolean = variant.autoDraw(this) || variant.specialDraw(this) || lockedOut
-
-def lockedOut: Boolean =
-  history.halfMoveClock.value &lt; 2 &amp;&amp; (variant.standard || variant.fromPosition) &amp;&amp;
-    mateless.Lock.cannotBeMated(this, Color.White) &amp;&amp; mateless.Lock.cannotBeMated(this, Color.Black)</code></pre>
+<pre class="rs"><code><span class="c">/// The static tests whose answer a move can change (testsAfter). The material test reads the</span>
+<span class="c">/// pieces only, so only a capture or a promotion changes it. The lock detector reads the pawns,</span>
+<span class="c">/// the kings' and bishops' squares and the en passant square: a capture or a pawn move changes the</span>
+<span class="c">/// structure; a move after a double step can let the en passant right lapse (the detector fails</span>
+<span class="c">/// while it stands); and a king in a pawn's check stands on a square its reach would leave out, so</span>
+<span class="c">/// its step out of the check can complete a lock (pawn_check: the mover was in a pawn's check). Any</span>
+<span class="c">/// other king or bishop move stays inside its reach and leaves the fixed point as it was (the</span>
+<span class="c">/// reaches do not look at bishops, so a bishop's check changes nothing), and a knight, rook or</span>
+<span class="c">/// queen on the board fails the detector whatever it does. Asking only then proves the</span>
+<span class="c">/// same positions with the same node counts as asking after every capture or pawn move and one ply</span>
+<span class="c">/// later (the clock rule, halfmove &lt;= 1, which needs no memory of the move before); a</span>
+<span class="c">/// pawn's check comes only from the move just played, so that rule covers the step out of it. A</span>
+<span class="c">/// test not asked can only cost a proof, never make a false one.</span>
+#[inline(always)]
+pub fn tests_after(capture: bool, promotion: bool, pawn: bool, ep_before: bool, pawn_check: bool) -&gt; u8 {
+    (if capture || promotion { TEST_MATERIAL } else { 0 }) | (if capture || pawn || ep_before || pawn_check { TEST_LOCK } else { 0 })
+}</code></pre>
+<p class="codesrc"><a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> · <code>tests_after</code></p>
+<p class="small dim" lang="en">Mateless’s engine asks after exactly these moves; scalachess #916 reads the same moments off the halfmove clock, 0 or 1, with nothing to remember.</p>
+<p class="small dim" lang="tr">Mateless’in motoru tam bu hamlelerden sonra soruyor; scalachess #916 aynı anları yarım hamle sayacından, 0 ya da 1, hiçbir şey hatırlamadan okuyor.</p>
 <figure class="fig" id="f-check"></figure>
 <p lang="en">In random games, over 907,766 moves from clock 0 to clock 1, a lock appeared at clock 1 232 times: 231 times a king stepping out of a pawn’s check, once a lapsed en passant right. Mateless’s <code>test/trigger_check.js</code> replays 40,381 games, 371,799 plies, under the clock rule and under Mateless’s own trigger, which asks one move later only when an en passant right has lapsed or a king has left a pawn’s check: the flags come down at the same plies. In scalachess’s <code>autoDraw</code>, which lila asks after every move, the hook moves the median from 10.1 to 16.9 ns on positions from openings and from 13.8 to 23.9 ns on positions from endgames (JVM 21); on endgame positions where the detector runs, from 17.9 to 73.9 ns at clock 0 and from 21.6 to 85.3 ns at clock 1.</p>
 <p lang="tr">Rastgele oyunlarda, sayacı 0’dan 1’e götüren 907.766 hamlede, sayaç 1’de 232 kez bir kilit doğdu: 231’i piyon şahından çıkan bir şah, biri düşen bir geçerken alma hakkı. Mateless’in <code>test/trigger_check.js</code>’i 40.381 oyunu, 371.799 ply’ı hem sayaç kuralıyla hem de Mateless’in kendi tetiğiyle oynatıyor; kendi tetiği bir hamle sonra yalnızca bir geçerken alma hakkı düşmüşse ya da bir şah piyon şahından çıkmışsa soruyor. Bayraklar aynı ply’larda iniyor. lila’nın her hamleden sonra sorduğu scalachess <code>autoDraw</code>’ında kanca medyanı açılış pozisyonlarında 10,1’den 16,9 ns’ye, oyun sonu pozisyonlarında 13,8’den 23,9 ns’ye çıkarıyor (JVM 21); dedektörün çalıştığı oyun sonu pozisyonlarında sayaç 0’da 17,9’dan 73,9 ns’ye, sayaç 1’de 21,6’dan 85,3 ns’ye.</p>
@@ -1317,8 +1587,8 @@ cannotBeMated(pieces, white)     <span class="c" lang="en">// true: White (false
 <p lang="en">Added to today’s Lichess as proposed (#916: in the game, and once more at a flag or a resignation), the lock detector leaves 5,065 of the 204,484 rows scored as wins: 4,841 forced lines of more than one move, which Mateless’s short search proves, and 224 that the fast version leaves unproven at its default limits (3 plies, 10 nodes). Asked only in the game it leaves 5,321: those, 16 locks of one side only and 240 where the lock comes one move after the flag. Mateless’s whole ladder leaves 656 of the 204,484 with the fast version (36 at 6 plies and 100 nodes, its default until 26 November 2026) and 2 with the full one; with the arbiter’s third tier, for the analysis after the game, none under the 75-move rule.</p>
 <p lang="tr">Önerildiği gibi bugünkü Lichess’e eklenince (#916: oyun içinde ve bir süre bitiminde ya da terkte bir kez daha) kilit dedektörü 204.484 satırın 5.065’ini kazanç olarak bırakıyor: Mateless’in kısa aramasının ispatladığı, birden fazla hamlelik 4.841 zorunlu varyant ve hızlı sürümün varsayılan sınırlarıyla (3 ply, 10 düğüm) ispatlayamadığı 224 satır. Yalnızca oyun içinde sorulunca 5.321’ini bırakıyor: bunlar, yalnızca bir tarafın 16 kilidi ve kilidin bayraktan bir hamle sonra geldiği 240 satır. Mateless’in bütün merdiveni 204.484’ün 656’sını hızlı sürümle (26 Kasım 2026’ya kadar varsayılan olan 6 ply ve 100 düğümle 36’sını), 2’sini tam sürümle bırakıyor; hakemin oyun sonrası analiz için 3. kapısıyla 75 hamle kuralı altında hiçbirini.</p>
 </div>
-<footer><p lang="en">Mateless · MIT · the lock detector in <a href="https://github.com/cuneytinann/Mateless/blob/main/src/lock.js">src/lock.js</a>, <a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> and, for scalachess, <a href="https://github.com/cuneytinann/scalachess/blob/dead-position-lock/core/src/main/scala/mateless/Lock.scala">Lock.scala</a>; alone, in 20 languages, in <a class="zip" href="mateless-lock.zip" download="mateless-lock.zip">mateless-lock.zip</a> (<a href="https://github.com/cuneytinann/Mateless/tree/main/lock">lock/</a>). The boards in this tab are computed in your browser as they are drawn, and checked against mateless.js.</p>
-<p lang="tr">Mateless · MIT · kilit dedektörü <a href="https://github.com/cuneytinann/Mateless/blob/main/src/lock.js">src/lock.js</a>, <a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> ve scalachess için <a href="https://github.com/cuneytinann/scalachess/blob/dead-position-lock/core/src/main/scala/mateless/Lock.scala">Lock.scala</a> içinde; tek başına, 20 dilde, <a class="zip" href="mateless-lock.zip" download="mateless-lock.zip">mateless-lock.zip</a> içinde (<a href="https://github.com/cuneytinann/Mateless/tree/main/lock">lock/</a>). Bu sekmedeki tahtalar çizildikçe tarayıcında hesaplanıyor ve mateless.js ile denetleniyor.</p></footer>
+<footer><p lang="en">Mateless · MIT · the lock detector in <a href="https://github.com/cuneytinann/Mateless/blob/main/src/lock.js">src/lock.js</a>, <a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> and, for scalachess, <a href="https://github.com/cuneytinann/scalachess/blob/dead-position/core/src/main/scala/mateless/Lock.scala">Lock.scala</a>; alone, in 20 languages, in <a class="zip" href="mateless-lock.zip" download="mateless-lock.zip">mateless-lock.zip</a> (<a href="https://github.com/cuneytinann/Mateless/tree/main/lock">lock/</a>). The boards in this tab are computed in your browser as they are drawn, and checked against mateless.js.</p>
+<p lang="tr">Mateless · MIT · kilit dedektörü <a href="https://github.com/cuneytinann/Mateless/blob/main/src/lock.js">src/lock.js</a>, <a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/lock.rs">rust/src/lock.rs</a> ve scalachess için <a href="https://github.com/cuneytinann/scalachess/blob/dead-position/core/src/main/scala/mateless/Lock.scala">Lock.scala</a> içinde; tek başına, 20 dilde, <a class="zip" href="mateless-lock.zip" download="mateless-lock.zip">mateless-lock.zip</a> içinde (<a href="https://github.com/cuneytinann/Mateless/tree/main/lock">lock/</a>). Bu sekmedeki tahtalar çizildikçe tarayıcında hesaplanıyor ve mateless.js ile denetleniyor.</p></footer>
 </div>
 
 <div class="tab" id="tab-rules" hidden>
@@ -14410,16 +14680,17 @@ H4sIAAAAAAACA+y93XLbSLIw+Cp1+mJEjtkSRUlu/YynowoASUgiJZCiJMp22CAJgjApgCJAQ3R3R5yr
 </script>
 <script>
 /* The page's frame: which tab shows, and in which language. Runs before the tabs' scripts.
-   Address: #arbiter (the default), #lock, #rules, #scan, #chasolver, #download; #<tab>?k=v&… hands values
+   Address: #arbiter (the default), #lock, #how, #rules, #scan, #chasolver, #download; #<tab>?k=v&… hands values
    to that tab (#chasolver?fen=…&side=white is the arbiter's "Ask chasolver"); #<id> of anything
    inside a tab opens that tab and scrolls there. The language is English unless the reader
    chose Turkish; the choice is kept in this browser. */
 (function () {
   'use strict';
-  var TABS = ['arbiter', 'lock', 'rules', 'scan', 'chasolver', 'download'];
+  var TABS = ['arbiter', 'lock', 'how', 'rules', 'scan', 'chasolver', 'download'];
   var TITLE = {
     arbiter: ['Mateless arbiter', 'Mateless hakem'],
     lock: ['Mateless lock detector', 'Mateless kilit dedektörü'],
+    how: ['Mateless: how it works', 'Mateless: nasıl çalışır'],
     rules: ['Mateless: the rules', 'Mateless: kurallar'],
     scan: ['Mateless Lichess scan', 'Mateless Lichess taraması'],
     chasolver: ['chasolver', 'chasolver'],
@@ -17061,10 +17332,9 @@ applyI18n();
 });
 </script>
 <script>
-/* The lock detector tab: boards painted from lockviz.js (the detector, pass by pass) and checked
-   against mateless.js (the engine) as they are drawn. Every text is in English and Turkish; a
-   change of language paints the figures and the explorer again. */
-(function () {
+/* What the Lock detector tab (its explorer) and How it works (its figures) share: the example positions, and
+   boards painted from lockviz.js (the detector, pass by pass) and checked against mateless.js (the engine). */
+window.LockBoards = (function () {
   'use strict';
   const V = window.LockViz, Mt = window.Mateless;
   const tr = () => MatelessSite.lang === 'tr', L = (en, t) => tr() ? t : en;
@@ -17075,9 +17345,6 @@ applyI18n();
   const names = w => V.squares(w).map(V.name).join(' ') || L('none', 'yok');
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // The zip lies beside the page on the site; a copy of the page saved on its own fetches it from GitHub.
-  if (location.protocol === 'file:')
-    document.querySelectorAll('#lockzip, #tab-lock a.zip').forEach(a => { a.href = 'https://github.com/cuneytinann/Mateless/raw/main/mateless-lock.zip'; });
 
   const EXAMPLES = [
     { id: 'lock', fen: '8/8/4k3/3p2p1/1p1P1pP1/1P3P2/8/3K4 b - - 0 92', flagged: 'w',
@@ -17116,8 +17383,6 @@ applyI18n();
       name: ['A knight on the board', 'Tahtada bir at'],
       note: ['The first gate: the model has no reach for a knight.', 'İlk kapı: modelde atın erişimi yok.'] },
   ];
-  const pick2 = p => tr() ? p[1] : p[0];
-
   function pieceArray(fen) {
     const m = new Array(64).fill(null);
     fen.trim().split(/\s+/)[0].split('/').forEach((row, r) => {
@@ -17194,6 +17459,26 @@ applyI18n();
   }
 
   const frozenOf = (lv, s) => lv.frozen === 'white' ? s.wk : lv.frozen === 'black' ? s.bk : 0n;
+  function wallsOf(r, lv, s) { const fr = frozenOf(lv, s); return r.start ? [s.wp | fr, s.bp | fr] : [r.wWall, r.bWall]; }
+  function levelOf(a, frozen) { return a.t.levels.find(l => l.frozen === frozen); }
+  function lastRound(lv) { return lv.rounds[lv.rounds.length - 1]; }
+  return { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, frozenOf, wallsOf, levelOf, lastRound };
+})();
+</script>
+<script>
+/* The lock detector tab: the explorer, boards painted from lockviz.js (the detector, pass by pass) and
+   checked against mateless.js (the engine) as they are drawn (site/lock/boards.js). Every text is in
+   English and Turkish; a change of language paints the explorer again. The figures of the article are
+   How it works's (site/how/how.js). */
+(function () {
+  'use strict';
+  const { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, frozenOf, wallsOf } = window.LockBoards;
+  // The zip lies beside the page on the site; a copy of the page saved on its own fetches it from GitHub.
+  if (location.protocol === 'file:')
+    document.querySelectorAll('#lockzip, #tab-lock a.zip').forEach(a => { a.href = 'https://github.com/cuneytinann/Mateless/raw/main/mateless-lock.zip'; });
+
+  const pick2 = p => tr() ? p[1] : p[0];
+
   const side = c => c === 'w' ? L('White', 'Beyaz') : L('Black', 'Siyah');
   const sideGen = c => c === 'w' ? L('White’s', 'Beyazın') : L('Black’s', 'Siyahın');
   const LEVEL_PHRASE = () => ({ none: L('with both kings free', 'iki şah da serbestken'), white: L('with White’s king frozen', 'beyaz şah donmuşken'), black: L('with Black’s king frozen', 'siyah şah donmuşken') });
@@ -17201,7 +17486,6 @@ applyI18n();
   const GATE = g => !tr() ? g : ({ 'a knight, rook or queen is on the board': 'tahtada at, kale ya da vezir var', 'two bishops of one side on one colour': 'bir tarafın aynı renkte iki fili var',
     'an en passant capture is possible': 'geçerken alma mümkün' })[g] || g;
 
-  function wallsOf(r, lv, s) { const fr = frozenOf(lv, s); return r.start ? [s.wp | fr, s.bp | fr] : [r.wWall, r.bWall]; }
   function cyclePanels(a, lv, r) {
     const s = a.s, pcs = a.pcs, [ww, bw] = wallsOf(r, lv, s), W = side('w'), B = side('b');
     return [
@@ -17365,6 +17649,31 @@ applyI18n();
     pick();
   }
 
+  function boot() {
+    try { wireExplorer(); }
+    catch (e) { const el = $('fenerr'); el.textContent = L('This page could not draw its boards: ', 'Bu sayfa tahtalarını çizemedi: ') + e.message; el.classList.remove('hide'); throw e; }
+    MatelessSite.onLang(() => { fillExamples(); if (st.a) render(); else if (st.fen) showExplorer(st.fen, st.flagged); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+/* the slides at the head of the tab follow the site's language */
+(function () {
+  const f = document.getElementById('lockslides');
+  if (!f) return;
+  const send = () => { try { f.contentWindow.postMessage({ matelessLang: MatelessSite.lang }, '*'); } catch (e) {} };
+  f.addEventListener('load', send);
+  MatelessSite.onLang(send);
+})();
+</script>
+<script>
+/* How it works: the figures of the article, painted from lockviz.js and checked against mateless.js
+   (site/lock/boards.js), in English or Turkish. */
+(function () {
+  'use strict';
+  const { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, frozenOf, wallsOf, levelOf, lastRound } = window.LockBoards;
+  const $ = id => document.getElementById(id);
+
   /* ── the figures in the text ──────────────────────────────────────────── */
   function figShifts() {
     const S = (1n << 42n) | (1n << 31n);   // c6 and h4
@@ -17381,8 +17690,6 @@ applyI18n();
         'S = {c6, h4} = 0x0000 0400 8000 0000, halkalı. Her sonuç sözcük üzerinde tek bir ifade.') + '</figcaption>';
   }
 
-  function levelOf(a, frozen) { return a.t.levels.find(l => l.frozen === frozen); }
-  function lastRound(lv) { return lv.rounds[lv.rounds.length - 1]; }
 
   function figCones() {
     const a = analyse(EXAMPLES[1].fen, 'w'), lv = levelOf(a, 'none'), r = lastRound(lv), [ww, bw] = wallsOf(r, lv, a.s);
@@ -17465,11 +17772,7 @@ applyI18n();
   }
 
   function figures() { figBuried(); figShifts(); figCones(); figHalves(); figFrozen(); figBishops(); figNet(); figCheck(); }
-  function boot() {
-    try { figures(); wireExplorer(); }
-    catch (e) { const el = $('fenerr'); el.textContent = L('This page could not draw its boards: ', 'Bu sayfa tahtalarını çizemedi: ') + e.message; el.classList.remove('hide'); throw e; }
-    MatelessSite.onLang(() => { figures(); fillExamples(); if (st.a) render(); else if (st.fen) showExplorer(st.fen, st.flagged); });
-  }
+  function boot() { figures(); MatelessSite.onLang(figures); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>

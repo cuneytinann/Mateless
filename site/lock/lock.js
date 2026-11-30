@@ -1,136 +1,16 @@
-/* The lock detector tab: boards painted from lockviz.js (the detector, pass by pass) and checked
-   against mateless.js (the engine) as they are drawn. Every text is in English and Turkish; a
-   change of language paints the figures and the explorer again. */
+/* The lock detector tab: the explorer, boards painted from lockviz.js (the detector, pass by pass) and
+   checked against mateless.js (the engine) as they are drawn (site/lock/boards.js). Every text is in
+   English and Turkish; a change of language paints the explorer again. The figures of the article are
+   How it works's (site/how/how.js). */
 (function () {
   'use strict';
-  const V = window.LockViz, Mt = window.Mateless;
-  const tr = () => MatelessSite.lang === 'tr', L = (en, t) => tr() ? t : en;
-  const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
-  const FILES = 'abcdefgh';
-  const big = pair => (BigInt(pair[1] >>> 0) << 32n) | BigInt(pair[0] >>> 0);
-  const hex = w => { const s = w.toString(16).padStart(16, '0'); return '0x' + s.slice(0, 4) + ' ' + s.slice(4, 8) + ' ' + s.slice(8, 12) + ' ' + s.slice(12); };
-  const names = w => V.squares(w).map(V.name).join(' ') || L('none', 'yok');
-  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
+  const { V, Mt, tr, L, GLYPH, FILES, big, hex, names, esc, EXAMPLES, pieceArray, boardHTML, panelHTML, analyse, frozenOf, wallsOf } = window.LockBoards;
   // The zip lies beside the page on the site; a copy of the page saved on its own fetches it from GitHub.
   if (location.protocol === 'file:')
     document.querySelectorAll('#lockzip, #tab-lock a.zip').forEach(a => { a.href = 'https://github.com/cuneytinann/Mateless/raw/main/mateless-lock.zip'; });
 
-  const EXAMPLES = [
-    { id: 'lock', fen: '8/8/4k3/3p2p1/1p1P1pP1/1P3P2/8/3K4 b - - 0 92', flagged: 'w',
-      name: ['A Lichess lock', 'Bir Lichess kilidi'],
-      note: ['LockTest’s first position: the end of Lichess yCnBCwGd, lost on time 47 plies after the last capture or pawn move. LockTest sets its clock to 0.',
-             'LockTest’in ilk pozisyonu: Lichess yCnBCwGd’nin sonu; oyun son alış ya da piyon hamlesinden 47 ply sonra süreden kaybedildi. LockTest sayacını 0 yapıyor.'] },
-    { id: 'before', fen: '8/8/4k3/3p2p1/1p1P1pP1/1P6/5P2/3K4 w - - 3 91', flagged: 'w',
-      name: ['One move before it: f2 still back', 'Bir hamle öncesi: f2 hâlâ geride'],
-      note: ['Step through the passes: the f-pawns lose their footing one fact at a time.',
-             'Geçişleri tek tek izle: f piyonları dayanaklarını birer birer kaybediyor.'] },
-    { id: 'wall', fen: '8/1p6/4k3/1P1p2p1/1p1P2P1/1P1K4/8/8 w - - 0 46', flagged: 'w',
-      name: ['A wall falls, the lock holds', 'Bir duvar düşüyor, kilit duruyor'],
-      note: ['Lichess 3KkCirHD. The black king may take b5 some day, so b5 is no wall; the structure holds all the same.',
-             'Lichess 3KkCirHD. Siyah şah bir gün b5’i alabilir, yani b5 duvar değil; yapı yine de duruyor.'] },
-    { id: 'net', fen: '3k4/8/p1p1p1p1/PbP1P1P1/3K4/8/8/8 w - - 55 70', flagged: 'w',
-      name: ['A bishop loose in White’s half', 'Beyazın yarısında serbest bir fil'],
-      note: ['Lichess uxkgEMs4. The bishop may attack 16 squares the white king can reach; every one has a flight.',
-             'Lichess uxkgEMs4. Fil, beyaz şahın erişebildiği 16 kareye saldırabilir; her birinin bir kaçış karesi var.'] },
-    { id: 'frozen', fen: '8/8/8/8/5k2/6p1/6Pp/7K b - - 1 56', flagged: 'w',
-      name: ['A king boxed in a corner', 'Köşeye kapanmış bir şah'],
-      note: ['Lichess UdbdvLHz. With both kings free h2 could promote; frozen, the white king is the wall in front of it.',
-             'Lichess UdbdvLHz. İki şah da serbestken h2 terfi edebilirdi; donmuş beyaz şah onun önündeki duvar.'] },
-    { id: 'check', fen: '8/8/1k6/p2p2p1/PK1P2Pp/7P/8/8 w - - 0 49', flagged: 'w',
-      name: ['A king in a pawn’s check', 'Piyon şahındaki bir şah'],
-      note: ['LockTest: a5 gives check. The king’s reach starts outside its mask and floods past the fence.',
-             'LockTest: a5 şah çekiyor. Şahın erişimi maskesinin dışında başlıyor ve çitin ötesine yayılıyor.'] },
-    { id: 'after', fen: '8/8/1k6/p2p2p1/P2P2Pp/2K4P/8/8 b - - 1 49', flagged: 'w',
-      name: ['The same, after Kc3', 'Aynısı, Şc3’ten sonra'],
-      note: ['One king move later (clock 1) the same structure is a lock.',
-             'Bir şah hamlesi sonra (sayaç 1) aynı yapı bir kilit.'] },
-    { id: 'bishop', fen: '3k4/8/p1p1p1p1/P1P1P1P1/1b1K4/8/8/8 w - - 0 70', flagged: 'w',
-      name: ['A bishop that can take a pawn', 'Piyon alabilen bir fil'],
-      note: ['uxkgEMs4 with Black’s bishop on the other colour: from b4 it reaches every white pawn, so no lock.',
-             'uxkgEMs4, Siyahın fili öbür renkte: b4’ten her beyaz piyona ulaşıyor, yani kilit yok.'] },
-    { id: 'knight', fen: '8/8/4k3/3p2p1/1p1P1pP1/1P3P2/8/3KN3 b - - 0 92', flagged: 'w',
-      name: ['A knight on the board', 'Tahtada bir at'],
-      note: ['The first gate: the model has no reach for a knight.', 'İlk kapı: modelde atın erişimi yok.'] },
-  ];
   const pick2 = p => tr() ? p[1] : p[0];
 
-  function pieceArray(fen) {
-    const m = new Array(64).fill(null);
-    fen.trim().split(/\s+/)[0].split('/').forEach((row, r) => {
-      let f = 0;
-      for (const ch of row) { if (ch >= '1' && ch <= '8') f += +ch; else { m[(7 - r) * 8 + f] = ch; f++; } }
-    });
-    return m;
-  }
-
-  /* A board in the site's .bd grid. paint: { w, b } a pair of sets; { reach, attack, flight, caught }
-     the mating net; { one } a single set; mark: squares ringed, with any of them. */
-  function boardHTML(pcs, paint, opt) {
-    opt = opt || {};
-    let h = '<div class="bd ' + (opt.size || 'mini') + '" role="img" aria-label="' + esc(opt.label || '') + '">';
-    for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
-      const i = r * 8 + f, bit = 1n << BigInt(i), cls = [(r + f) % 2 ? 'l' : 'd'];
-      if (paint) {
-        if (paint.w !== undefined) {
-          const a = (paint.w & bit) !== 0n, b = (paint.b & bit) !== 0n;
-          if (a && b) cls.push('sx'); else if (a) cls.push('sw'); else if (b) cls.push('sb');
-        }
-        if (paint.reach !== undefined) {
-          if (paint.reach & bit) cls.push('nr');
-          if (paint.attack & bit) cls.push('na');
-          if (paint.caught & bit) cls.push('nc');
-          else if (paint.attack & paint.reach & paint.flight & bit) cls.push('nf');
-        }
-        if (paint.one !== undefined && (paint.one & bit)) cls.push('sw');
-        if (paint.mark !== undefined && (paint.mark & bit)) cls.push('mk');
-      }
-      const p = pcs ? pcs[i] : null;
-      if (p) cls.push(p === p.toUpperCase() ? 'w' : 'b');
-      let inner = p ? '<em>' + GLYPH[p.toUpperCase()] + '</em>' : '';
-      if (opt.nums) inner = '<s class="num">' + i + '</s>';
-      else if (opt.coords !== false) {
-        if (f === 0) inner += '<s class="rk">' + (r + 1) + '</s>';
-        if (r === 0) inner += '<s class="fl">' + FILES[f] + '</s>';
-      }
-      h += '<i class="' + cls.join(' ') + '">' + inner + '</i>';
-    }
-    return h + '</div>';
-  }
-
-  function panelHTML(title, sub, pcs, paint, hexLines, label) {
-    let hx = '';
-    for (const [k, w, lab] of hexLines) hx += '<span>' + (k ? '<i class="' + k + '"></i>' : '') + (lab ? lab + ' ' : '') + hex(w) + ' <b>(' + V.count(w) + ')</b></span>';
-    return '<figure class="pnl"><h4>' + esc(title) + '</h4><p class="sub">' + esc(sub) + '</p>' +
-      boardHTML(pcs, paint, { label: label || title }) + '<div class="hx">' + hx + '</div></figure>';
-  }
-
-  function analyse(fen, flagged) {
-    const parsed = Mt.fromFen(fen.trim(), { strict: false });   // the detector on composed positions too
-    if (!parsed || parsed.error || !parsed.position)
-      return { error: L('This FEN does not read', 'Bu FEN okunmuyor') + (parsed && parsed.error ? ' (' + parsed.error + ')' : '') +
-        L('. Paste a full FEN: board, side to move, castling, en passant.', '. Tam bir FEN yapıştır: tahta, sıra, rok, geçerken alma.') };
-    const pos = parsed.position;
-    const s = V.setsOfBoard(fen.trim().split(/\s+/)[0]);
-    s.ep = pos.ep !== Mt.NO_SQUARE;
-    const t = V.trace(s, flagged);
-    const color = flagged === 'w' ? Mt.WHITE : Mt.BLACK;
-    let agree = Mt.lockCannotMate(pos, color) === t.proved;
-    if (agree && t.proved) {
-      const c = Mt._internal.lockSets(pos, color), lv = t.level;
-      agree = big(c.wCone) === lv.cones.wCone && big(c.bCone) === lv.cones.bCone &&
-        big(c.wFixed) === lv.final.wFixed && big(c.bFixed) === lv.final.bFixed &&
-        big(c.wKing) === lv.final.wKing && big(c.bKing) === lv.final.bKing &&
-        big(c.wBish) === lv.bishops.wBish && big(c.bBish) === lv.bishops.bBish;
-    }
-    const otherProved = V.trace(s, flagged === 'w' ? 'b' : 'w').proved;
-    const reach = Mt.fromFen(fen.trim()).error;   // no game reaches it: said, and the detector shown all the same
-    const note = reach ? L('No game reaches this position (' + reach + '); the detector is shown on it all the same.',
-                           'Hiçbir oyun bu konuma ulaşmaz (' + reach + '); dedektör yine de bu konumda gösteriliyor.') : '';
-    return { s, t, agree, pcs: pieceArray(fen), otherProved, flagged, note };
-  }
-
-  const frozenOf = (lv, s) => lv.frozen === 'white' ? s.wk : lv.frozen === 'black' ? s.bk : 0n;
   const side = c => c === 'w' ? L('White', 'Beyaz') : L('Black', 'Siyah');
   const sideGen = c => c === 'w' ? L('White’s', 'Beyazın') : L('Black’s', 'Siyahın');
   const LEVEL_PHRASE = () => ({ none: L('with both kings free', 'iki şah da serbestken'), white: L('with White’s king frozen', 'beyaz şah donmuşken'), black: L('with Black’s king frozen', 'siyah şah donmuşken') });
@@ -138,7 +18,6 @@
   const GATE = g => !tr() ? g : ({ 'a knight, rook or queen is on the board': 'tahtada at, kale ya da vezir var', 'two bishops of one side on one colour': 'bir tarafın aynı renkte iki fili var',
     'an en passant capture is possible': 'geçerken alma mümkün' })[g] || g;
 
-  function wallsOf(r, lv, s) { const fr = frozenOf(lv, s); return r.start ? [s.wp | fr, s.bp | fr] : [r.wWall, r.bWall]; }
   function cyclePanels(a, lv, r) {
     const s = a.s, pcs = a.pcs, [ww, bw] = wallsOf(r, lv, s), W = side('w'), B = side('b');
     return [
@@ -302,110 +181,19 @@
     pick();
   }
 
-  /* ── the figures in the text ──────────────────────────────────────────── */
-  function figShifts() {
-    const S = (1n << 42n) | (1n << 31n);   // c6 and h4
-    const pan = (t, sub, w) => '<figure class="pnl"><h4>' + t + '</h4><p class="sub">' + sub + '</p>' +
-      boardHTML(null, { one: w, mark: S }, { label: t + ': ' + names(w) }) + '<div class="hx"><span>' + hex(w) + '</span></div></figure>';
-    $('f-shifts').innerHTML = '<div class="row r1" style="max-width:260px;margin-bottom:22px"><figure class="pnl"><h4>' + L('Square numbers', 'Kare numaraları') +
-      '</h4><p class="sub">' + L('a1 = 0 … h8 = 63: bit i of a word is square i', 'a1 = 0 … h8 = 63: bir sözcüğün i. biti i. kare') + '</p>' +
-      boardHTML(null, null, { nums: true, label: L('square numbers', 'kare numaraları') }) + '</figure></div>' +
-      '<div class="row">' + pan('north(S)', L('every square one rank up', 'her kare bir yatay yukarı'), V.north(S)) +
-      pan('sideways(S)', L('left and right; h4 does not wrap to a5', 'sola ve sağa; h4 a5’e taşmıyor'), V.sideways(S)) +
-      pan('zone(S)', L('the 3×3 block around each square', 'her karenin çevresindeki 3×3 blok'), V.zone(S)) +
-      pan('diagonal(S)', L('the four diagonal neighbours', 'dört çapraz komşu'), V.diagonal(S)) + '</div>' +
-      '<figcaption>' + L('S = {c6, h4} = 0x0000 0400 8000 0000, ringed. Each result is one expression on the word.',
-        'S = {c6, h4} = 0x0000 0400 8000 0000, halkalı. Her sonuç sözcük üzerinde tek bir ifade.') + '</figcaption>';
-  }
-
-  function levelOf(a, frozen) { return a.t.levels.find(l => l.frozen === frozen); }
-  function lastRound(lv) { return lv.rounds[lv.rounds.length - 1]; }
-
-  function figCones() {
-    const a = analyse(EXAMPLES[1].fen, 'w'), lv = levelOf(a, 'none'), r = lastRound(lv), [ww, bw] = wallsOf(r, lv, a.s);
-    $('f-cones').innerHTML = '<div class="row r3">' +
-      panelHTML(L('Walls, at the fixed point', 'Duvarlar, sabit noktada'), L('f2 and f4 are walls no longer', 'f2 ve f4 artık duvar değil'), a.pcs, { w: ww, b: bw }, [['w', ww, ''], ['b', bw, '']]) +
-      panelHTML(L('Fixed pawns', 'Sabit piyonlar'), L('neither f-pawn is fixed', 'iki f piyonu da sabit değil'), a.pcs, { w: r.wFixed, b: r.bFixed }, [['w', r.wFixed, ''], ['b', r.bFixed, '']]) +
-      panelHTML(L('Cones', 'Koniler'), L('both f-pawns may reach the last rank', 'iki f piyonu da son yataya ulaşabilir'), a.pcs, { w: lv.cones.wCone, b: lv.cones.bCone }, [['w', lv.cones.wCone, ''], ['b', lv.cones.bCone, '']]) +
-      '</div><figcaption>' + L('One move before a lock (LockTest’s “pawn move that locks”, White to play f2–f3). f2 has an empty square in front of it, so it is not fixed, and neither is f4; the fixed point then finds that each f-pawn could be taken, so neither is a wall. Both cones run the length of the file: a promotion cannot be ruled out, and the level fails. After f2–f3 the same test proves the lock (the explorer below has both).',
-        'Kilitten bir hamle önce (LockTest’in “kilitleyen piyon hamlesi”; sıra Beyazda, f2–f3). f2’nin önü boş, yani sabit değil; f4 de değil. Sabit nokta sonra iki f piyonunun da alınabileceğini buluyor, yani ikisi de duvar değil. İki koni de dikeyin boyunca uzanıyor: terfi dışlanamıyor, seviye düşüyor. f2–f3’ten sonra aynı test kilidi ispatlıyor (aşağıdaki gezginde ikisi de var).') + '</figcaption>';
-  }
-
-  function figNet() {
-    const a = analyse(EXAMPLES[3].fen, 'w'), lv = a.t.level, r = lastRound(lv);
-    $('f-net').innerHTML = '<div class="row r3">' +
-      panelHTML(L('King reaches', 'Şah erişimleri'), L('the white king may go anywhere on ranks 1–4', 'beyaz şah 1–4. yatayların her yerine gidebilir'), a.pcs, { w: r.wKing, b: r.bKing }, [['w', r.wKing, ''], ['b', r.bKing, '']]) +
-      panelHTML(L('Bishop reaches', 'Fil erişimleri'), L('Black’s bishop: the 20 light squares of ranks 1–5', 'Siyahın fili: 1–5. yatayların 20 açık karesi'), a.pcs, { w: lv.bishops.wBish, b: lv.bishops.bBish }, [['w', lv.bishops.wBish, ''], ['b', lv.bishops.bBish, '']]) +
-      panelHTML(L('Mating net', 'Mat ağı'), L('hatched: attacked in White’s reach; dot: a flight', 'taralı: Beyazın erişiminde saldırı altında; nokta: kaçış'), a.pcs, lv.net,
-        [['', lv.net.attack & lv.net.reach, L('attacked', 'saldırı altında')], ['', lv.net.caught, L('no flight', 'kaçışsız')]]) +
-      '</div><figcaption>' + L('A black bishop loose in White’s half (Lichess uxkgEMs4, lost on time by White). It may attack 16 of the squares the white king can reach, but each has a guaranteed flight, so White can never be mated. Both kings are free at this level.',
-        'Beyazın yarısında serbest bir siyah fil (Lichess uxkgEMs4, Beyaz süreden kaybetti). Beyaz şahın erişebildiği karelerden 16’sına saldırabilir, ama her birinin güvenli bir kaçışı var; yani Beyaz hiç mat edilemez. Bu seviyede iki şah da serbest.') + '</figcaption>';
-  }
-
-  function figFrozen() {
-    const a = analyse(EXAMPLES[4].fen, 'w'), l0 = levelOf(a, 'none'), l1 = levelOf(a, 'white'), r = lastRound(l1), [ww, bw] = wallsOf(r, l1, a.s);
-    $('f-frozen').innerHTML = '<div class="row r3">' +
-      panelHTML(L('Both kings free: cones', 'İki şah serbest: koniler'), L('h2 may promote on h1', 'h2, h1’de terfi edebilir'), a.pcs, { w: l0.quick.wCone, b: l0.quick.bCone }, [['w', l0.quick.wCone, ''], ['b', l0.quick.bCone, '']]) +
-      panelHTML(L('White’s king frozen: walls', 'Beyaz şah donmuş: duvarlar'), L('the king on h1 is a wall for both sides', 'h1’deki şah iki taraf için de duvar'), a.pcs, { w: ww, b: bw }, [['w', ww, ''], ['b', bw, '']]) +
-      panelHTML(L('White’s king frozen: reaches', 'Beyaz şah donmuş: erişimler'), L('h1 alone: the king never moves', 'yalnızca h1: şah hiç oynamıyor'), a.pcs, { w: r.wKing, b: r.bKing }, [['w', r.wKing, ''], ['b', r.bKing, '']]) +
-      '</div><figcaption>' + L('Lichess UdbdvLHz. With both kings free, h2 could promote one day and the first level fails at once. Every square around the white king is held or attacked by a pawn, so it is tried frozen: h1 becomes a wall, h2 is fixed, and the king’s reach stays h1. White can never be mated, and neither can Black. Here White has no move at all, so the game would end in stalemate after any Black move; the lock does not use that. It reads only that at the king’s one square of reach, h1, no capture and no pawn advance can ever happen: g1 is attacked by h2, h2 is defended by g3, g2 is White’s own pawn, blocked by g3. A white bishop on the light squares would give White moves and change nothing: it could never touch the pawns on g3 and h2.',
-        'Lichess UdbdvLHz. İki şah da serbestken h2 bir gün terfi edebilir ve ilk seviye hemen düşüyor. Beyaz şahın çevresindeki her kare bir piyonun elinde ya da bir piyonun saldırısı altında; şah bu yüzden donmuş olarak deneniyor: h1 duvar oluyor, h2 sabit, şahın erişimi h1’de kalıyor. Beyaz hiç mat edilemez, Siyah da. Burada Beyazın hiç hamlesi yok, yani Siyahın her hamlesinden sonra oyun patla biterdi; kilit bunu kullanmıyor. Yalnızca şahın tek erişim karesinde, h1’de, hiçbir alışın ve hiçbir piyon ilerleyişinin olamayacağını okuyor: g1’e h2 saldırıyor, h2’yi g3 koruyor, g2 Beyazın kendi piyonu ve g3’e takılı. Açık karelerde bir beyaz fil Beyaza hamle verir ve hiçbir şeyi değiştirmezdi: g3 ve h2’deki piyonlara asla dokunamaz.') + '</figcaption>';
-  }
-
-  function figCheck() {
-    const a = analyse(EXAMPLES[5].fen, 'w'), lv = levelOf(a, 'none'), r = lastRound(lv);
-    const b = analyse(EXAMPLES[6].fen, 'w'), lb = b.t.level, rb = lastRound(lb);
-    $('f-check').innerHTML = '<div class="row r2">' +
-      panelHTML(L('In check: king reaches', 'Şahta: şah erişimleri'), L('from b4 the reach floods the board', 'b4’ten erişim bütün tahtaya yayılıyor'), a.pcs, { w: r.wKing, b: r.bKing }, [['w', r.wKing, ''], ['b', r.bKing, '']]) +
-      panelHTML(L('After Kc3: king reaches', 'Şc3’ten sonra: şah erişimleri'), L('ranks 1–2 and a3–f3; a lock', '1–2. yataylar ve a3–f3; kilit'), b.pcs, { w: rb.wKing, b: rb.bKing }, [['w', rb.wKing, ''], ['b', rb.bKing, '']]) +
-      '</div><figcaption>' + L('LockTest’s king in a pawn’s check. On b4, attacked by a5, the white king stands outside its mask; its reach starts there, runs through a5, b5 and c5, every pawn becomes takeable and the level fails. After Kc3 (clock 1) the reach is ranks 1–2 and a3–f3, and the same test proves the lock.',
-        'LockTest’in piyon şahındaki şahı. a5’in saldırdığı b4’te beyaz şah maskesinin dışında duruyor; erişimi oradan başlıyor, a5, b5 ve c5’ten geçiyor, her piyon alınabilir oluyor ve seviye düşüyor. Şc3’ten sonra (sayaç 1) erişim 1–2. yataylar ve a3–f3; aynı test kilidi ispatlıyor.') + '</figcaption>';
-  }
-
-
-  const sq = (...names) => names.reduce((w, n) => w | (1n << BigInt(FILES.indexOf(n[0]) + 8 * (+n[1] - 1))), 0n);
-  function figBuried() {
-    const B = [
-      ['1n6/2Bp4/p1pPp1k1/PpP1Pp1p/1P3P1P/2K5/8/8 w - - 7 53', sq('b8'), L('Lichess hPiwD75i', 'Lichess hPiwD75i'),
-        L('Black’s knight on b8: a6, c6 and d7 hold its own fixed pawns', 'Siyahın b8’deki atı: a6, c6 ve d7’de kendi sabit piyonları')],
-      ['7k/8/8/8/p1p5/P1Pp2p1/P2P2Pp/RNB4K w - - 0 1', sq('a1', 'b1', 'c1'), L('Composed: buried at home', 'Bestelenmiş: evinde gömülü'),
-        L('White’s rook, knight and bishop never leave a1–c1', 'Beyazın kalesi, atı ve fili a1–c1’den hiç çıkamaz')],
-      ['QN1k4/PPpPp1p1/PpP1P1P1/1Pb2K2/8/8/8/8 w - - 0 1', sq('a8', 'b8'), L('Composed: buried in the enemy’s corner', 'Bestelenmiş: düşmanın köşesine gömülü'),
-        L('White’s queen and knight on a8 and b8 can never move', 'Beyazın a8 ve b8’deki veziri ve atı hiç oynayamaz')],
-    ];
-    $('f-buried').innerHTML = '<div class="row r3">' + B.map(([fen, m, t, sub]) => panelHTML(t, sub, pieceArray(fen), { mark: m }, [])).join('') +
-      '</div><figcaption>' + L('Left: Lichess hPiwD75i (2022, 1+0), the one game of the 204,484. Middle and right: two of chasolver’s composed test positions. Ringed: the buried pieces. All three positions are dead.',
-        'Solda: Lichess hPiwD75i (2022, 1+0), 204.484 oyunun tek örneği. Ortada ve sağda: chasolver’ın bestelenmiş test pozisyonlarından ikisi. Halkalı: gömülü taşlar. Üç pozisyon da ölü.') + '</figcaption>';
-  }
-
-  function figHalves() {
-    const a = analyse(EXAMPLES[0].fen, 'w'), r = lastRound(a.t.level);
-    const ww = r.wFixed | V.sideways(V.north(r.wFixed)), bw = r.bFixed | V.sideways(V.south(r.bFixed));
-    $('f-halves').innerHTML = '<div class="row r2">' +
-      panelHTML(L('The wall', 'Duvar'), L('fixed pawns and the squares they attack', 'sabit piyonlar ve saldırdıkları kareler'), a.pcs, { w: ww, b: bw }, [['w', ww, ''], ['b', bw, '']]) +
-      panelHTML(L('The two halves', 'İki yarı'), L('the king reaches: White’s below, Black’s above', 'şah erişimleri: Beyazınki altta, Siyahınki üstte'), a.pcs, { w: r.wKing, b: r.bKing }, [['w', r.wKing, ''], ['b', r.bKing, '']]) +
-      '</div><figcaption>' + L('LockTest’s first position (Lichess yCnBCwGd) at the fixed point. Every square is in a king’s reach or in the wall; none is left between them.',
-        'LockTest’in ilk pozisyonu (Lichess yCnBCwGd), sabit noktada. Her kare ya bir şahın erişiminde ya da duvarda; arada hiçbiri kalmıyor.') + '</figcaption>';
-  }
-
-  function figBishops() {
-    const a = analyse(EXAMPLES[3].fen, 'w'), la = a.t.level;
-    const b = analyse(EXAMPLES.find(e => e.id === 'bishop').fen, 'w'), lb = levelOf(b, 'none');
-    const touch = V.diagonal(lb.bishops.bBish) & lb.cones.wCone;
-    $('f-bishops').innerHTML = '<div class="row r2">' +
-      panelHTML(L('A lock: bishop and pawns apart', 'Kilit: fil ve piyonlar ayrı'), L('Black’s bishop on b5, light squares; White’s pawns all on dark', 'Siyahın fili b5’te, açık karelerde; Beyazın piyonları hep koyu karelerde'),
-        a.pcs, { w: 0n, b: la.bishops.bBish }, [['b', la.bishops.bBish, '']]) +
-      panelHTML(L('No lock: the bishop can take', 'Kilit yok: fil alabilir'), L('the same bishop on b4, dark squares: it reaches a5, c5, e5 and g5 (ringed)', 'aynı fil b4’te, koyu karelerde: a5, c5, e5 ve g5’e ulaşıyor (halkalı)'),
-        b.pcs, { w: 0n, b: lb.bishops.bBish, mark: touch }, [['b', lb.bishops.bBish, '']]) +
-      '</div><figcaption>' + L('Left: Lichess uxkgEMs4. The bishop roams White’s half, but every white pawn stands on the other colour: it can never take one, and no pawn can ever take it. Right: the bishop moved to a square of the pawns’ colour. Now it can take any of them, the structure can open, and the detector gives no proof.',
-        'Solda: Lichess uxkgEMs4. Fil Beyazın yarısında dolaşıyor, ama her beyaz piyon öbür renkte duruyor: hiçbirini alamaz, hiçbir piyon da onu alamaz. Sağda: fil piyonların rengindeki bir kareye taşındı. Artık herhangi birini alabilir, yapı açılabilir ve dedektör ispat vermiyor.') + '</figcaption>';
-  }
-
-  function figures() { figBuried(); figShifts(); figCones(); figHalves(); figFrozen(); figBishops(); figNet(); figCheck(); }
   function boot() {
-    try { figures(); wireExplorer(); }
+    try { wireExplorer(); }
     catch (e) { const el = $('fenerr'); el.textContent = L('This page could not draw its boards: ', 'Bu sayfa tahtalarını çizemedi: ') + e.message; el.classList.remove('hide'); throw e; }
-    MatelessSite.onLang(() => { figures(); fillExamples(); if (st.a) render(); else if (st.fen) showExplorer(st.fen, st.flagged); });
+    MatelessSite.onLang(() => { fillExamples(); if (st.a) render(); else if (st.fen) showExplorer(st.fen, st.flagged); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+/* the slides at the head of the tab follow the site's language */
+(function () {
+  const f = document.getElementById('lockslides');
+  if (!f) return;
+  const send = () => { try { f.contentWindow.postMessage({ matelessLang: MatelessSite.lang }, '*'); } catch (e) {} };
+  f.addEventListener('load', send);
+  MatelessSite.onLang(send);
 })();

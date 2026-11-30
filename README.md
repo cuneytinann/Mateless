@@ -239,7 +239,7 @@ today's Lichess, 5,321 (`in-game` alone) or 5,065 (`a-lock`, and #916, which doe
 install. It is the site's front page,
 [cuneytinann.github.io/Mateless](https://cuneytinann.github.io/Mateless/), and its Download link
 saves the same file, which runs offline (only the fonts come from the internet). English by default,
-Turkish to choose. Six tabs:
+Turkish to choose. Seven tabs:
 - **Arbiter**: a board on top, set up by hand (pieces dragged on and off, the side to move, castling,
   en passant, the halfmove clock): above and below it, at once, whether each side can still mate,
   with the engine's settings beside it. Under the board, PGN games are replayed with those settings
@@ -268,13 +268,19 @@ Turkish to choose. Six tabs:
   default (the version's Rust port, built for the browser): the same answers, node counts
   included, two to three times faster a position than in JavaScript, reading the FEN included; a
   choice beside the version judges them in JavaScript (`mateless.js`).
-- **Lock detector**: rung 2 from the simplest up. What the Lichess locks hold, and why knights,
-  rooks, queens and twin bishops are left out; then pawns and kings on bitboards (a capture means
-  no lock; the cones; the fixed point of walls, fixed pawns, king reaches and take squares; one wall
-  and two halves; the frozen king); then bishops (contact, the mating net), en passant and a move
-  that mates; every assumption and why it is safe. An explorer steps through the passes for any FEN; its boards are
-  computed in the browser and checked against mateless.js as they are drawn. The detector alone,
-  in 20 languages, downloads from there as `mateless-lock.zip`.
+- **Lock detector**: rung 2, first as slides that play the games and draw each test on the board:
+  what triggers the question (the halfmove clock, a flag or a resignation), what it covers, the
+  structure, the frozen king, the answer, the one-sided locks and the speed. Then an explorer that
+  steps through the passes for any FEN; its boards are computed in the browser and checked against
+  mateless.js as they are drawn. The detector alone, in 20 languages, downloads from there as
+  `mateless-lock.zip`.
+- **How it works**: the algorithm, written out, with boards and the Rust code the page's
+  WebAssembly is built from (drawn from `rust/src/` when the page is built). Its first chapter is
+  the lock detector: what the Lichess locks hold, and why knights, rooks, queens and twin bishops
+  are left out; pawns and kings on bitboards (a capture means no lock; the cones; the fixed point
+  of walls, fixed pawns, king reaches and take squares; one wall and two halves; the frozen king);
+  bishops (contact, the mating net), en passant and a move that mates; every assumption and why it
+  is safe. The material test, the Domino effect and the full version will follow.
 - **Rules**: FIDE 5.2.2, 6.9 and 5.1.2, what the book says and how an algorithm can read it.
 - **Lichess scan**: drop one of Lichess's monthly databases (`.pgn.zst`) and it is scanned in
   the browser, on every core, without unpacking it first: the games won although the winner could

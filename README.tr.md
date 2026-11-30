@@ -239,7 +239,7 @@ ikisini birden yapan #916).
 **Sayfa.** Bütün site tek dosyada, `index.html`'de: tarayıcıda açılır, kurulum gerekmez. Sitenin ön
 sayfası odur, [cuneytinann.github.io/Mateless](https://cuneytinann.github.io/Mateless/); İndir
 bağlantısı aynı dosyayı kaydeder, o da internetsiz çalışır (yalnızca yazı tipleri internetten
-gelir). Varsayılan dil İngilizce; Türkçe seçilebilir. Altı sekme:
+gelir). Varsayılan dil İngilizce; Türkçe seçilebilir. Yedi sekme:
 - **Hakem**: üstte elle kurulan bir tahta (taşlar sürüklenerek konup kaldırılıyor; sıra, rok, geçerken alma,
   yarım hamle sayacı): üstünde ve altında, hemen, her tarafın hâlâ mat edip edemeyeceği; yanında motor ayarları.
   Tahtanın altında PGN oyunları bu ayarlarla (sürüm, hamle ve tekrar kuralları, Chess960) yeniden
@@ -267,13 +267,18 @@ gelir). Varsayılan dil İngilizce; Türkçe seçilebilir. Altı sekme:
   olarak WebAssembly'de (sürümün tarayıcı için derlenmiş Rust çevirisi) yargılanıyor: aynı cevaplar,
   düğüm sayılarına kadar; FEN okuma dahil pozisyon başına JavaScript'ten iki üç kat hızlı. Sürümün
   yanındaki seçim onları JavaScript'te (`mateless.js`) yargılatıyor.
-- **Kilit dedektörü**: ikinci basamak, en basitten başlayarak. Lichess kilitlerinde ne var, at,
-  kale, vezir ve ikiz filler neden dışarıda; sonra bitboard'larla piyonlar ve şahlar (alış varsa
-  kilit yok; koniler; duvarlar, sabit piyonlar, şah erişimleri ve alım karelerinin sabit noktası;
-  tek duvar, iki yarı; donmuş şah); sonra filler (temas, mat ağı), geçerken alma ve mat eden
-  hamle; her varsayım ve neden güvenli olduğuyla. Bir gezgin, her FEN için geçişleri adım adım
-  gösteriyor; tahtaları tarayıcıda hesaplanıyor ve çizildikçe mateless.js ile denetleniyor.
+- **Kilit dedektörü**: ikinci basamak; önce oyunları oynatan ve her testi tahtada çizen slaytlar:
+  soruyu ne tetikliyor (yarım hamle sayacı, bayrak düşmesi ya da terk), kapsamı ne, yapı, donmuş
+  şah, cevap, tek taraflı kilitler ve hız. Sonra her FEN için geçişleri adım adım gösteren bir
+  gezgin; tahtaları tarayıcıda hesaplanıyor ve çizildikçe mateless.js ile denetleniyor.
   Dedektörün kendisi, 20 dilde, oradan `mateless-lock.zip` olarak iniyor.
+- **Nasıl çalışır**: algoritmanın yazılı anlatımı; tahtalarla ve sayfanın WebAssembly'sinin
+  derlendiği Rust koduyla (sayfa kurulurken `rust/src/`'den alınıyor). İlk bölümü kilit
+  dedektörü: Lichess kilitlerinde ne var, at, kale, vezir ve ikiz filler neden dışarıda;
+  bitboard'larla piyonlar ve şahlar (alış varsa kilit yok; koniler; duvarlar, sabit piyonlar, şah
+  erişimleri ve alım karelerinin sabit noktası; tek duvar, iki yarı; donmuş şah); filler (temas,
+  mat ağı), geçerken alma ve mat eden hamle; her varsayım ve neden güvenli olduğuyla. Materyal
+  testi, Domino etkisi ve tam sürüm ardından gelecek.
 - **Kurallar**: FIDE 5.2.2, 6.9 ve 5.1.2; kitap ne diyor, bir algoritma onu nasıl okuyabilir.
 - **Lichess taraması**: Lichess'in aylık veritabanlarından birini (`.pgn.zst`) bırak, tarayıcıda,
   bütün çekirdeklerle, dosya açılmadan taransın: kazananın hiç mat edemeyeceği hâlde kazançla

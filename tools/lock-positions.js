@@ -203,8 +203,8 @@ const LATE_CAPTURES = [
   'k7/3p4/p7/p1pP1p1p/P1Pp1P1P/3P1K2/8/8 b - - 0 1',
 ];
 
-// The lock tab's examples.
-for (const m of fs.readFileSync(path.join(ROOT, 'site/lock/lock.js'), 'utf8').matchAll(/fen: '([^']+)'/g)) add(normal(parse(m[1])));
+// The example positions of the Lock detector tab and How it works (site/lock/boards.js).
+for (const m of fs.readFileSync(path.join(ROOT, 'site/lock/boards.js'), 'utf8').matchAll(/fen: '([^']+)'/g)) add(normal(parse(m[1])));
 for (const fen of LATE_CAPTURES) { add(normal(parse(fen))); add(normal(mirror(parse(fen)))); }
 // A sample of the Lichess locks, and their mirror images.
 const locks = fs.readFileSync(path.join(ROOT, 'data/locked_positions.tsv'), 'utf8').split('\n').filter(Boolean).map(l => l.split('\t')[0]);

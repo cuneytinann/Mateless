@@ -5,7 +5,7 @@
   --hit:rgba(229,72,77,.92);--code:#1a1e25}
 .wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .art{max-width:1000px}
-.art>:not(.fig):not(.explore){max-width:760px}
+.art>:not(.fig):not(.explore):not(.slides){max-width:760px}
 .art p,.art li{max-width:68ch}
 .art h2{text-wrap:balance}
 .art ul,.art ol{padding-left:22px;margin:10px 0 14px}
@@ -96,3 +96,11 @@ pre .c{color:var(--faint)} pre .k{color:#9bd8cb}
 .tbl3 td:first-child{white-space:normal;width:34%}
 .tbl3 td:nth-child(2){white-space:nowrap;color:var(--dim)}
 .refs li{font-size:14.5px}
+/* the slides at the head of the tab: as wide as the page, as tall as the window allows; on a phone, a link */
+.slides{width:min(1080px,calc(100vw - 40px));margin:0 0 34px}
+.slides iframe{display:block;width:100%;height:clamp(640px,86vh,800px);border:0;border-radius:10px;box-shadow:0 0 0 1px var(--line);background:#161a21}
+.slides p{margin:8px 0 0}
+@media(max-width:900px){
+  .slides iframe,.slides .keys{display:none}
+  .slides .open{display:inline-block;font-weight:600;padding:9px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+}

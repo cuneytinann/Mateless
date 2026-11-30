@@ -11,6 +11,8 @@
                              WebAssembly module and wrapper and Rust sources, and the licence, as one
                              gzip of JSON in base64, <script id="pkg-data" type="text/plain">; the
                              arbiter judges its positions with the WebAssembly modules and wrappers
+     lock-slides.html        site/lock/slides.html as it is: the lock detector's slides, which the Lock
+                             detector tab shows in a frame (and which can be linked to on their own)
    Each tab's style sheet is scoped to its tab (#tab-arbiter, #tab-lock, …), so the tabs cannot restyle
    one another; site/site.css and site/shell.css are the look they share.
    Usage: node tools/build-site.js [--check]    (--check: fail if index.html is not what it builds) */
@@ -18,7 +20,27 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { packageSources } = require('./package-sources.js');
 const root = path.join(__dirname, '..'), S = path.join(root, 'site');
 const read = f => fs.readFileSync(path.join(S, f), 'utf8');
-const TABS = ['arbiter', 'lock', 'rules', 'scan', 'chasolver', 'download'];
+const TABS = ['arbiter', 'lock', 'how', 'rules', 'scan', 'chasolver', 'download'];
+
+/* <!--rust FILE fn …--> in a tab's page: those functions of rust/src/FILE, with their doc comments and
+   attributes, as they are now (How it works quotes the engine itself, so it cannot drift from it) */
+function rustExcerpts(html) {
+  return html.replace(/<!--rust (\S+) ([^>]+?)-->/g, (_, file, list) => {
+    const src = fs.readFileSync(path.join(root, 'rust', 'src', file), 'utf8').split('\n'), fns = list.trim().split(/\s+/);
+    const text = fns.map(name => {
+      const at = src.findIndex(l => new RegExp('^\\s*(pub(\\([a-z]+\\))? )?fn ' + name + '\\b').test(l));
+      if (at < 0) throw new Error('rust/src/' + file + ' has no fn ' + name);
+      let a = at; while (a > 0 && /^\s*(\/\/\/|#\[)/.test(src[a - 1])) a--;
+      let b = at, depth = 0, open = false;
+      for (; b < src.length; b++) { for (const ch of src[b]) { if (ch === '{') { depth++; open = true; } else if (ch === '}') depth--; } if (open && depth === 0) break; }
+      return src.slice(a, b + 1).join('\n');
+    }).join('\n\n');
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const code = text.split('\n').map(l => { const c = l.indexOf('//'); return c < 0 ? esc(l) : esc(l.slice(0, c)) + '<span class="c">' + esc(l.slice(c)) + '</span>'; }).join('\n');
+    return '<pre class="rs"><code>' + code + '</code></pre>\n<p class="codesrc"><a href="https://github.com/cuneytinann/Mateless/blob/main/rust/src/' + file + '">rust/src/' + file + '</a> · ' +
+      fns.map(n => '<code>' + n + '</code>').join(', ') + '</p>';
+  });
+}
 
 /* the Download tab's files, the engines apart (the page holds them): gzip of JSON, in base64 */
 function packageData() {
@@ -79,9 +101,10 @@ const script = (s, id, type) => {
 function build() {
   const engine = fs.readFileSync(path.join(root, 'mateless.js'), 'utf8').trim();
   let body = read('shell.html');
-  for (const t of TABS) body = body.replace('%%' + t.toUpperCase() + '%%', () => read(t + '/' + t + '.html').trim());
+  for (const t of TABS) body = body.replace('%%' + t.toUpperCase() + '%%', () => rustExcerpts(read(t + '/' + t + '.html')).trim());
   if (/%%[A-Z]+%%/.test(body)) throw new Error('a tab is missing from site/shell.html');
-  const css = TABS.map(t => '/* ' + t + ' */\n' + scoped(read(t + '/' + t + '.css'), '#tab-' + t)).join('');
+  /* How it works wears the lock tab's article style, and its own */
+  const css = TABS.map(t => '/* ' + t + ' */\n' + scoped((t === 'how' ? read('lock/lock.css') + '\n' : '') + read(t + '/' + t + '.css'), '#tab-' + t)).join('');
   return '<!DOCTYPE html>\n<html lang="en">\n<!--\n' + read('head-comment.txt').trim() + '\n\n' +
     '—————————————————————————————————————————————————————————————————————————————————————\n\n' +
     read('chasolver/LICENSE.txt').trim() + '\n\n' +
@@ -103,7 +126,9 @@ function build() {
     script(read('shell.js')) +
     script(read('arbiter/arbiter.js')) +
     script(read('lock/lockviz.js')) +
+    script(read('lock/boards.js')) +
     script(read('lock/lock.js')) +
+    script(read('how/how.js')) +
     script(read('scan/scan.js')) +
     script(read('chasolver/chasolver.js')) +
     script(read('download/builder.js')) +
@@ -112,12 +137,15 @@ function build() {
     '</body>\n</html>\n';
 }
 
-const out = build(), target = path.join(root, 'index.html');
+const outputs = [['index.html', build()], ['lock-slides.html', read('lock/slides.html')]];
 if (process.argv.includes('--check')) {
-  const now = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-  if (now !== out) { console.log('index.html is not what site/ builds: run node tools/build-site.js'); process.exit(1); }
-  console.log('index.html is up to date');
+  let stale = 0;
+  for (const [name, out] of outputs) {
+    const target = path.join(root, name), now = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
+    if (now !== out) { console.log(name + ' is not what site/ builds: run node tools/build-site.js'); stale++; }
+  }
+  if (stale) process.exit(1);
+  console.log('index.html and lock-slides.html are up to date');
 } else {
-  fs.writeFileSync(target, out);
-  console.log('index.html', Buffer.byteLength(out), 'B');
+  for (const [name, out] of outputs) { fs.writeFileSync(path.join(root, name), out); console.log(name, Buffer.byteLength(out), 'B'); }
 }

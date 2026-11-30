@@ -1,0 +1,13 @@
+/* How it works: the lock tab's article style (site/lock/lock.css, prepended by the build) and these */
+.toc{margin:18px 0 30px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;max-width:760px}
+.toc ol{margin:0;padding-left:20px}
+.toc ol ol{margin:4px 0 6px;columns:2;column-gap:28px}
+.toc li{margin:3px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.art h2.chap{margin-top:48px;padding-top:18px;border-top:1px solid var(--line)}
+.art h3{font-size:19px;margin:34px 0 8px}
+pre.rs{margin:12px 0 4px}
+.codesrc{margin:0 0 16px;font-size:12.5px;color:var(--faint)}
+.codesrc code{background:none;padding:0}
+@media(max-width:700px){.toc ol ol{columns:1}}

@@ -16,7 +16,7 @@ let seed = 2026; const rand = n => { seed = (Math.imul(seed, 1103515245) + 12345
 const name = s => 'abcdefgh'[s & 7] + (1 + (s >> 3));
 const LETTER = { [E.QUEEN]: 'q', [E.ROOK]: 'r', [E.BISHOP]: 'b', [E.KNIGHT]: 'n' };
 const starts = ['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'];
-for (const l of fs.readFileSync((process.env.CHASOLVER || path.join(__dirname, '../../chasolver/tests')) + '/lichess.txt', 'utf8').split('\n'))
+for (const l of fs.readFileSync((process.env.CHASOLVER || path.join(__dirname, 'chasolver')) + '/lichess.txt', 'utf8').split('\n'))
   if (/^(WB|W-|-B|--) /.test(l)) starts.push(l.slice(3).trim());
 let problems = 0, games = 0, plies = 0;
 const ends = {}, lines = [];

@@ -7,7 +7,7 @@ const LOOSE = { strict: false };   // chasolver's positions include composed one
    about that side in that position: it must never find a mate. A dead position (both flags
    down) is checked for both sides.
      node game_flags_check.js [seed] [games] [plies]
-   CHASOLVER: chasolver's tests folder (default ../../chasolver/tests, a clone beside this one); CHA_ENGINE: chasolver's
+   CHASOLVER: chasolver's tests folder (default test/chasolver); CHA_ENGINE: chasolver's
    port (default ../site/chasolver/engine.js); ENGINE: the engine (default ../mateless.js); DATA: the
    chasolver-data CSV, to start from its positions (real endgames) instead of the test files. */
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -22,7 +22,7 @@ const rand = n => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (se
 const GAMES = +(process.argv[3] || 600), PLIES = +(process.argv[4] || 160);
 const starts = ['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'];
 for (const f of ['positions.txt', 'lichess.txt'])
-  for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, '../../chasolver/tests')) + '/' + f, 'utf8').split('\n'))
+  for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, 'chasolver')) + '/' + f, 'utf8').split('\n'))
     if (/^(WB|W-|-B|--) /.test(l)) starts.push(l.slice(3).trim());
 if (process.env.DATA) {   // start from chasolver-data's final positions instead (real endgames)
   starts.length = 1;

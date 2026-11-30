@@ -12,10 +12,12 @@ What must hold:
   WebAssembly, both sides in one pass and each side alone, the trigger and the clock rule, byte
   for byte with node counts.
 
-chasolver's test positions come from https://github.com/miguel-ambrona/chasolver
-(`tests/positions.txt`, `tests/lichess.txt`): point `CHASOLVER` at that folder (default
-`../../chasolver/tests`, a clone beside this repository). Use its `v3.0.0` tag: chasolver's main
-branch dropped `lichess.txt` on 11 November 2026 (`git -C ../../chasolver checkout v3.0.0 -- tests`). `ENGINE` selects the engine under test
+chasolver's test positions are in [`chasolver/`](chasolver/), copied from
+https://github.com/miguel-ambrona/chasolver (MIT, © Miguel Ambrona; its `LICENSE` is beside them):
+`lichess.txt` from the `v3.0.0` tag (65,536 positions of real games; chasolver's main branch dropped
+it on 11 November 2026) and `positions.txt` from commit `b28469f` (29 August 2026, 3,416
+positions). The tests read them there; `CHASOLVER` points them at another folder.
+`ENGINE` selects the engine under test
 (default `../mateless.js`; most tests also run on `../src/index.js`, the ES modules); `DATA` a CSV
 of chasolver's Lichess data where a test reads one. Run them from this folder. chasolver's
 `positions.txt` holds composed positions no game reaches: the tests that search it read it with

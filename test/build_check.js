@@ -60,7 +60,7 @@ const problem = m => { problems++; if (problems <= 20) console.log('PROBLEM', m)
   // 4. the same answers
   const fens = [];
   for (const f of ['positions.txt', 'lichess.txt'])
-    for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, '../../chasolver/tests')) + '/' + f, 'utf8').split('\n'))
+    for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, 'chasolver')) + '/' + f, 'utf8').split('\n'))
       if (/^(WB|W-|-B|--) /.test(l)) fens.push(l.slice(3).trim());
   let positions = 0, plies = 0;
   const answer = (E, fen) => {

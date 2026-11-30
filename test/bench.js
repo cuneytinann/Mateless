@@ -7,7 +7,7 @@ const [budget, ply, every] = [+process.argv[2], +process.argv[3], +process.argv[
 const files = process.argv.slice(5);
 const engines = files.map(f => require(f));
 const fens = [];
-for (const f of ['positions.txt', 'lichess.txt']) for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, '../../chasolver/tests')) + '/' + f, 'utf8').split('\n')) if (/^(WB|W-|-B|--) /.test(l)) fens.push(l.slice(3));
+for (const f of ['positions.txt', 'lichess.txt']) for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, 'chasolver')) + '/' + f, 'utf8').split('\n')) if (/^(WB|W-|-B|--) /.test(l)) fens.push(l.slice(3));
 const sample = fens.filter((_, i) => i % every === 0);
 const pos = engines.map(L => sample.map(f => L.fromFen(f, LOOSE)).map(s => (s.error ? null : s.position)));
 const time = engines.map(() => 0), nodes = engines.map(() => 0);

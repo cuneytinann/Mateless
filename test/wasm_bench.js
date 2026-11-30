@@ -15,7 +15,7 @@ const N = +(process.argv[2] || 20000), GAMES = +(process.argv[3] || 400);
 
 let fens = [];
 if (process.env.DATA) fens = fs.readFileSync(process.env.DATA, 'utf8').split('\n').slice(1).filter(Boolean).map(l => l.split(',')[12].trim());
-else for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, '../../chasolver/tests')) + '/lichess.txt', 'utf8').split('\n'))
+else for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, 'chasolver')) + '/lichess.txt', 'utf8').split('\n'))
   if (/^(WB|W-|-B|--) /.test(l)) fens.push(l.slice(3).trim());
 fens = fens.filter(f => !E.fromFen(f, LOOSE).error).slice(0, N);
 const jsPos = fens.map(f => E.fromFen(f, LOOSE).position), wPos = fens.map(f => W.fromFen(f, LOOSE).position);

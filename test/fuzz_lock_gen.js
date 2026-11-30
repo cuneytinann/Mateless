@@ -22,7 +22,7 @@ function legalish(p) {
 
 const seeds = [];
 for (const f of ['positions.txt', 'lichess.txt'])
-  for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, '../../chasolver/tests')) + '/' + f, 'utf8').split('\n')) {
+  for (const l of fs.readFileSync((process.env.CHASOLVER || require('path').join(__dirname, 'chasolver')) + '/' + f, 'utf8').split('\n')) {
     if (!/^(WB|W-|-B|--) /.test(l)) continue; const fen = l.slice(3).trim(); const s = E.fromFen(fen, LOOSE); if (s.error) continue;
     if (E.lockCannotMate(s.position, E.WHITE) || E.lockCannotMate(s.position, E.BLACK) || l.startsWith('--')) seeds.push(fen);
   }

@@ -15,6 +15,16 @@ first (see [docs/RESULTS.md](../docs/RESULTS.md)).
   game for game the list's rows of those two months. Their final positions, and 170 resignations,
   are in `lichess_2026-08_09.tsv`.
 
+## The list itself
+
+So that every file here can be made again without downloading anything else, the list is kept here
+too: `chasolver_unfair_games_2026-11-19.csv.gz`, gzipped CSV with a header, 204,484 rows, only the
+columns Mateless reads (`gameId`, `date`, `utcTime`, `timeControl`, `fen`: the final position).
+
+The earlier numbers (the tables marked 195,287 or "to September 2026") were measured on a list of
+204,060 rows that this one rebuilds exactly: its rows up to 31 July 2026 (201,060, the same final
+positions) and the 3,000 games of `lichess_2026-08_09.tsv` (2,830 timeouts, 170 resignations).
+
 ## `timeouts_classified.tsv`
 
 One line per game, newest first, with a header:

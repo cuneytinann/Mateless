@@ -22,14 +22,15 @@ h3{font:600 16px/1.4 var(--sans);margin:26px 0 8px}
 .small{font-size:13.5px}
 
 /* the bar at the top */
-.bar-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:18px 0 16px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+/* the bar holds the brand, the seven tabs and the language on one line from 1100 px up, in both languages */
+.bar-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:18px 0 16px;margin-bottom:40px;border-bottom:1px solid var(--line)}
 .brand{font:600 22px/1 var(--cond);letter-spacing:.01em;text-decoration:none;color:var(--ink)}
 .brand i{font-style:normal;color:var(--flag)}
 .tabs{display:flex;gap:4px;flex:1}
-.tabs a{padding:7px 12px;border-radius:5px;text-decoration:none;color:var(--dim);font-weight:500}
+.tabs a{padding:7px 9px;border-radius:5px;text-decoration:none;color:var(--dim);font-weight:500}
 .tabs a:hover{color:var(--ink);background:var(--raised)}
 .tabs a[aria-current=page]{color:var(--ink);background:var(--raised);box-shadow:inset 0 -2px 0 var(--ink)}
-.bar-top .end{display:flex;gap:16px;align-items:center;font-size:14px}
+.bar-top .end{display:flex;gap:12px;align-items:center;font-size:14px}
 .bar-top .end a{color:var(--dim)}
 
 /* forms */

@@ -96,9 +96,10 @@ pre .c{color:var(--faint)} pre .k{color:#9bd8cb}
 .tbl3 td:first-child{white-space:normal;width:34%}
 .tbl3 td:nth-child(2){white-space:nowrap;color:var(--dim)}
 .refs li{font-size:14.5px}
-/* the slides at the head of the tab: as wide as the page, as tall as the window allows; on a phone, a link */
+/* the slides at the head of the tab: as wide as the page, and as tall as the window leaves below the bar, so that
+   their arrows show without scrolling (lock.js sets the height; this is the first guess); on a phone, a link */
 .slides{width:min(1080px,calc(100vw - 40px));margin:0 0 34px}
-.slides iframe{display:block;width:100%;height:clamp(640px,86vh,800px);border:0;border-radius:10px;box-shadow:0 0 0 1px var(--line);background:#161a21}
+.slides iframe{display:block;width:100%;height:clamp(580px,calc(100vh - 126px),800px);border:0;border-radius:10px;box-shadow:0 0 0 1px var(--line);background:#161a21}
 .slides p{margin:8px 0 0}
 @media(max-width:900px){
   .slides iframe,.slides .keys{display:none}

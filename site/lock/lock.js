@@ -170,11 +170,40 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
-/* the slides at the head of the tab follow the site's language */
+/* the slides at the head of the tab: they follow the site's language, fit the window and take the arrow keys */
 (function () {
   const f = document.getElementById('lockslides');
   if (!f) return;
-  const send = () => { try { f.contentWindow.postMessage({ matelessLang: MatelessSite.lang }, '*'); } catch (e) {} };
+  const post = m => { try { f.contentWindow.postMessage(m, '*'); } catch (e) {} };
+  const send = () => post({ matelessLang: MatelessSite.lang });
   f.addEventListener('load', send);
   MatelessSite.onLang(send);
+  const shown = () => MatelessSite.active() === 'lock' && getComputedStyle(f).display !== 'none';
+  /* as tall as the window leaves below the bar (at most 800 px); never under 580 px unless the window itself is
+     smaller, and then the page scrolls just enough, on arrival, for the arrows under the slides to show */
+  const MAX = 800, MIN = 580, GAP = 12;
+  let placed = -1;   // the scroll this set on arrival, while the reader has not scrolled away from it
+  function fit(arrive) {
+    if (!shown()) return;
+    const top = f.getBoundingClientRect().top + scrollY;
+    const h = Math.round(Math.min(MAX, Math.max(innerHeight - top - GAP, Math.min(MIN, innerHeight - 2 * GAP))));
+    f.style.height = h + 'px';
+    if ((arrive && scrollY === 0) || scrollY === placed) {
+      placed = Math.max(0, Math.round(top + h + GAP - innerHeight));
+      if (scrollY !== placed) scrollTo(0, placed);
+    }
+  }
+  MatelessSite.onShow('lock', () => requestAnimationFrame(() => fit(true)));
+  addEventListener('resize', () => fit(false));
+  addEventListener('load', () => fit(false));
+  if (document.fonts) document.fonts.ready.then(() => fit(false));
+  /* ← → and C move the slides from anywhere on the tab, as inside them (not while typing, nor when they are out of sight) */
+  document.addEventListener('keydown', ev => {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.defaultPrevented || !shown()) return;
+    const k = ev.key === 'ArrowRight' ? 'next' : ev.key === 'ArrowLeft' ? 'prev' : ev.key === 'c' || ev.key === 'C' ? 'code' : '';
+    if (!k || (ev.target.closest && ev.target.closest('input,textarea,select,[contenteditable]'))) return;
+    const r = f.getBoundingClientRect();
+    if (r.bottom < 80 || r.top > innerHeight - 80) return;
+    post({ matelessKey: k }); ev.preventDefault();
+  });
 })();

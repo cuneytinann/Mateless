@@ -168,6 +168,7 @@ svg.months{width:100%;height:auto;display:block}
   .side{gap:7px}
   .head h2{font-size:21px}
   .text{font-size:14.5px;line-height:1.45}
+  .side.nocode .text{font-size:15.5px}
   .text .hint{display:none}
   .text li{margin:0}
   .text ol,.text ul{margin-bottom:4px}
@@ -181,6 +182,20 @@ svg.months{width:100%;height:auto;display:block}
   .src{font-size:11.5px}
   #fig{padding:12px 16px;gap:10px}
   table.rtab td{padding:3px 6px}
+}
+/* shorter still (a laptop's browser with the site's bar above the slides), or short and narrow: smaller text, so the
+   table and the code keep room */
+@media (max-height:620px) and (min-width:901px),(max-height:700px) and (max-width:1040px) and (min-width:901px){
+  .head h2{font-size:19.5px}
+  .side{gap:6px}
+  .text{font-size:13.5px;line-height:1.42}
+  .text p{margin:0 0 5px}
+  .side.nocode .text{font-size:14.5px}
+  .legend{font-size:11.5px;gap:2px 12px}
+  table.ply td{padding:2px 7px}
+  .clk{padding:3px 8px 3px 12px;margin-bottom:4px}
+  .clk-v{font-size:21px}
+  .code{min-height:88px}
 }
 @media (max-width:1240px) and (min-width:901px){
   .brand{font-size:0}
@@ -921,7 +936,7 @@ const DECK = [
 { sec: 'prob', fig: 'table', noflow: true, code: null,
   title: ['Today, and with #916', 'Bugün ve #916 ile'],
   text: ['<p>chasolver’s list holds 204,484 rated Lichess games lost on time from January 2013 to October 2026 although the winner could never mate. With today’s rules (scalachess 18.1.0), 146,711 of them would be scored right; with #916, 199,028 in play and 199,269 with the flag check.</p><p>The lock is the gap: today none of its 52,333 games comes out right. Insufficient material has long been drawn, and #821’s one-half-move look-ahead covers most forced lines. From 7 September to 31 October 2026, with #821 live, 1,054 games were still lost on time wrongly; 979 of them (93%) in a lock.</p>',
-         '<p>chasolver’ın listesinde Ocak 2013 – Ekim 2026 arasında, kazanan asla mat edemeyecekken süreden kaybedilmiş 204.484 puanlı Lichess oyunu var. Bugünkü kurallarla (scalachess 18.1.0) bunların 146.711’i doğru sonuçlanır; #916 ile oyun içinde 199.028, bayrak denetimiyle 199.269.</p><p>Açık kilitte: bugün 52.333 oyunun hiçbiri doğru sonuçlanmıyor. Yetersiz malzeme çoktan berabere sayılıyor; zorunlu dizilerin çoğunu #821’in bir yarım hamlelik ileri bakışı kapsıyor. #821 devredeyken, 7 Eylül – 31 Ekim 2026 arasında hâlâ 1.054 oyun yanlışlıkla süreden kaybedildi; 979’u (%93) kilitte.</p>'] },
+         '<p>chasolver’ın listesinde Ocak 2013 – Ekim 2026 arasında, kazanan asla mat edemeyecekken süreden kaybedilmiş 204.484 puanlı Lichess oyunu var. Bugünkü kurallarla (scalachess 18.1.0) bunların 146.711’i doğru sonuçlanır; #916 ile oyun içinde 199.028, bayrak denetimiyle 199.269.</p><p>Eksik olan kilit: bugün 52.333 oyunun hiçbiri doğru sonuçlanmıyor. Yetersiz malzeme çoktan berabere sayılıyor; zorunlu dizilerin çoğunu #821’in bir yarım hamlelik ileri bakışı kapsıyor. #821 devredeyken, 7 Eylül – 31 Ekim 2026 arasında hâlâ 1.054 oyun yanlışlıkla süreden kaybedildi; 979’u (%93) kilitte.</p>'] },
 { sec: 'prob', fen: FEN.S0, show: { k: 'auto' }, code: { f: POS, hi: [[86, 99]] }, badge: 'dead',
   title: ['How Mateless’s lock detector works', 'Mateless’in kilit dedektörü nasıl çalışır'],
   text: ['<p>Mateless has two versions; this is the fast one: <code>Lock.scala</code>, 148 lines, as proposed in scalachess #916. It reads the pieces only: no move is generated, nothing is searched. If every question holds, one side can never be mated; if both sides are locked, the position is dead.</p><p class="hint">← → to move, C to show or hide the code. The chain above follows the code: every link must hold, and a single ✗ breaks it; the outlined link is this slide’s.</p>',
@@ -1012,8 +1027,8 @@ const DECK = [
 /* ── the structure, step by step (no quick reject yet) ── */
 { sec: 'struct', fen: FEN.S0, show: { k: 'auto' }, code: { hi: [[67, 78]] },
   title: ['The test: six sets and a side', 'Test: altı küme ve bir taraf'],
-  text: ['<p><code>leaks</code> takes the six sets and the flagged side, and answers whether the structure leaks to that king. The steps follow, in the order of the code; each loop is a function that calls itself until nothing changes.</p>',
-         '<p><code>leaks</code> altı kümeyi ve bayrağı düşen tarafı alır ve yapının o şaha sızıp sızmadığını cevaplar. Adımlar kodun sırasıyla geliyor; her döngü, hiçbir şey değişmeyene kadar kendini çağıran bir fonksiyon.</p>'] },
+  text: ['<p><code>leaks</code> takes the six sets and the side asked about (<code>flagged</code> in the code: in play White, then Black; when a flag falls or a player resigns, that player’s side), and answers whether the structure leaks to that side’s king. The steps follow, in the order of the code; each loop is a function that calls itself until nothing changes.</p>',
+         '<p><code>leaks</code> altı kümeyi ve sorulan tarafı alır (kodda <code>flagged</code>: oyun içinde önce Beyaz, sonra Siyah; bayrak düşünce ya da bir oyuncu terk edince o oyuncunun tarafı) ve yapının o tarafın şahına sızıp sızmadığını cevaplar. Adımlar kodun sırasıyla geliyor; her döngü, hiçbir şey değişmeyene kadar kendini çağıran bir fonksiyon.</p>'] },
 { sec: 'struct', fen: FEN.S0, show: { k: 'round', j: 1 }, at: 'cycle', code: { hi: [[80, 108], [127, 127]] },
   title: ['The cycle, pass 1', 'Döngü, 1. geçiş'],
   text: ['<p>A <b>wall</b> is a pawn the other side can never take. A pawn is <b>fixed</b> when it stays on its square for good: it is a wall itself, and the square in front holds an enemy wall or one of its own fixed pawns. Each king floods out from its square, never onto one of its own fixed pawns or a square a fixed enemy pawn attacks. So every amber ring is a square the black king can never stand on, and every blue ring one the white king can never stand on.</p>',
@@ -1052,8 +1067,8 @@ const DECK = [
          '<p>Lichess uxkgEMs4’ün yapısı, fil öbür renkte: beyaz piyonlara ulaşıyor ve onları alabilir. Kilit yok.</p>'] },
 { sec: 'struct', fen: FEN.bish2, f: 'b', show: { k: 'net' }, at: 'net', badge: 'pass',
   title: ['The mating net', 'Mat ağı'],
-  text: ['<p>Could the flagged king still be mated where it can go? Only the other side’s pawns and bishops can check it (hatched). Each such square needs a flight that never closes: a free square beside it on the rank or file that its own bishop can never reach (solid green), or two, one on the rank and one on the file (dashed): one bishop blocks only one.</p>',
-         '<p>Bayrağı düşen şah gidebildiği bir yerde yine de mat olabilir mi? Onu yalnız rakibin piyonları ve filleri çekebilir (taralı). Böyle her karenin hiç kapanmayan bir kaçışı olmalı: yatayında ya da dikeyinde, kendi filinin asla gelemeyeceği serbest bir kare (düz yeşil) ya da biri yatayda biri dikeyde iki kare (kesikli): tek fil yalnız birini kapatır.</p>'] },
+  text: ['<p>Could the king of the side asked about still be mated where it can go? Only the other side’s pawns and bishops can check it (hatched). Each such square needs a flight that never closes: a free square beside it on the rank or file that its own bishop can never reach (solid green), or two, one on the rank and one on the file (dashed): one bishop blocks only one.</p>',
+         '<p>Sorulan tarafın şahı gidebildiği bir yerde yine de mat olabilir mi? Onu yalnız rakibin piyonları ve filleri çekebilir (taralı). Böyle her karenin hiç kapanmayan bir kaçışı olmalı: yatayında ya da dikeyinde, kendi filinin asla gelemeyeceği serbest bir kare (düz yeşil) ya da biri yatayda biri dikeyde iki kare (kesikli): tek fil yalnız birini kapatır.</p>'] },
 { sec: 'struct', fen: FEN.bishmate, f: 'b', show: { k: 'net' }, at: 'net', badge: 'win',
   title: ['The mating net: caught on h8', 'Mat ağı: h8’de yakalandı'],
   text: ['<p>One more pawn pair on the h-file: beside h8 only g8 is free, and Black’s own bishop can stand there. Kh8, Bg8 and Bf6 is mate: no lock for Black. (White is still locked; what a lock for one side means comes in <i>Flag · resign</i>.)</p>',
@@ -1490,8 +1505,12 @@ let tx0 = null;
 document.addEventListener('touchstart', ev => { tx0 = ev.touches[0].clientX; }, { passive: true });
 document.addEventListener('touchend', ev => { if (tx0 === null) return; const dx = ev.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1)); tx0 = null; });
 window.addEventListener('resize', () => render());
-/* inside the site's Lock detector tab, the site's language choice follows */
-window.addEventListener('message', ev => { const l = ev.data && ev.data.matelessLang; if ((l === 'en' || l === 'tr') && l !== lang) { lang = l; chrome(); render(); } });
+/* inside the site's Lock detector tab, the site's language choice follows, and the tab's ← → and C move the slides */
+window.addEventListener('message', ev => {
+  const d = ev.data || {}, l = d.matelessLang, k = d.matelessKey;
+  if ((l === 'en' || l === 'tr') && l !== lang) { lang = l; chrome(); render(); }
+  if (k === 'next') go(cur + 1); else if (k === 'prev') go(cur - 1); else if (k === 'code') toggleCode();
+});
 chrome();
 const h0 = parseInt((location.hash || '').slice(1), 10);
 go(h0 > 0 ? h0 - 1 : 0);
